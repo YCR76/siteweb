@@ -18,7 +18,7 @@ Votre enfant est en primaire et sait nager ? Nous proposons deux sessions de voi
 - **Quand** : les mercredis après-midi, de **14 h à 17 h 30**, hors vacances scolaires.
 - **Calendrier** : septembre, octobre et novembre, puis quatre rendez-vous sportifs à terre en janvier et février, et reprise après les vacances de février jusqu'à fin juin.
 - **Après** : dès qu'un niveau d'autonomie est atteint, ou à l'entrée au collège, passage possible vers les séances ados et adultes du samedi après-midi.
-- **Tarifs** : adhésion et licence FFVoile jeunes {{< tarif >}}38 €{{< /tarif >}}, puis cotisation annuelle 2026 de {{< tarif >}}240 €{{< /tarif >}} (demi-cotisation de {{< tarif >}}120 €{{< /tarif >}} à partir de septembre).
+- **Tarifs** : adhésion individuelle jeune {{< tarif ref="licence-annuelle-jeune" />}}, licence comprise, puis cotisation annuelle de {{< tarif ref="cotisation-individuelle-voile"/>}}, et enfin prestation école de voile {{< tarif ref="prestation-annuelle-individuelle-ecole-de-voile-de-sport-et-ou-competition" />}} (ou pour une famille {{< tarif ref="prestation-annuelle-familiale-ecole-de-voile-de-sport-et-ou-competition" />}}). Tarif réduit à partir de septembre.
 
 **Séance d'essai gratuite en septembre !** Venez essayer avant de vous engager. [Contactez-nous](/contactez-nous/) pour connaître la date.
 

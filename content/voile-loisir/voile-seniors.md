@@ -15,7 +15,7 @@ description: "Voile seniors à partir de 55 ans : séances conviviales le vendre
 
 - **Quand** : tous les vendredis après-midi, de **14 h à 17 h 30**, hors vacances scolaires.
 - **Calendrier** : septembre, octobre et novembre. Les actions sont reconduites au printemps en cas de succès.
-- **Tarifs** : adhésion et licence FFVoile adultes {{< tarif >}}77 €{{< /tarif >}}, puis participation financière de {{< tarif ref="prestation-forfait-semestriel-seances-senior" />}} pour la session de fin de saison 2026.
+- **Tarifs** : adhésion individuelle adulte {{< tarif ref="licence-annuelle-adulte" />}}, licence comprise, puis participation financière de {{< tarif ref="prestation-forfait-semestriel-seances-senior" />}} par semestre.
 - **Bon à savoir** : prestation ouverte aux adhérents ASPTT et CVAS.
 
 **Attention :** le club peut limiter le nombre de nouveaux pratiquants.

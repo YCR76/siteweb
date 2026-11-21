@@ -26,7 +26,7 @@ La structure est labellisée « École Française de Voile », « Voile Loisir �
 
 **La première séance découverte est gratuite.**
 
-Adhésion adulte {{< tarif >}}72 €{{< /tarif >}} (ou jeune {{< tarif >}}36 €{{< /tarif >}}) et cotisation annuelle de {{< tarif >}}200 €{{< /tarif >}}.
+Adhésion individuelle adulte {{< tarif ref="licence-annuelle-adulte" >}}{{< /tarif >}} (ou jeune {{< tarif ref="licence-annuelle-jeune" >}}{{< /tarif >}}),, licence comprise, et cotisation annuelle de {{< tarif ref="cotisation-familiale-voile" >}}{{< /tarif >}}.
 
 ## Pour aller plus loin
 

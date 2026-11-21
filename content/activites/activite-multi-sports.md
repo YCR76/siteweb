@@ -42,7 +42,7 @@ Pour participer aux activités nautiques, il est nécessaire de savoir nager et 
 
 - **Première séance gratuite.**
 - **Programme des activités** : [consulter le calendrier](/calendrier/).
-- **Tarifs** : adhésion jeune {{< tarif >}}36 €{{< /tarif >}} et cotisation de {{< tarif >}}210 €{{< /tarif >}} ; adhésion adulte {{< tarif >}}74 €{{< /tarif >}} et cotisation de {{< tarif >}}210 €{{< /tarif >}}.
+- **Tarifs** : adhésion individuelle jeune {{< tarif ref="licence-annuelle-jeune" />}} ou adulte {{< tarif ref="licence-annuelle-adulte" />}}, licence comprise, et cotisation annuelle de {{< tarif >}}210 €{{< /tarif >}}.
 
 Nous proposons aussi occasionnellement des stages d'une semaine durant les vacances. [Plus de renseignements sur notre page Stages](/stages/).
 

@@ -17,7 +17,7 @@ Nos stages de voile sont ouverts aux jeunes à partir de 6 ans, avec un certific
 - **Durée** : 5 après-midis, ou 5 jours en internat pour le stage compétition.
 - **Horaires** : accueil en début d'après-midi, fin des activités à 17 h 30, départ possible jusqu'à 18 h.
 - **Lieu** : Anneville-Ambourville, avec un transfert organisé depuis le club.
-- **Tarifs** : adhésion {{< tarif >}}38 €{{< /tarif >}}, puis stage {{< tarif ref="stage-voile" />}} ou stage compétition en internat {{< tarif >}}350 €{{< /tarif >}}.
+- **Tarifs** : passeport {{< tarif ref="licence-passeport" />}}, puis stage {{< tarif ref="stage-voile" />}} ou stage compétition en internat {{< tarif ref="stage-voile-internat" />}}.
 
 ![Dériveur Optimist](/images/optimist.jpg)
 ![Open Skiff](/images/openskiff.jpg)
@@ -37,9 +37,9 @@ Le stage est organisé à Anneville-Ambourville. Un transfert est assuré depuis
 
 ## Tarifs et inscription
 
-Chaque stagiaire doit souscrire une adhésion annuelle à l'association. L'adhésion, une seule par année civile, s'élève à {{< tarif >}}38 €{{< /tarif >}} pour les jeunes et comprend une licence FFVoile.
+Chaque stagiaire doit souscrire une adhésion annuelle à l'association. Pour les jeunes, l'adhésion individuelle s'élève à {{< tarif ref="licence-annuelle-jeune" />}}, licence FFVoile comprise.
 
-Le Passeport Voile est également possible pour les jeunes qui ne participent qu'aux stages. Avec l'adhésion, il coûte {{< tarif >}}19,50 €{{< /tarif >}} et comprend l'assurance individuelle de la FFVoile.
+Le Passeport Voile est également possible pour les jeunes qui ne participent qu'aux stages : {{< tarif ref="licence-passeport" />}}, assurance individuelle de la FFVoile comprise.
 
 S'ajoute le coût du stage :
 

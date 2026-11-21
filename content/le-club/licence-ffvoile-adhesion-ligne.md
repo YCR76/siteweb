@@ -11,17 +11,17 @@ description: "Adhérer au YCRouen 76 et obtenir sa licence FFVoile : démarches,
 
 ## Adhérer au club et prendre sa licence
 
-L'adhésion au YCRouen 76 comprend une licence Club FFVoile. Cette licence est nécessaire pour pratiquer au sein du club et pour participer aux régates.
+L'adhésion est obligatoire : elle est un droit d'entrée et permet d'accéder aux prestations de l'association. Les adhésions individuelles jeune et adulte comprennent une licence Club FFVoile, nécessaire pour pratiquer au sein du club et participer aux régates.
 
 ### Adulte
 
-Adhésion annuelle au YCRouen 76 : {{< tarif ref="adhesion-individuelle" />}}. La licence Club FFVoile adulte est de {{< tarif ref="licence-annuelle-adulte" />}}. L'adhésion en ligne est disponible pour les adhérents majeurs.
+Adhésion individuelle adulte au YCRouen 76 : {{< tarif ref="licence-annuelle-adulte" />}}, licence Club FFVoile adulte comprise. L'adhésion en ligne est disponible pour les adhérents majeurs.
 
 ### Jeune
 
-Adhésion annuelle au YCRouen 76 : {{< tarif ref="adhesion-individuelle" />}}. La licence Club FFVoile jeune est de {{< tarif ref="licence-annuelle-jeune" />}}. Pour un adhérent mineur, l'adhésion se fait par courrier, avec le [bordereau d'adhésion](/fichiers/bordereau-d-adhésion.pdf), un chèque à l'ordre du YCRouen 76 et une attestation de natation signée par le représentant légal.
+Adhésion individuelle jeune au YCRouen 76 : {{< tarif ref="licence-annuelle-jeune" />}}, licence Club FFVoile jeune comprise. Pour un adhérent mineur, l'adhésion se fait par courrier, avec le [bordereau d'adhésion](/fichiers/bordereau-d-adhésion.pdf), un chèque à l'ordre du YCRouen 76 et une attestation de natation signée par le représentant légal.
 
-L'adhésion ouvre la vie de l'association. La licence FFVoile, tarifée séparément, est nécessaire pour pratiquer et participer aux régates. Elle ne donne pas accès aux séances : celles-ci sont couvertes par la cotisation, réglée séparément. Les membres actifs de plus de 16 ans disposent d'un droit de vote en assemblée générale, conformément aux statuts. Le détail figure dans la [notice explicative des adhésions et cotisations](/fichiers/notice_explicative_des_adhesions-cotisations.pdf).
+L'adhésion ouvre la vie de l'association et donne accès à ses prestations. Pour les adhésions individuelles, la licence FFVoile est comprise ; elle est nécessaire pour pratiquer et participer aux régates. Elle ne donne pas accès aux séances : celles-ci sont couvertes par la cotisation, réglée séparément. Les membres actifs de plus de 16 ans disposent d'un droit de vote en assemblée générale, conformément aux statuts. Le détail figure dans la [notice explicative des adhésions et cotisations](/fichiers/notice_explicative_des_adhesions-cotisations.pdf).
 
 ## Choisir le bon type de licence
 
