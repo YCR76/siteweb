@@ -13,9 +13,13 @@ description: "Adhérer au YCRouen 76 et obtenir sa licence FFVoile : démarches,
 
 L'adhésion est obligatoire : elle est un droit d'entrée et permet d'accéder aux prestations de l'association. Les adhésions individuelles jeune et adulte comprennent une licence Club FFVoile, nécessaire pour pratiquer au sein du club et participer aux régates.
 
+### Adhésion en ligne
+
+Pour les adhérents majeurs, l'adhésion en ligne se fait via [HelloAsso — Adhésion en ligne, licence FFVoile 2026 comprise](https://www.helloasso.com/associations/ycr76-yacht-club-rouen-76/adhesions/adhesion-en-ligne-licence-ffvoile-2026-comprise). Ce formulaire est réservé aux adultes : les mineurs utilisent le bordereau d'adhésion décrit ci-dessous.
+
 ### Adulte
 
-Adhésion individuelle adulte au YCRouen 76 : {{< tarif ref="licence-annuelle-adulte" />}}, licence Club FFVoile adulte comprise. L'adhésion en ligne est disponible pour les adhérents majeurs.
+Adhésion individuelle adulte au YCRouen 76 : {{< tarif ref="licence-annuelle-adulte" />}}, licence Club FFVoile adulte comprise.
 
 ### Jeune
 
@@ -33,7 +37,7 @@ Depuis 2017, la FFVoile propose plusieurs niveaux de licence selon votre pratiqu
 | Avec un certificat médical d'aptitude à la voile hors compétition, ou pour un majeur qui pratique uniquement en loisir ou en épreuve de grade 5 sans certificat | Licence Club **Pratiquant** |
 | Avec un certificat médical d'aptitude à la voile en compétition (obligatoire pour les mineurs et pour les grades 4 et supérieurs) | Licence Club **Compétition** |
 
-Cette information figure sur la licence. Nous recommandons aux adhérents qui pratiquent la compétition de transmettre leur certificat au moment de la commande. À défaut, une licence Club Adhésion est imprimée et un certificat médical doit être présenté à chaque inscription en régate.
+Cette information figure sur la licence. Nous recommandons aux adhérents qui pratiquent la compétition de transmettre leur certificat au moment de la commande. À défaut, une licence Club Adhésion est délivrée et un certificat médical doit être présenté à chaque inscription en régate ou enregistré par le licencié dans son [espace FFVoile](https://www.ffvoile.fr/ffv/Identification/Login.aspx?ReturnUrl=%2fffv%2fWeb%2fEspaceLicencie).
 
 - [Modèle de certificat médical FFVoile](https://www.ffvoile.fr/ffv/web/services/medical/documents/Certificat_Medical.pdf)
 - [Questionnaire santé FFVoile adulte](https://www.ffvoile.fr/ffv/web/services/medical/documents/Questionnaire_Sante_FFVoile.pdf)
@@ -43,13 +47,11 @@ Si vous avez transmis un certificat médical à la FFVoile au cours des trois de
 
 ## Réception de la licence
 
-La version numérique est généralement disponible dans la journée pendant les jours ouvrables. Après la saisie de vos données par le secrétariat, la FFVoile vous envoie un e-mail de confirmation qui donne accès à votre espace licencié. Vous pouvez y télécharger votre licence, l'imprimer ou la conserver sur votre téléphone.
-
-La version papier est une option payante : {{< tarif >}}3 €{{< /tarif >}} pour l'impression et l'envoi postal.
+Un e-mail de confirmation est envoyé lorsque la licence est effective. La licence n'est plus envoyée par courrier, sauf demande exceptionnelle : {{< tarif >}}3 €{{< /tarif >}} pour l'impression et l'envoi postal. La version PDF est disponible sur le site de la FFVoile, depuis l'espace licencié.
 
 ## Règlement
 
-Le règlement s'effectue par carte bancaire, chèque ou espèces au secrétariat.
+Le règlement s'effectue en ligne par carte bancaire via HelloAsso pour les adultes, ou au secrétariat par carte bancaire, chèque ou espèces.
 
 ![Carte bancaire](/images/cb.jpg)
 ![Mastercard](/images/mastercard.jpg)

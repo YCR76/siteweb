@@ -84,4 +84,8 @@ Le club se situe à Hénouville, sur la base de plein air, en bord de Seine.
 
 [Ouvrir l'itinéraire dans Google Maps](https://maps.app.goo.gl/V3aC6XrKS28ZxQCRA) — 1444 chaussée Bertrand, 76840 Hénouville.
 
+En transports en commun, empruntez la ligne 530 du réseau Astuce/NoMad jusqu'à l'arrêt « Les Sablons » (Hénouville-le-bas). Il reste ensuite environ 1,5 km à pied par une petite route jusqu'à la base.
+
+En voiture, il est possible de se garer au club sans difficulté.
+
 Pour préparer votre venue, consultez [la page de la base de plein air](/activites/) ou [le calendrier des activités](/calendrier/).

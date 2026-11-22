@@ -17,7 +17,7 @@ Nos stages de voile sont ouverts aux jeunes à partir de 6 ans, avec un certific
 - **Durée** : 5 après-midis, ou 5 jours en internat pour le stage compétition.
 - **Horaires** : accueil en début d'après-midi, fin des activités à 17 h 30, départ possible jusqu'à 18 h.
 - **Lieu** : Anneville-Ambourville, avec un transfert organisé depuis le club.
-- **Tarifs** : passeport {{< tarif ref="licence-passeport" />}}, puis stage {{< tarif ref="stage-voile" />}} ou stage compétition en internat {{< tarif ref="stage-voile-internat" />}}.
+- **Tarifs** : stage {{< tarif ref="stage-voile" />}} ou stage compétition en internat {{< tarif ref="stage-voile-internat" />}}, avec {{< tarif ref="licence-passeport" />}} de Licence Passeport si le stagiaire n'est pas déjà licencié pour l'année.
 
 ![Dériveur Optimist](/images/optimist.jpg)
 ![Open Skiff](/images/openskiff.jpg)
@@ -26,7 +26,7 @@ Nos stages de voile sont ouverts aux jeunes à partir de 6 ans, avec un certific
 
 {{< stages type="Voile" >}}
 
-Le stage est organisé à Anneville-Ambourville. Un transfert est assuré depuis le club. D'autres stages de perfectionnement sont organisés durant les vacances de Toussaint et de février : [contactez-nous](/contactez-nous/) pour plus de renseignements.
+Les stages sont organisés au club, à Anneville-Ambourville, ou dans d'autres lieux selon les dates et le niveau. Un transfert est assuré depuis le club. Des stages sont généralement proposés à toutes les vacances scolaires, sauf à Noël : [contactez-nous](/contactez-nous/) pour plus de renseignements.
 
 ## Programme
 
@@ -37,14 +37,14 @@ Le stage est organisé à Anneville-Ambourville. Un transfert est assuré depuis
 
 ## Tarifs et inscription
 
-Chaque stagiaire doit souscrire une adhésion annuelle à l'association. Pour les jeunes, l'adhésion individuelle s'élève à {{< tarif ref="licence-annuelle-jeune" />}}, licence FFVoile comprise.
+Chaque stagiaire doit être couvert par un titre fédéral. S'il n'a pas déjà réglé son adhésion annuelle ou s'il n'est pas déjà titulaire d'une licence annuelle, la Licence Passeport s'élève à {{< tarif ref="licence-passeport" />}}, assurance individuelle de la FFVoile comprise. Elle s'ajoute au tarif du stage.
 
-Le Passeport Voile est également possible pour les jeunes qui ne participent qu'aux stages : {{< tarif ref="licence-passeport" />}}, assurance individuelle de la FFVoile comprise.
+Aucun supplément de licence n'est dû lorsque l'adhésion annuelle avec licence a déjà été réglée pour l'année en cours.
 
 S'ajoute le coût du stage :
 
 - **Stage sur les après-midis, 5 jours** : {{< tarif ref="stage-voile" />}}
-- **Stage compétition en internat, 5 jours** (transports, repas et nuitées compris) : {{< tarif >}}350 €{{< /tarif >}}
+- **Stage compétition en internat, 5 jours** (transports, repas et nuitées compris) : {{< tarif ref="stage-voile-internat" />}}
 
 [**Réserver en ligne**](https://www.helloasso.com/associations/ycr76-yacht-club-rouen-76/evenements/stage)
 

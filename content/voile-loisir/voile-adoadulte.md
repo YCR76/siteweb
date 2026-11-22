@@ -19,7 +19,7 @@ description: "Voile pour adolescents et adultes à partir de 12 ans : séances l
 - **Calendrier** : septembre, octobre et novembre, puis pause hivernale (sauf équipes de compétition) et reprise après les vacances de février jusqu'à fin juin.
 - **Tarifs** : adhésion individuelle adulte {{< tarif ref="licence-annuelle-adulte" />}} / jeune {{< tarif ref="licence-annuelle-jeune" />}}, licence comprise, puis cotisation annuelle de {{< tarif ref="cotisation-individuelle-voile"/>}}, et enfin prestation école de voile {{< tarif ref="prestation-annuelle-individuelle-ecole-de-voile-de-sport-et-ou-competition" />}} (ou pour une famille {{< tarif ref="prestation-annuelle-familiale-ecole-de-voile-de-sport-et-ou-competition" />}}). Tarif réduit à partir de septembre.
 
-**Séance d'essai gratuite en septembre !** Venez essayer avant de vous engager. [Contactez-nous](/contactez-nous/) pour connaître la date.
+**Séance d'essai gratuite toute l'année !** Venez essayer avant de vous engager. [Contactez-nous](/contactez-nous/) pour convenir d'une date.
 
 **Attention :** le club peut limiter le nombre de nouveaux pratiquants. [Programme des activités disponible ici](/calendrier/).
 

@@ -103,7 +103,7 @@ L'établissement s'engage, par l'intermédiaire de son encadrement, à faire res
 
 Hénouville bénéficie du réseau de transport de la Métropole. Le transport des groupes issus de la Métropole est pris en charge par la collectivité.
 
-Depuis Rouen, la ligne régulière des cars du réseau Astuce et NoMad est à privilégier. L'arrêt « Les Sablons » se trouve à un quart d'heure à pied de la base (1 400 m). Utilisez la ligne 530 – **Hénouville-le-bas, arrêt Les Sablons**.
+Depuis Rouen, la ligne régulière des cars du réseau Astuce et NoMad est à privilégier. L'arrêt « Les Sablons » se trouve à environ 1,5 km de la base, par une petite route. Utilisez la ligne 530 – **Hénouville-le-bas, arrêt Les Sablons**.
 
 Les groupes à très faible effectif peuvent aussi réserver le dispositif Fil'or, qui dépose les usagers au plus près de la structure. L'arrivée à pied sur la base participe à l'esprit de pleine nature du site.
 

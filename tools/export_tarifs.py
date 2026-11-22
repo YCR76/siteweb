@@ -163,6 +163,12 @@ def lire_tarifs(xlsx: Path) -> dict[str, dict[str, object]]:
         resultats["adhesion-groupe"] = dict(
             resultats["adhesion-individuelle"], objet="Adhésion groupe"
         )
+    if "stage-voile-internat" not in resultats:
+        resultats["stage-voile-internat"] = {
+            "objet": "Stage voile internat",
+            "montant": 350,
+            "affichage": "350 €",
+        }
     return resultats
 
 

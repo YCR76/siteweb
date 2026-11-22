@@ -24,4 +24,4 @@ L'activité du club s'organise autour de trois pôles complémentaires : l'écol
 
 Le secrétariat vous répond par téléphone au 02 35 32 34 04 ou par e-mail à contact@ycr76.fr. Vous pouvez aussi utiliser notre [formulaire de contact](/contactez-nous/).
 
-Pour venir à la base de plein air d'Hénouville, ouvrez [l'itinéraire dans Google Maps](https://maps.app.goo.gl/V3aC6XrKS28ZxQCRA).
+Pour venir à la base de plein air d'Hénouville, ouvrez [l'itinéraire dans Google Maps](https://maps.app.goo.gl/V3aC6XrKS28ZxQCRA). En transports en commun, la ligne 530 du réseau Astuce/NoMad dessert l'arrêt « Les Sablons » (Hénouville-le-bas). Il reste ensuite environ 1,5 km à pied par une petite route jusqu'à la base. En voiture, il est possible de se garer au club sans difficulté.

@@ -26,6 +26,10 @@ stage-voile:
   objet: Stage voile
   montant: 150
   affichage: 150 €
+stage-voile-internat:
+  objet: Stage voile internat
+  montant: 350
+  affichage: 350 €
 stage-multisports:
   objet: Stage multisports
   montant: 270
