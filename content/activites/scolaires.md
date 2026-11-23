@@ -97,7 +97,6 @@ La responsabilité globale du séjour appartient au chef d'établissement. Un en
 L'établissement s'engage, par l'intermédiaire de son encadrement, à faire respecter le règlement intérieur et les consignes données aux stagiaires lors de leur accueil sur le site.
 
 ![Kayak sur la Seine](/images/kayak_5.jpg)
-![Panneaux du site](/images/panneaux.jpg)
 
 ## Transports
 

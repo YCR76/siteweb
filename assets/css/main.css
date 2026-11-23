@@ -127,6 +127,31 @@ a:hover { color: var(--bleu-marine); }
 .page h1 { margin-top: .2rem; font-size: 1.7rem; border-bottom: 3px solid var(--bleu-clair); padding-bottom: .35rem; }
 .page h2 { font-size: 1.3rem; }
 .page img { border-radius: 8px; }
+.page-body p > img:only-child {
+  display: block;
+  max-width: 480px;
+  height: auto;
+  margin: 1rem auto;
+}
+.page-body p > img:not(:only-child) {
+  display: inline-block;
+  max-width: 220px;
+  height: auto;
+  margin: .35rem;
+  vertical-align: top;
+}
+.page-body p:has(> img:not(:only-child)) {
+  text-align: center;
+}
+.page-body p > img[src$="/cb.jpg"],
+.page-body p > img[src$="/mastercard.jpg"],
+.page-body p > img[src$="/visa.jpg"] {
+  display: inline-block;
+  max-width: 48px;
+  height: auto;
+  margin: 0 .25rem;
+  vertical-align: middle;
+}
 .page-body table { border-collapse: collapse; width: 100%; }
 .page-body th, .page-body td { border: 1px solid var(--bord); padding: .45rem .7rem; text-align: left; }
 .page-body th { background: var(--sable); }
@@ -138,9 +163,10 @@ a:hover { color: var(--bleu-marine); }
 .hero .slide.s1 { position: relative; opacity: 1; }
 @keyframes heroFade { 0%, 25% {opacity:1} 37%, 60% {opacity:0} 100% {opacity:1} }
 .hero:hover .slide { animation-play-state: paused; }
-.hero .slide.s1 { animation: heroFade 18s infinite; }
-.hero .slide.s2 { animation: heroFade 18s infinite; animation-delay: 6s; }
-.hero .slide.s3 { animation: heroFade 18s infinite; animation-delay: 12s; }
+.hero .slide.s1 { animation: heroFade 24s infinite; }
+.hero .slide.s2 { animation: heroFade 24s infinite; animation-delay: 6s; }
+.hero .slide.s3 { animation: heroFade 24s infinite; animation-delay: 12s; }
+.hero .slide.s4 { animation: heroFade 24s infinite; animation-delay: 18s; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
 .card {
