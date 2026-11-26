@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Importe le classeur du planning vers content/evenement en mode upsert.
+"""Importe le classeur du planning vers content/evenement en mode upsert et supprime les fiches obsolètes.
 
 Usage :
   python -X utf8 tools/import_xlsx.py [classeur.xlsx] [--write]
@@ -78,6 +78,12 @@ def text(value):
     if value is None:
         return ''
     return str(value).strip()
+
+
+def description_md(value):
+    brut = text(value).replace('\r\n', '\n').replace('\r', '\n')
+    lignes = [ligne.strip() for ligne in brut.split('\n')]
+    return '\n\n'.join(ligne for ligne in lignes if ligne)
 
 
 def build_surveys(wb):
@@ -281,7 +287,7 @@ def build_seances(wb, index):
                 groupe['classes'].append(classe)
         if date_seance not in groupe['dates']:
             groupe['dates'].append(date_seance)
-        description = text(row.get('Description'))
+        description = description_md(row.get('Description'))
         if description and not groupe['description']:
             groupe['description'] = description
 
@@ -338,6 +344,30 @@ def load_aliases():
     if not ALIASES_FILE.exists():
         return {}
     return json.loads(ALIASES_FILE.read_text(encoding='utf-8'))
+
+
+def find_obsoletes(plan, seances_plan, aliases):
+    entrees = plan + seances_plan
+    conserves = {entree[1] for entree in entrees}
+    clefs = set()
+    for entree in entrees:
+        _, _, _, _, _, titre, start = entree
+        clefs.add(f'{start.isoformat()}|{norm_title(titre)}')
+    for cle, stem in aliases.items():
+        if cle in clefs:
+            conserves.add(f'{stem}.md')
+
+    obsoletes = []
+    for path in sorted(CONTENT.glob('*.md')):
+        if path.name in conserves:
+            continue
+        fm_lines, _, _ = split_doc(path.read_text(encoding='utf-8'))
+        _, data = parse_fm(fm_lines)
+        start = str(data.get('startDate', ('scalar', ''))[1])[:10]
+        title = data.get('title', ('scalar', ''))[1].strip().strip('"')
+        if start and title:
+            obsoletes.append(path)
+    return obsoletes
 
 
 def build_values(row, categorie, ref, stage_url=None):
@@ -451,7 +481,7 @@ def main():
                 used_stage_urls.add(stage_url)
 
             values = build_values(row, categorie, ref, stage_url)
-            body = text(row.get('Description'))
+            body = description_md(row.get('Description'))
             if stem:
                 path = CONTENT / f'{stem}.md'
                 content = update_doc(path, values, body)
@@ -481,6 +511,14 @@ def main():
         f'invalides : {seances_invalid}'
     )
 
+    sources_completes = all(sheet in wb.sheetnames for sheet in list(SHEETS) + [SEANCE_SHEET])
+    obsoletes = find_obsoletes(plan, seances_plan, aliases) if sources_completes else []
+    if not sources_completes:
+        print('\nSuppression des fiches obsolètes désactivée : onglet(s) absent(s).')
+    print(f'\nA supprimer : {len(obsoletes)} fiche(s) obsolète(s)')
+    for path in obsoletes:
+        print(f'  SUPPR {path.name}')
+
     survey_result = build_surveys(wb)
     surveys = None
     if survey_result is None:
@@ -504,6 +542,10 @@ def main():
     for _, name, content, _, _, _, _ in plan + seances_plan:
         (CONTENT / name).write_text(content, encoding='utf-8')
     print(f'\n{len(plan) + len(seances_plan)} fichier(s) ecrit(s) dans {CONTENT}')
+
+    for path in obsoletes:
+        path.unlink()
+    print(f'{len(obsoletes)} fiche(s) obsolète(s) supprimée(s) dans {CONTENT}')
 
     if surveys is not None:
         SURVEYS_FILE.write_text(

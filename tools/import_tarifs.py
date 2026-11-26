@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Exporte l'onglet Tarifs du classeur vers data/tarifs.yaml.
+"""Importe l'onglet Tarifs du classeur vers data/tarifs.yaml.
 
 Usage :
-    python -X utf8 tools/export_tarifs.py [classeur.xlsx] [--out data/tarifs.yaml] [--write]
+    python -X utf8 tools/import_tarifs.py [classeur.xlsx] [--out data/tarifs.yaml] [--write]
 
 La feuille doit contenir « Montant » et au moins « Slug » ou « Objet ».
 Quand « Slug » est present, il est utilise tel quel ; sinon il est genere depuis « Objet ».

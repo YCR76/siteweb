@@ -17,5 +17,7 @@ endDate: 2027-04-23
 ---
 
 Stage voile 5 demi-journées 14h-17h
+
 Adhésion 2026 obligatoire
+
 Hénouville

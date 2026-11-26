@@ -2,9 +2,6 @@
 public/
 resources/
 
-# Import Drupal (staging)
-content-import/
-
 # Python
 __pycache__/
 *.py[cod]

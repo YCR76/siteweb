@@ -10,6 +10,9 @@ endDate: 2027-04-30
 ---
 
 Stage multisports 5 jours 9h-17h30
+
 Adhésion 2026 obligatoire
-A Hénouville Demi-pension avec stage  
+
+A Hénouville Demi-pension avec stage
+
 voile
