@@ -29,4 +29,8 @@ dates:
   - 2027-11-10
   - 2027-11-17
   - 2027-11-24
+classes:
+  - "O'pen Skiff"
+  - "RS Feva"
+  - "Optimist"
 ---

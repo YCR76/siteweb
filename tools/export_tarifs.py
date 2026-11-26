@@ -159,8 +159,8 @@ def lire_tarifs(xlsx: Path) -> dict[str, dict[str, object]]:
 
     if not resultats:
         raise SystemExit("Aucun tarif trouve dans la feuille Tarifs")
-    if "adhesion-individuelle" in resultats and "adhesion-groupe" not in resultats:
-        resultats["adhesion-groupe"] = dict(
+    if "adhesion-individuelle" in resultats and "adhesion-individuelle-groupe" not in resultats:
+        resultats["adhesion-individuelle-groupe"] = dict(
             resultats["adhesion-individuelle"], objet="Adhésion groupe"
         )
     if "stage-voile-internat" not in resultats:

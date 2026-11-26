@@ -31,6 +31,7 @@ SHEETS = {
     'Animations': 'Animation',
 }
 SURVEY_SHEET = 'Sondages'
+SEANCE_SHEET = 'Séances'
 TECHNICAL_KEYS = ('Réf. site', 'Réf. série')
 
 
@@ -226,6 +227,113 @@ def update_doc(path, values, body):
     return '---\n' + '\n'.join(out) + '\n' + delimiter.lstrip('\n') + new_body
 
 
+def find_seance_file(index, titre, dates):
+    candidats = index.get(norm_title(titre), [])
+    if not candidats:
+        return None
+    if len(candidats) == 1:
+        return candidats[0]
+    premiere = dates[0].isoformat() if dates else ''
+    for chemin in candidats:
+        fm_lines, _, _ = split_doc(chemin.read_text(encoding='utf-8'))
+        _, data = parse_fm(fm_lines)
+        if data.get('startDate', ('scalar', ''))[1] == premiere:
+            return chemin
+    for chemin in candidats:
+        if chemin.name.startswith('serie-'):
+            return chemin
+    return candidats[0]
+
+
+def build_seances(wb, index):
+    if SEANCE_SHEET not in wb.sheetnames:
+        print(f'\nonglet absent : {SEANCE_SHEET} (séances non modifiées)')
+        return [], 0
+
+    ws = wb[SEANCE_SHEET]
+    head = [c.value for c in ws[1]]
+    groupes = {}
+    invalides = 0
+    for i, raw in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+        if all(v in (None, '') for v in raw):
+            continue
+        row = dict(zip(head, raw))
+        titre = text(row.get('Titre'))
+        try:
+            date_seance = as_date(row.get('Date'))
+        except ValueError as exc:
+            print(f'  Séance L{i} ignoree : {exc}')
+            invalides += 1
+            continue
+        if not titre or not date_seance:
+            print(f'  Séance L{i} ignoree : titre ou date manquant')
+            invalides += 1
+            continue
+
+        groupe = groupes.setdefault(norm_title(titre), {
+            'titre': titre,
+            'dates': [],
+            'classes': [],
+            'description': '',
+        })
+        for classe in classes(row.get('Classes')):
+            if classe not in groupe['classes']:
+                groupe['classes'].append(classe)
+        if date_seance not in groupe['dates']:
+            groupe['dates'].append(date_seance)
+        description = text(row.get('Description'))
+        if description and not groupe['description']:
+            groupe['description'] = description
+
+    plan = []
+    for groupe in groupes.values():
+        groupe['dates'].sort()
+        titre = groupe['titre']
+        dates = groupe['dates']
+        if not groupe['classes'] or not dates:
+            invalides += 1
+            continue
+
+        valeurs = [('classes', groupe['classes'])]
+        dates_attendues = [date_seance.isoformat() for date_seance in dates]
+
+        chemin = find_seance_file(index, titre, dates)
+        if chemin:
+            fm_lines, _, _ = split_doc(chemin.read_text(encoding='utf-8'))
+            _, data = parse_fm(fm_lines)
+            dates_existantes = [
+                ligne.strip().lstrip('-').strip().strip('"\'')
+                for ligne in data.get('dates', ('block', []))[1]
+                if ligne.strip()
+            ]
+            if len(dates) > 1 and dates_existantes != dates_attendues:
+                valeurs += [('dates', dates), ('endDate', dates[-1])]
+            contenu = update_doc(chemin, valeurs, groupe['description'])
+            action = 'MAJ'
+            nom = chemin.name
+        else:
+            base = f'{dates[0].isoformat()}--{slugify(titre)}'
+            nom = f'{base}.md'
+            n = 2
+            while (CONTENT / nom).exists():
+                nom = f'{base}-{n}.md'
+                n += 1
+            if len(dates) > 1:
+                valeurs += [('dates', dates), ('endDate', dates[-1])]
+            valeurs = [
+                ('title', titre),
+                ('categorie', 'Animation'),
+                ('startDate', dates[0]),
+                ('allDay', True),
+            ] + valeurs
+            contenu = front_matter(valeurs) + (f'\n{groupe["description"]}\n' if groupe['description'] else '')
+            action = 'NEW'
+
+        plan.append((action, nom, contenu, SEANCE_SHEET, 0, titre, dates[0]))
+
+    return plan, invalides
+
+
 def load_aliases():
     if not ALIASES_FILE.exists():
         return {}
@@ -278,6 +386,7 @@ def main():
     wb = load_workbook(args.xlsx, data_only=True)
     aliases = load_aliases()
     index = {}
+    seances_index = {}
     for path in CONTENT.glob('*.md'):
         fm_lines, _, _ = split_doc(path.read_text(encoding='utf-8'))
         _, data = parse_fm(fm_lines)
@@ -285,6 +394,8 @@ def main():
         title = data.get('title', ('scalar', ''))[1].strip().strip('"')
         if start and title:
             index[(str(start)[:10], norm_title(title))] = path.stem
+        if title:
+            seances_index.setdefault(norm_title(title), []).append(path)
 
     created = updated = invalid = 0
     plan = []
@@ -362,6 +473,14 @@ def main():
 
     print(f'\nA creer : {created}   a mettre a jour : {updated}   invalides : {invalid}')
 
+    seances_plan, seances_invalid = build_seances(wb, seances_index)
+    seances_new = sum(1 for entree in seances_plan if entree[0] == 'NEW')
+    print(
+        f'\nSéances : {len(seances_plan)} fiche(s) '
+        f'({seances_new} a creer, {len(seances_plan) - seances_new} a mettre a jour), '
+        f'invalides : {seances_invalid}'
+    )
+
     survey_result = build_surveys(wb)
     surveys = None
     if survey_result is None:
@@ -376,11 +495,15 @@ def main():
             print(f'  {action} {start}  {name}  ({title[:45]})')
         if len(plan) > 15:
             print(f'  ... et {len(plan) - 15} autres')
+        for action, name, _, _, _, title, start in seances_plan[:15]:
+            print(f'  {action} SEANCE {start}  {name}  ({title[:45]})')
+        if len(seances_plan) > 15:
+            print(f'  ... et {len(seances_plan) - 15} autre(s) séance(s)')
         return
 
-    for _, name, content, _, _, _, _ in plan:
+    for _, name, content, _, _, _, _ in plan + seances_plan:
         (CONTENT / name).write_text(content, encoding='utf-8')
-    print(f'\n{len(plan)} fichier(s) ecrit(s) dans {CONTENT}')
+    print(f'\n{len(plan) + len(seances_plan)} fichier(s) ecrit(s) dans {CONTENT}')
 
     if surveys is not None:
         SURVEYS_FILE.write_text(

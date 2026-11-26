@@ -15,7 +15,7 @@ L'adhésion est obligatoire : elle est un droit d'entrée et permet d'accéder a
 
 | Formule | Tarif | Licence |
 | --- | --- | --- |
-| Adhésion groupe | {{< tarif ref="adhesion-groupe" />}} | Sans licence |
+| Adhésion groupe | {{< tarif ref="adhesion-individuelle-groupe" />}} | Sans licence |
 | Adhésion individuelle jeune | {{< tarif ref="licence-annuelle-jeune" />}} | Licence Club FFVoile jeune comprise |
 | Adhésion individuelle adulte | {{< tarif ref="licence-annuelle-adulte" />}} | Licence Club FFVoile adulte comprise |
 | Licence Passeport | {{< tarif ref="licence-passeport" />}} | Licence limité aux stages |

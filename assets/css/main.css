@@ -280,13 +280,6 @@ a:hover { color: var(--bleu-marine); }
 .site-footer a { color: #9fd2ef; }
 .footer-legal { text-align: center; margin: 1rem 0 0; font-size: .8rem; border-top: 1px solid rgba(255,255,255,.15); padding-top: .7rem; }
 
-/* ---------------- Impression ---------------- */
-@media print {
-  .site-header, .sidebar, .menu-toggle, .site-footer { display: none; }
-  .page-shell { grid-template-columns: 1fr; margin: 0; }
-  .page { border: none; box-shadow: none; }
-}
-
 /* ---------------- Planning annuel ---------------- */
 .planning-nav {
   display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.5rem;
@@ -296,6 +289,32 @@ a:hover { color: var(--bleu-marine); }
   border-radius: 999px; color: var(--bleu-marine); background: var(--gris);
 }
 .planning-nav a:hover { background: var(--bleu-marine); color: #fff; }
+.planning-nav a.planning-past-nav { display: none; }
+
+.planning-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .75rem 0 1.25rem;
+}
+.planning-segments { display: inline-flex; flex-wrap: wrap; gap: .35rem; }
+.planning-controls button { font-size: .85rem; padding: .3rem .75rem; }
+.planning-segments button,
+.planning-segments button.is-active,
+.planning-segments button.is-active:hover {
+  background: var(--bleu); color: #fff !important; border-color: var(--bleu);
+}
+.planning-segments button:hover { background: var(--bleu-clair); color: #fff !important; }
+.planning-segments button:not(.is-active),
+.planning-segments button:not(.is-active):hover {
+  background: #fff; color: var(--bleu) !important; border-color: var(--bleu);
+}
+.planning-table tbody tr.planning-empty,
+.planning-table tbody tr.planning-past,
+.planning-month.planning-past-month { display: none; }
+.planning-page [data-col].planning-hidden-class { display: none; }
+.planning-page h1 {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 1rem;
+}
+.planning-print-qr { display: none; }
 
 .planning-month { margin-bottom: 1.8rem; }
 .planning-month h2 {
@@ -340,8 +359,8 @@ a:hover { color: var(--bleu-marine); }
 
 .evt, .evt-cont {
   display: block; border-radius: 4px; color: #fff; text-decoration: none;
-  padding: 1px 4px; margin: 1px 0; overflow: hidden; text-overflow: ellipsis;
-  white-space: nowrap; max-width: 130px;
+  padding: 1px 4px; margin: 1px 0; overflow-wrap: anywhere;
+  width: 100%; max-width: 100%;
 }
 .planning-table td.cl-ilca .evt     { background: #0b3a5d; }
 .planning-table td.cl-europe .evt   { background: #1a6ea8; }
@@ -464,3 +483,26 @@ a:hover { color: var(--bleu-marine); }
 
 .contact-consent { display: flex; align-items: flex-start; gap: .5rem; font-weight: 400; }
 .contact-consent input { width: auto; margin-top: .35rem; }
+
+/* ---------------- Impression ---------------- */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .site-header, .sidebar, .menu-toggle, .site-footer, .planning-controls, .planning-nav { display: none; }
+  .page-shell { grid-template-columns: 1fr; margin: 0; }
+  .page { border: none; box-shadow: none; }
+  .planning-scroll { overflow: visible; }
+  .planning-table { min-width: 0; font-size: .7rem; }
+  .planning-page.planning-print-portrait .planning-table { font-size: .75rem; }
+  .planning-month { break-inside: avoid; page-break-inside: avoid; }
+  .planning-page.planning-print-upcoming .intro,
+  .planning-page.planning-print-upcoming .planning-legend.top,
+  .planning-page.planning-print-upcoming .pl-dow,
+  .planning-page.planning-print-upcoming tr.planning-out-of-window { display: none; }
+  .planning-page.planning-print-upcoming .planning-month:not([data-planning-window]) { display: none; }
+  .planning-print-qr {
+    display: flex !important; align-items: center; gap: .6rem;
+    margin: 0; margin-left: auto; break-inside: avoid; page-break-inside: avoid;
+  }
+  .planning-print-qr img { width: 18mm; height: 18mm; }
+}

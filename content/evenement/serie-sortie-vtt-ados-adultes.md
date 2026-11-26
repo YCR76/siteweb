@@ -7,4 +7,9 @@ endDate: 2027-01-30
 dates:
   - 2027-01-16
   - 2027-01-30
+classes:
+  - "ILCA/Laser"
+  - "Europe"
+  - "420/29er"
+  - "Habitable"
 ---

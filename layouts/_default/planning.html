@@ -5,8 +5,11 @@
 {{ $mois := slice "janvier" "février" "mars" "avril" "mai" "juin" "juillet" "août" "septembre" "octobre" "novembre" "décembre" }}
 {{ $events := where site.RegularPages "Type" "evenement" }}
 
-<div class="page planning-page">
-  <h1>Planning annuel des événements</h1>
+<div class="page planning-page" data-planning-group="all">
+  <h1>Planning annuel des événements <span class="planning-print-qr">
+    <img data-planning-qr src="" width="100" height="100">
+  </span></h1>
+
   {{ with .Content }}<div class="intro">{{ . }}</div>{{ end }}
 
   <p class="planning-legend top">
@@ -31,11 +34,25 @@
     </span>
   </p>
 
+  <div class="planning-controls">
+    <button type="button" class="btn btn-outline" data-planning-empty aria-pressed="false">Masquer les dates vides</button>
+    <div class="planning-segments" role="group" aria-label="Filtrer par classe">
+      <button type="button" class="btn btn-outline is-active" data-planning-class-btn="cl-ilca" aria-pressed="true">ILCA/Laser</button>
+      <button type="button" class="btn btn-outline is-active" data-planning-class-btn="cl-europe" aria-pressed="true">Europe</button>
+      <button type="button" class="btn btn-outline is-active" data-planning-class-btn="cl-420" aria-pressed="true">420/29er</button>
+      <button type="button" class="btn btn-outline is-active" data-planning-class-btn="cl-skiff" aria-pressed="true">O'pen Skiff</button>
+      <button type="button" class="btn btn-outline is-active" data-planning-class-btn="cl-feva" aria-pressed="true">RS Feva</button>
+      <button type="button" class="btn btn-outline is-active" data-planning-class-btn="cl-opti" aria-pressed="true">Optimist</button>
+      <button type="button" class="btn btn-outline is-active" data-planning-class-btn="cl-habitable" aria-pressed="true">Habitable</button>
+    </div>
+    <button type="button" class="btn btn-outline" data-planning-print>Imprimer le planning à venir</button>
+  </div>
+
   <nav class="planning-nav">
     {{ $m0 := now }}
     {{ range $i := seq 0 11 }}
       {{ $mo := $m0.AddDate 0 $i 0 }}
-      <a href="#pl-{{ $mo.Format "2006-01" }}">{{ index $mois (sub (int $mo.Month) 1) }} {{ $mo.Format "2006" }}</a>
+      <a href="#pl-{{ $mo.Format "2006-01" }}" data-month="{{ $mo.Format "2006-01" }}">{{ index $mois (sub (int $mo.Month) 1) }} {{ $mo.Format "2006" }}</a>
     {{ end }}
   </nav>
 
@@ -45,14 +62,14 @@
     {{ $first := time (printf "%s-01" ($month.Format "2006-01")) }}
     {{ $last := $first.AddDate 0 1 -1 }}
     {{ $ndays := $last.Day }}
-    <section class="planning-month" id="pl-{{ $month.Format "2006-01" }}">
+    <section class="planning-month" id="pl-{{ $month.Format "2006-01" }}" data-month="{{ $month.Format "2006-01" }}">
       <h2>{{ index $mois (sub (int $month.Month) 1) }} {{ $month.Format "2006" }}</h2>
       <div class="planning-scroll">
         <table class="planning-table">
           <thead>
             <tr>
-              <th class="pl-day"></th>
-              {{ range $labels }}<th class="{{ index $cls . }}">{{ . }}</th>{{ end }}
+              <th class="pl-day" data-col="day"></th>
+              {{ range $labels }}<th class="{{ index $cls . }}" data-col="{{ index $cls . }}">{{ . }}</th>{{ end }}
             </tr>
           </thead>
           <tbody>
@@ -70,10 +87,10 @@
               {{ with $vac }}
                 {{ if $dayTitle }}{{ $dayTitle = printf "%s, %s" $dayTitle . }}{{ else }}{{ $dayTitle = printf "Vacances zone B, %s" . }}{{ end }}
               {{ end }}
-              <tr>
-                <th class="pl-day{{ if $vac }} pl-vac{{ end }}{{ if $ferie }} pl-ferie{{ end }}"{{ with $dayTitle }} title="{{ . }}"{{ end }}>{{ $d }}<span class="pl-dow">{{ index $jours (int $day.Weekday) }}</span></th>
+              <tr data-date="{{ $day.Format "2006-01-02" }}">
+                <th class="pl-day{{ if $vac }} pl-vac{{ end }}{{ if $ferie }} pl-ferie{{ end }}" data-col="day"{{ with $dayTitle }} title="{{ . }}"{{ end }}>{{ $d }}<span class="pl-dow">{{ index $jours (int $day.Weekday) }}</span></th>
                 {{ range $lab := $labels }}
-                  <td class="{{ index $cls $lab }}">
+                  <td class="{{ index $cls $lab }}" data-col="{{ index $cls $lab }}">
                     {{ range $events }}
                       {{ $evStart := time .Params.startDate }}
                       {{ $evEnd := .Params.endDate | default .Params.startDate | time }}
@@ -110,11 +127,6 @@
       </div>
     </section>
   {{ end }}
-
-  <p class="planning-legend">
-    {{ range $lab := $labels }}
-      <span class="legend-item {{ index $cls $lab }}">{{ $lab }}</span>
-    {{ end }}
-  </p>
 </div>
+{{ with (resources.Get "js/planning.js" | minify | fingerprint) }}<script src="{{ .RelPermalink }}" defer></script>{{ end }}
 {{ end }}
