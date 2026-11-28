@@ -1,6 +1,7 @@
 ---
 summary: "⛵ 33 bateaux, 3 courses, du vent et un temps de début d’hiver pour une belle journée de régate remportée par **Thomas G.**, devant **Martin A.** et **Yves L.** ! 🏆  La journée s’est achevée autour d’un chocolat chaud bien réconfortant : un grand merci aux clubs participants et bravo à tous les coureurs ! ☕🍫"
 title: "L'ultime XII"
+date: 2026-11-28
 ---
 ⛵ **Une belle régate pour affronter les premiers frimas de l’hiver !** 🍂
 
