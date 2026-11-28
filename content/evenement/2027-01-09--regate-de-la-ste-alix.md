@@ -10,7 +10,7 @@ classes:
   - "RS Feva"
 startDate: 2027-01-09
 allDay: true
-clubOrganisateur: "YC Rouen 76"
+clubOrganisateur: "YCRouen76"
 deplacementClub: false
 hebergementClub: false
 ---

@@ -456,13 +456,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['do'])) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Administration YCR76</title>
+  <title>Administration YCRouen76</title>
   <link rel="stylesheet" href="style.css">
   <script src="marked.min.js"></script>
 </head>
 <body>
 <main>
-  <h1>Administration YCR76</h1>
+  <h1>Administration YCRouen76</h1>
 
   <?php if ($erreur !== ''): ?>
     <p class="message erreur"><?= h($erreur) ?></p>

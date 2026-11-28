@@ -1,10 +1,10 @@
 ---
 title: "Finale du championnat Manche-Est ILCA 2026 à Viry-Châtillon"
 date: 2026-11-22
-summary: "Une seule course courue samedi, puis une annulation dimanche : le classement n'a pas pu être validé pour les trois coureurs du YCRouen 76."
+summary: "Une seule course courue samedi, puis une annulation dimanche : le classement n'a pas pu être validé pour les trois coureurs du YCRouen76."
 ---
 
-Ce week-end, le YCRouen 76 était représenté à Viry-Châtillon pour la finale du championnat Manche-Est ILCA 2026.
+Ce week-end, le YCRouen76 était représenté à Viry-Châtillon pour la finale du championnat Manche-Est ILCA 2026.
 
 Trois coureurs étaient engagés :
 

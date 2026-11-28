@@ -3,10 +3,10 @@ date: "2026-11-01"
 title: "National d'automne ILCA 2026 à Hyères"
 aliases:
   - /l-actualite/2026-11-01-national-d-automne-ILCA-2026–hyeres/
-summary: "Quatre coureurs du YCRouen 76 à la Coupe nationale ILCA de Hyères, avec une belle performance de Vincent en ILCA 6."
+summary: "Quatre coureurs du YCRouen76 à la Coupe nationale ILCA de Hyères, avec une belle performance de Vincent en ILCA 6."
 ---
 
-Du vent, du mistral, des conditions très légères et beaucoup de détermination pour nos quatre coureurs du YCRouen 76.
+Du vent, du mistral, des conditions très légères et beaucoup de détermination pour nos quatre coureurs du YCRouen76.
 
 Ethan, Charles, Vincent et Grégoire étaient présents à Hyères pour participer à la Coupe nationale ILCA 2026, organisée par le COYCH.
 

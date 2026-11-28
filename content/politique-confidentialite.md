@@ -6,14 +6,14 @@ aliases:
   - /politique-confidentialite
   - /rgpd
   - /divers/rgpd
-description: "Politique de protection des données personnelles du YCRouen 76."
+description: "Politique de protection des données personnelles du YCRouen76."
 ---
 
-Le YCRouen 76 attache de l'importance à la protection de vos données personnelles. Cette page explique quelles données nous collectons, pourquoi, combien de temps nous les conservons et comment exercer vos droits.
+Le YCRouen76 attache de l'importance à la protection de vos données personnelles. Cette page explique quelles données nous collectons, pourquoi, combien de temps nous les conservons et comment exercer vos droits.
 
 ## 1. Responsable du traitement
 
-Le responsable du traitement est le YCRouen 76, association régie par la loi du 1er juillet 1901.
+Le responsable du traitement est le YCRouen76, association régie par la loi du 1er juillet 1901.
 
 Pour toute question relative à la protection des données personnelles :
 
@@ -23,7 +23,7 @@ Pour toute question relative à la protection des données personnelles :
 
 ## 2. Données collectées
 
-Dans le cadre de ses activités, le YCRouen 76 peut collecter les données suivantes :
+Dans le cadre de ses activités, le YCRouen76 peut collecter les données suivantes :
 
 - nom et prénom ;
 - sexe ;
@@ -37,7 +37,7 @@ Ces données peuvent être recueillies auprès :
 - des adhérents du club ;
 - des stagiaires participant aux activités proposées ;
 - des clients bénéficiant de prestations du club ;
-- des visiteurs accueillis lors de journées portes ouvertes, manifestations, initiations ou autres événements organisés par le YCRouen 76.
+- des visiteurs accueillis lors de journées portes ouvertes, manifestations, initiations ou autres événements organisés par le YCRouen76.
 
 ## 3. Finalités du traitement
 
@@ -84,7 +84,7 @@ Les documents comptables sont conservés pendant la durée prévue par la régle
 
 ## 7. Sécurité
 
-Le YCRouen 76 met en œuvre des mesures techniques et organisationnelles appropriées afin de garantir la sécurité, l'intégrité et la confidentialité des données personnelles et d'empêcher tout accès non autorisé, perte, altération ou divulgation.
+Le YCRouen76 met en œuvre des mesures techniques et organisationnelles appropriées afin de garantir la sécurité, l'intégrité et la confidentialité des données personnelles et d'empêcher tout accès non autorisé, perte, altération ou divulgation.
 
 ## 8. Vos droits
 
@@ -103,13 +103,13 @@ Toute demande peut être adressée par e-mail ou par courrier aux coordonnées i
 
 Dans le cadre de certaines activités sportives, les adhérents peuvent être amenés à fournir un certificat médical lorsque la réglementation l'exige.
 
-Le YCRouen 76 ne conserve pas les certificats médicaux. Ceux-ci sont déposés et conservés directement sur la plateforme mise à disposition par la Fédération Française de Voile, dans l'espace personnel de l'adhérent. Le traitement de ces données de santé relève des conditions définies par la FFVoile, responsable de traitement pour ce service.
+Le YCRouen76 ne conserve pas les certificats médicaux. Ceux-ci sont déposés et conservés directement sur la plateforme mise à disposition par la Fédération Française de Voile, dans l'espace personnel de l'adhérent. Le traitement de ces données de santé relève des conditions définies par la FFVoile, responsable de traitement pour ce service.
 
 Le club peut uniquement avoir connaissance de l'existence ou de la validité d'un certificat médical lorsque cela est nécessaire pour l'inscription ou la participation aux activités.
 
 ## 10. Droit à l'image
 
-Dans le cadre de ses activités sportives, stages, manifestations, régates, journées portes ouvertes et événements associatifs, le YCRouen 76 peut réaliser des photographies ou des vidéos sur lesquelles des adhérents, stagiaires, clients ou visiteurs sont susceptibles d'apparaître.
+Dans le cadre de ses activités sportives, stages, manifestations, régates, journées portes ouvertes et événements associatifs, le YCRouen76 peut réaliser des photographies ou des vidéos sur lesquelles des adhérents, stagiaires, clients ou visiteurs sont susceptibles d'apparaître.
 
 Ces images peuvent être utilisées pour la communication et la promotion des activités du club, notamment sur le site internet, les réseaux sociaux, les supports imprimés ou numériques et dans la presse locale.
 
@@ -119,8 +119,8 @@ Les personnes concernées disposent d'un droit d'accès, de rectification, de li
 
 ## 11. Mise à jour
 
-Cette politique peut être modifiée afin de tenir compte des évolutions législatives, réglementaires ou des pratiques du YCRouen 76.
+Cette politique peut être modifiée afin de tenir compte des évolutions législatives, réglementaires ou des pratiques du YCRouen76.
 
 ## Application mobile
 
-L'application « Upload by YCRouen 76 » dispose d'une [politique de confidentialité dédiée](/divers/politique-confidentialite-application-upload-by-ycrouen76/).
+L'application « Upload by YCRouen76 » dispose d'une [politique de confidentialité dédiée](/divers/politique-confidentialite-application-upload-by-ycrouen76/).

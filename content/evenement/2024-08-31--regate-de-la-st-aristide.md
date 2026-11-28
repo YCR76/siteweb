@@ -11,7 +11,7 @@ classes:
   - "Optimist"
 startDate: 2024-08-31
 allDay: true
-clubOrganisateur: "YC Rouen 76"
+clubOrganisateur: "YCRouen76"
 deplacementClub: false
 hebergementClub: false
 coId: "129129"

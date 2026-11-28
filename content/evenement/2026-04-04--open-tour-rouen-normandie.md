@@ -7,7 +7,7 @@ classes:
 startDate: 2026-04-04
 allDay: true
 endDate: 2026-04-06
-clubOrganisateur: "YC Rouen 76"
+clubOrganisateur: "YCRouen76"
 deplacementClub: false
 hebergementClub: false
 coId: "138807"

@@ -1,14 +1,14 @@
 ---
-title: "Les Mordus Dériveur : le YCRouen 76 en force"
+title: "Les Mordus Dériveur : le YCRouen76 en force"
 date: 2026-11-11
-summary: "32 coureurs du YCRouen 76 sur 27 bateaux à la régate des Mordus Dériveur, avec une victoire en MEDIUM et deux deuxièmes places."
+summary: "32 coureurs du YCRouen76 sur 27 bateaux à la régate des Mordus Dériveur, avec une victoire en MEDIUM et deux deuxièmes places."
 ---
 
-Ce mercredi 11 novembre, le YCRouen 76 était largement représenté à la régate des Mordus Dériveur, avec **32 coureurs sur 27 bateaux**, répartis dans quatre séries : FAST, SLOW, MEDIUM et ILCA 6, ainsi que le groupe Petit Viking.
+Ce mercredi 11 novembre, le YCRouen76 était largement représenté à la régate des Mordus Dériveur, avec **32 coureurs sur 27 bateaux**, répartis dans quatre séries : FAST, SLOW, MEDIUM et ILCA 6, ainsi que le groupe Petit Viking.
 
 Un beau soleil, mais des conditions techniques avec un vent plutôt léger et oscillant. Au programme : quatre manches courtes dans chaque série.
 
-## Les résultats du YCRouen 76
+## Les résultats du YCRouen76
 
 **FAST**
 

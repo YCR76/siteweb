@@ -4,7 +4,7 @@ date: 2020-01-10 17:09:00
 aliases:
   - don-club
   - /don-club
-description: "Soutenez le YCRouen 76 par un don ou un don de matériel."
+description: "Soutenez le YCRouen76 par un don ou un don de matériel."
 ---
 
 ## Faire un don

@@ -4,7 +4,7 @@ date: 2026-11-01
 summary: "Charles Ganivet et ses équipiers conservent leur titre mondial de course par équipe en Open Skiff à Cagliari."
 ---
 
-Ils l'ont fait ! Charles Ganivet (YCRouen 76), Clara et Côme Zunquin (Régates de Royan), accompagnés cette année de Pierre Braud (Club Nautique de Claouey), étaient à Cagliari, en Sardaigne, pour défendre leur titre de champions du monde de course par équipe en Open Skiff.
+Ils l'ont fait ! Charles Ganivet (YCRouen76), Clara et Côme Zunquin (Régates de Royan), accompagnés cette année de Pierre Braud (Club Nautique de Claouey), étaient à Cagliari, en Sardaigne, pour défendre leur titre de champions du monde de course par équipe en Open Skiff.
 
 Et le pari est réussi : ils conservent leur couronne mondiale.
 

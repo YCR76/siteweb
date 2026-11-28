@@ -16,7 +16,7 @@ aliases:
   - /lultime-xii-0
 deplacementClub: true
 urlInscription: "https://inscrivoile.fr/inscrits.php?id_regate=303530"
-clubOrganisateur: "YC Rouen 76"
+clubOrganisateur: "YCRouen76"
 hebergementClub: false
 coId: "148143"
 ---

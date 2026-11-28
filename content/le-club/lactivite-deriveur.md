@@ -5,7 +5,7 @@ aliases:
   - content/lactivite-deriveur
   - lactivite-deriveur
   - /lactivite-deriveur
-description: "École de voile, entraînements et compétition dériveur au YCRouen 76, sur la Seine à Hénouville."
+description: "École de voile, entraînements et compétition dériveur au YCRouen76, sur la Seine à Hénouville."
 ---
 
 ![Départ d'une régate sur la Seine à Hénouville](/images/depart_normandies_cup.jpg)
@@ -39,7 +39,7 @@ Au fil des années, nos régatiers ont obtenu de nombreux titres et de beaux ré
 - **2023** : 16e club français. 20 coureurs sélectionnés aux championnats de France Jeunes.
 - **2022** : entrée dans le top 10 des clubs français en dériveurs. Titres de champion de Normandie en 420, Open Skiff, ILCA 7, ILCA 6 filles et ILCA 4 garçons.
 - **2021** : Matthieu décroche ses sélections aux championnats d'Europe et du Monde. Les équipes ILCA (Laser) et Open Skiff atteignent de nouveaux records d'effectifs.
-- **2020** : le YCRouen 76 est le club le mieux représenté aux Internationaux de France à Hourtin.
+- **2020** : le YCRouen76 est le club le mieux représenté aux Internationaux de France à Hourtin.
 - **2019** : vainqueur du challenge inter-clubs de Normandie et 15e au championnat de France des clubs.
 - **2018** : titre de vice-champion de France UNSS en voile dériveur pour nos collégiens. Titres de champion de ligue Normandie en O'pen Bic, 420 et Laser Standard. 4e titre consécutif au challenge inter-clubs dériveurs.
 - **2017** : entrée dans le top 10 des clubs français en dériveurs et titre de champion de France au classement Promotion. 3e victoire consécutive au championnat inter-clubs dériveurs de Normandie. Titre de champion de France Interséries et titre de vice-champion de France Espoir en 420.
@@ -54,7 +54,7 @@ Au fil des années, nos régatiers ont obtenu de nombreux titres et de beaux ré
 - Plusieurs titres de champion de Haute-Normandie en 420, 470, Laser et O'pen Bic, ainsi que des podiums à la Coupe de France en 420.
 - **2002** : vice-champion de France en Mini-J.
 
-Depuis 2002, le YCRouen 76 cumule 12 titres au **championnat inter-clubs dériveurs de Normandie**.
+Depuis 2002, le YCRouen76 cumule 12 titres au **championnat inter-clubs dériveurs de Normandie**.
 
 ### Habitable
 

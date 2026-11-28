@@ -1,13 +1,13 @@
 ---
-summary: "Présentation, actualités et informations du YCRouen 76."
+summary: "Présentation, actualités et informations du YCRouen76."
 aliases:
   - /club
   - /regate-virtuelle
 title: "Le club"
-description: "Découvrez le YCRouen 76 : son histoire, son équipe, ses tarifs, sa licence FFVoile et la vie du club à Hénouville."
+description: "Découvrez le YCRouen76 : son histoire, son équipe, ses tarifs, sa licence FFVoile et la vie du club à Hénouville."
 ---
 
-Le YCRouen 76 est une association sportive loi 1901 dont la base est installée à Hénouville, sur la rive droite de la Seine. Depuis plusieurs décennies, le club forme des navigateurs, accompagne des régatiers et fait découvrir les sports de pleine nature aux habitants de la métropole rouennaise et de Seine-Maritime.
+Le YCRouen76 est une association sportive loi 1901 dont la base est installée à Hénouville, sur la rive droite de la Seine. Depuis plusieurs décennies, le club forme des navigateurs, accompagne des régatiers et fait découvrir les sports de pleine nature aux habitants de la métropole rouennaise et de Seine-Maritime.
 
 L'activité du club s'organise autour de trois pôles complémentaires : l'école de voile et la voile loisir, la compétition en dériveur et en habitable, et la base de plein air qui accueille scolaires, centres de loisirs et entreprises.
 

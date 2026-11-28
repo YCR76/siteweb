@@ -4,7 +4,7 @@ date: 2017-08-17 22:46:00
 aliases:
   - voile-jeune
   - /voile-jeune
-description: "Voile pour les 6-12 ans au YCRouen 76 : séances le mercredi après-midi, initiation et perfectionnement sur la Seine à Hénouville."
+description: "Voile pour les 6-12 ans au YCRouen76 : séances le mercredi après-midi, initiation et perfectionnement sur la Seine à Hénouville."
 ---
 
 Votre enfant est en primaire et sait nager ? Nous proposons deux sessions de voile, **initiation et perfectionnement** : une à l'automne, une au printemps.
@@ -34,6 +34,6 @@ Nous proposons aussi occasionnellement des stages d'une semaine durant les vacan
 
 ## Inscrire votre enfant
 
-L'adhésion se fait par courrier pour les mineurs : [bordereau d'adhésion](/fichiers/bordereau-d-adhésion.pdf), chèque à l'ordre du YCRouen 76 et attestation de natation signée par le représentant légal.
+L'adhésion se fait par courrier pour les mineurs : [bordereau d'adhésion](/fichiers/bordereau-d-adhésion.pdf), chèque à l'ordre du YCRouen76 et attestation de natation signée par le représentant légal.
 
 [**Nous contacter**](/contactez-nous/) · [Voir les tarifs](/le-club/tarifs/)

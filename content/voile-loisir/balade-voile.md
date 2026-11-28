@@ -13,7 +13,7 @@ description: "Balade à la voile en vallée de Seine à bord d'une goélette de 
 
 Depuis le cadre verdoyant de la base de plein air d'Hénouville, vous embarquez sur une goélette Mercator, un voilier de 7,65 m équipé de quatre voiles.
 
-Selon la marée, vous naviguez vers La Bouille ou vers Duclair, pour découvrir le cadre exceptionnel de la vallée de la Seine, au cœur du Parc naturel régional des Boucles de la Seine normande. Avec l'aide d'un moniteur du YCRouen 76, vous participez aux manœuvres du voilier, tout en croisant les navires de commerce en toute sécurité.
+Selon la marée, vous naviguez vers La Bouille ou vers Duclair, pour découvrir le cadre exceptionnel de la vallée de la Seine, au cœur du Parc naturel régional des Boucles de la Seine normande. Avec l'aide d'un moniteur du YCRouen76, vous participez aux manœuvres du voilier, tout en croisant les navires de commerce en toute sécurité.
 
 ## Informations pratiques
 

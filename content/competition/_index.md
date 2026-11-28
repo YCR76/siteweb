@@ -6,12 +6,12 @@ aliases:
   - /competition
   - /notre-programme
   - /pour-nos-regatiers-old
-description: "Compétition dériveur et habitable au YCRouen 76 : entraînements, régates, résultats et ressources."
+description: "Compétition dériveur et habitable au YCRouen76 : entraînements, régates, résultats et ressources."
 ---
 
 ![Dériveurs sur la Seine](/images/deriveurs.jpg)
 
-## La compétition au YCRouen 76
+## La compétition au YCRouen76
 
 À partir de 12 ans, et sans limite d'âge, nous vous accueillons les samedis après-midi jusqu'à fin novembre pour les entraînements compétition. Nous laissons passer l'hiver avec quelques rendez-vous théoriques ou des activités en commun, puis nous reprenons à la mi-mars.
 

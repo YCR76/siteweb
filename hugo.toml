@@ -1,8 +1,8 @@
 baseURL = "https://www.ycr76.fr/"
-title = "YCRouen 76"
+title = "YCRouen76"
 locale = "fr-FR"
 defaultContentLanguage = "fr"
-copyright = "© YCRouen 76 — Association loi du 1er juillet 1901"
+copyright = "© YCRouen76 — Association loi du 1er juillet 1901"
 enableGitInfo = false
 enableRobotsTXT = true
 disableHugoGeneratorInject = true
@@ -36,9 +36,9 @@ actualites = "/l-actualite/:filename/"
 evenement = "/calendrier/:filename/"
 
 [params]
-description = "YCRouen 76 — école de voile, compétition dériveur, base de plein air de Hénouville (Seine-Maritime)"
+description = "YCRouen76 — école de voile, compétition dériveur, base de plein air de Hénouville (Seine-Maritime)"
 # Coordonnées pied de page
-clubName = "YCRouen 76"
+clubName = "YCRouen76"
 clubAddress = "1444 chaussée Bertrand — Base de Plein Air d'Hénouville — 76840 Hénouville"
 clubPhone = "+33235323404"
 clubPhoneLabel = "02 35 32 34 04"

@@ -1,10 +1,10 @@
 ---
-summary: "Le calendrier des régates de la saison du YCRouen 76."
+summary: "Le calendrier des régates de la saison du YCRouen76."
 title: "Programme des régates"
 aliases:
   - /programme
   - /content/programme
-description: "Calendrier des régates et des événements sportifs du YCRouen 76."
+description: "Calendrier des régates et des événements sportifs du YCRouen76."
 ---
 
 Retrouvez ici les prochaines régates du club et les compétitions auxquelles nos coureurs participent. Chaque événement précise la date, le lieu, le grade et, lorsqu'elles sont disponibles, les informations d'inscription.

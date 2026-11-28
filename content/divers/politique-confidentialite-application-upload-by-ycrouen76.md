@@ -1,22 +1,22 @@
 ---
-title: "Politique de confidentialité Application Upload by YCRouen 76"
+title: "Politique de confidentialité Application Upload by YCRouen76"
 date: 2026-06-19 11:39:00
 aliases:
   - /politique-confidentialite-application-upload-by-ycrouen76
-description: "Politique de confidentialité de l'application mobile Upload by YCRouen 76."
+description: "Politique de confidentialité de l'application mobile Upload by YCRouen76."
 ---
 
 # Politique de confidentialité
 
-Application Upload by YCRouen 76
+Application Upload by YCRouen76
 
 ## 1. Introduction
 
-La présente politique explique comment l'application mobile YCRouen 76 collecte, utilise et protège les données personnelles des utilisateurs, conformément au Règlement Général sur la Protection des Données (RGPD - UE 2016/679).
+La présente politique explique comment l'application mobile YCRouen76 collecte, utilise et protège les données personnelles des utilisateurs, conformément au Règlement Général sur la Protection des Données (RGPD - UE 2016/679).
 
 ## 2. Responsable du traitement
 
-Le responsable du traitement des données est l'association YCRouen 76, 1444 chaussée Bertrand, Base de plein air d'Hénouville, 76840 Hénouville.
+Le responsable du traitement des données est l'association YCRouen76, 1444 chaussée Bertrand, Base de plein air d'Hénouville, 76840 Hénouville.
 
 ## 3. Données collectées
 
@@ -73,4 +73,4 @@ Pour toute question relative à cette politique de confidentialité : contact@yc
 
 Cette politique peut être mise à jour à tout moment afin de respecter les évolutions légales ou techniques.
 
-© 2026 YCRouen 76 - Tous droits réservés
+© 2026 YCRouen76 - Tous droits réservés

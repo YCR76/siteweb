@@ -1,10 +1,10 @@
 ---
 date: "2026-11-01"
 title: "Open tour d'Ajaccio 2026 : une belle semaine en Corse"
-summary: "Huit coureurs du YCRouen 76 ont participé à l'Open tour d'Ajaccio, avec deux victoires féminines et de belles places au général."
+summary: "Huit coureurs du YCRouen76 ont participé à l'Open tour d'Ajaccio, avec deux victoires féminines et de belles places au général."
 ---
 
-Après un premier retour sur leur arrivée en Corse, voici le bilan de cette belle semaine pour nos huit coureurs du YCRouen 76.
+Après un premier retour sur leur arrivée en Corse, voici le bilan de cette belle semaine pour nos huit coureurs du YCRouen76.
 
 Du 24 au 31 octobre, notre équipe a profité du magnifique plan d'eau d'Ajaccio, face à la citadelle, pour une semaine mêlant entraînements, régates et découverte de la Corse.
 

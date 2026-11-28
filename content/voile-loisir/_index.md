@@ -4,7 +4,7 @@ date: 2017-08-17 22:45:00
 aliases:
   - voile-loisir
   - /voile-loisir
-description: "Voile loisir au YCRouen 76 : séances jeunes, ados et adultes, seniors, habitable et balades sur la Seine."
+description: "Voile loisir au YCRouen76 : séances jeunes, ados et adultes, seniors, habitable et balades sur la Seine."
 ---
 
 Nous proposons plusieurs activités de voile loisir à nos adhérents tout au long de l'année, encadrées par notre équipe de moniteurs et d'éducateurs sportifs.

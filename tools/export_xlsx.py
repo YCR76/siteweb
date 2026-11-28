@@ -98,7 +98,7 @@ def main():
             ws.column_dimensions[get_column_letter(i)].width = width
         ws.freeze_panes = 'A2'
         ws.row_dimensions[1].height = 30
-        ws['A1'].comment = Comment(REF_HINT, 'YCR76', width=260, height=90)
+        ws['A1'].comment = Comment(REF_HINT, 'YCRouen76', width=260, height=90)
         return ws
 
     def finish(ws, ncols, nrows):
@@ -197,7 +197,7 @@ def main():
     ws = wb.create_sheet('Notice')
     ws.column_dimensions['A'].width = 120
     notes = [
-        'Classeur source du planning du YCR76 — un onglet par type d’événement.',
+        'Classeur source du planning du YCRouen76 — un onglet par type d’événement.',
         '',
         'Dates : JJ/MM/AAAA. Laisser la date de fin vide pour un événement d’un seul jour.',
         'Classes : séparer par des virgules (ex. : ILCA/Laser, Europe).',

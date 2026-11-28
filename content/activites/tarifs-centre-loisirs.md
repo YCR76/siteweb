@@ -12,7 +12,7 @@ description: "Tarifs et forfaits pour les groupes hors scolaires : hébergement 
 
 ## Adhésion
 
-Chaque stagiaire accueilli doit devenir adhérent de l'association YCRouen 76 pour profiter des prestations proposées (hébergement et/ou activités).
+Chaque stagiaire accueilli doit devenir adhérent de l'association YCRouen76 pour profiter des prestations proposées (hébergement et/ou activités).
 
 **Adhésion groupe et annuelle 2027 : {{< tarif ref="adhesion-individuelle-groupe" />}}, sans licence.**
 

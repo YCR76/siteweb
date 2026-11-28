@@ -4,7 +4,7 @@ date: 2019-12-02 16:30:00
 aliases:
   - licence-ffvoile-adhesion-ligne
   - /licence-ffvoile-adhesion-ligne
-description: "Adhérer au YCRouen 76 et obtenir sa licence FFVoile : démarches, tarifs et certificats médicaux."
+description: "Adhérer au YCRouen76 et obtenir sa licence FFVoile : démarches, tarifs et certificats médicaux."
 ---
 
 ![Licence FFVoile](/images/licence.jpg)
@@ -19,11 +19,11 @@ Pour les adhérents majeurs, l'adhésion en ligne se fait via [HelloAsso — Adh
 
 ### Adulte
 
-Adhésion individuelle adulte au YCRouen 76 : {{< tarif ref="licence-annuelle-adulte" />}}, licence Club FFVoile adulte comprise.
+Adhésion individuelle adulte au YCRouen76 : {{< tarif ref="licence-annuelle-adulte" />}}, licence Club FFVoile adulte comprise.
 
 ### Jeune
 
-Adhésion individuelle jeune au YCRouen 76 : {{< tarif ref="licence-annuelle-jeune" />}}, licence Club FFVoile jeune comprise. Pour un adhérent mineur, l'adhésion se fait par courrier, avec le [bordereau d'adhésion](/fichiers/bordereau-d-adhésion.pdf), un chèque à l'ordre du YCRouen 76 et une attestation de natation signée par le représentant légal.
+Adhésion individuelle jeune au YCRouen76 : {{< tarif ref="licence-annuelle-jeune" />}}, licence Club FFVoile jeune comprise. Pour un adhérent mineur, l'adhésion se fait par courrier, avec le [bordereau d'adhésion](/fichiers/bordereau-d-adhésion.pdf), un chèque à l'ordre du YCRouen76 et une attestation de natation signée par le représentant légal.
 
 L'adhésion ouvre la vie de l'association et donne accès à ses prestations. Pour les adhésions individuelles, la licence FFVoile est comprise ; elle est nécessaire pour pratiquer et participer aux régates. Elle ne donne pas accès aux séances : celles-ci sont couvertes par la cotisation, réglée séparément. Les membres actifs de plus de 16 ans disposent d'un droit de vote en assemblée générale, conformément aux statuts. Le détail figure dans la [notice explicative des adhésions et cotisations](/fichiers/notice_explicative_des_adhesions-cotisations.pdf).
 

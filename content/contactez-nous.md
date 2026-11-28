@@ -2,12 +2,12 @@
 title: "Contactez-nous"
 aliases:
   - /contactez-nous
-description: "Contact du YCRouen 76 : coordonnées, horaires du secrétariat et formulaire de contact."
+description: "Contact du YCRouen76 : coordonnées, horaires du secrétariat et formulaire de contact."
 ---
 
 ## Nos coordonnées
 
-**YCRouen 76**
+**YCRouen76**
 1444 chaussée Bertrand
 Base de plein air d'Hénouville
 76840 Hénouville

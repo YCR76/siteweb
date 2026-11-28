@@ -7,7 +7,7 @@ classes:
 startDate: 2024-02-10
 allDay: true
 endDate: 2024-02-11
-clubOrganisateur: "YC Rouen 76"
+clubOrganisateur: "YCRouen76"
 deplacementClub: false
 hebergementClub: false
 coId: "124328"

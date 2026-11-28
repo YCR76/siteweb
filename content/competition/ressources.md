@@ -16,7 +16,7 @@ aliases:
   - /competition/jouer-avec-les-regles-de-course-a-la-voile
   - /competition/publications-ffv
   - /competition/regles-de-course-a-la-voile
-description: "Ressources pour les régatiers du YCRouen 76 : classements, fiches coureur, règles de course et publications FFVoile."
+description: "Ressources pour les régatiers du YCRouen76 : classements, fiches coureur, règles de course et publications FFVoile."
 ---
 
 Cette page regroupe les ressources utiles aux régatiers et aux arbitres. Les services en ligne de la FFVoile évoluent régulièrement : si un lien ne fonctionne plus, [signalez-le nous](/contactez-nous/).

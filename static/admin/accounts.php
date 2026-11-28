@@ -218,13 +218,13 @@ function ycr_envoyer_invitation(string $email, string $jeton): bool
 {
     $config = ycr_admin_config();
     $lien = ycr_lien_invitation($jeton);
-    $sujet = 'Administration YCR76 - initialisation de votre mot de passe';
+    $sujet = 'Administration YCRouen76 - initialisation de votre mot de passe';
     $message = "Bonjour,\n\n"
-        . "Un compte administrateur du site YCR76 a été créé pour vous.\n\n"
+        . "Un compte administrateur du site YCRouen76 a été créé pour vous.\n\n"
         . "Pour choisir votre mot de passe, ouvrez ce lien (valable 7 jours) :\n"
         . $lien . "\n\n"
         . "Si vous n'attendiez pas ce message, ignorez-le.\n\n"
-        . "Yacht Club Rouen 76\n";
+        . "YCRouen76\n";
     $entetes = [
         'From: ' . ($config['contact_email'] ?? 'contact@ycr76.fr'),
         'MIME-Version: 1.0',

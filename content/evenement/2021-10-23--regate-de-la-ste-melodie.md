@@ -11,7 +11,7 @@ classes:
   - "Optimist"
 startDate: 2021-10-23
 allDay: true
-clubOrganisateur: "YC Rouen 76"
+clubOrganisateur: "YCRouen76"
 deplacementClub: false
 hebergementClub: false
 ---

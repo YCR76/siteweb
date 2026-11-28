@@ -11,6 +11,6 @@ classes:
 startDate: 2027-10-16
 allDay: true
 deplacementClub: false
-clubOrganisateur: "YC Rouen 76"
+clubOrganisateur: "YCRouen76"
 hebergementClub: false
 ---

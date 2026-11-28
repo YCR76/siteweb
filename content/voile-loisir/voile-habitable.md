@@ -6,7 +6,7 @@ aliases:
   - /cich
   - /voile-habitable
   - /competition/voile-habitable
-description: "Entraînements en voilier habitable First 7.5 au YCRouen 76 : navigation sportive en équipage dès 15 ans, au départ d'Hénouville."
+description: "Entraînements en voilier habitable First 7.5 au YCRouen76 : navigation sportive en équipage dès 15 ans, au départ d'Hénouville."
 ---
 
 ## Entraînements en First 7.5 : découvrez la voile sportive

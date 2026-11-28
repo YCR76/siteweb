@@ -4,10 +4,10 @@ date: 2012-03-16 16:45:00
 aliases:
   - organigramme
   - /organigramme
-description: "Bureau, équipe salariée et commissions du YCRouen 76."
+description: "Bureau, équipe salariée et commissions du YCRouen76."
 ---
 
-Le YCRouen 76 est administré par un bureau bénévole et animé au quotidien par une équipe de permanents. Les commissions préparent leurs projets, les présentent au conseil d'administration puis les mettent en œuvre.
+Le YCRouen76 est administré par un bureau bénévole et animé au quotidien par une équipe de permanents. Les commissions préparent leurs projets, les présentent au conseil d'administration puis les mettent en œuvre.
 
 ## Le bureau
 

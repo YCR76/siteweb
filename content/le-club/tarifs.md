@@ -4,7 +4,7 @@ date: 2012-03-15 00:05:00
 aliases:
   - tarifs
   - /tarifs
-description: "Tarifs des adhésions, licences, cotisations et prestations du YCRouen 76."
+description: "Tarifs des adhésions, licences, cotisations et prestations du YCRouen76."
 ---
 
 Les montants ci-dessous sont ceux de la grille tarifaire du club. Ils sont vérifiés et mis à jour lors de la revue annuelle.
@@ -15,7 +15,7 @@ L'adhésion est obligatoire : elle est un droit d'entrée et permet d'accéder a
 
 | Formule | Tarif | Licence |
 | --- | --- | --- |
-| Adhésion groupe | {{< tarif ref="adhesion-individuelle-groupe" />}} | Sans licence |
+| Adhésion individuelle groupe | {{< tarif ref="adhesion-individuelle-groupe" />}} | Sans licence |
 | Adhésion individuelle jeune | {{< tarif ref="licence-annuelle-jeune" />}} | Licence Club FFVoile jeune comprise |
 | Adhésion individuelle adulte | {{< tarif ref="licence-annuelle-adulte" />}} | Licence Club FFVoile adulte comprise |
 | Licence Passeport | {{< tarif ref="licence-passeport" />}} | Licence limité aux stages |

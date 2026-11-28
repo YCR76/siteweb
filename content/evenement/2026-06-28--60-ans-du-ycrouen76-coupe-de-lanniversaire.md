@@ -1,5 +1,5 @@
 ---
-title: "60 ans du YCRouen 76 - Coupe de l'anniversaire"
+title: "60 ans du YCRouen76 - Coupe de l'anniversaire"
 categorie: "Régate"
 grade: "5B"
 classes:
@@ -11,7 +11,7 @@ classes:
   - "Optimist"
 startDate: 2026-06-28
 allDay: true
-clubOrganisateur: "YC Rouen 76"
+clubOrganisateur: "YCRouen76"
 deplacementClub: false
 hebergementClub: false
 coId: "139954"

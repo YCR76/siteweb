@@ -6,7 +6,7 @@ classes:
   - "O'pen Skiff"
 startDate: 2025-04-27
 allDay: true
-clubOrganisateur: "YC Rouen 76"
+clubOrganisateur: "YCRouen76"
 deplacementClub: false
 hebergementClub: false
 ---

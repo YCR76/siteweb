@@ -10,6 +10,6 @@ endDate: 2027-02-22
 aliases:
   - /manche-ilca-anneville
 deplacementClub: true
-clubOrganisateur: "YC Rouen 76"
+clubOrganisateur: "YCRouen76"
 hebergementClub: false
 ---

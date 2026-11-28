@@ -1,13 +1,13 @@
 ---
-title: "YCRouen 76 - école de voile, compétition et base de plein air à Hénouville"
+title: "YCRouen76 - école de voile, compétition et base de plein air à Hénouville"
 description: "École de voile, compétition dériveur et habitable, stages et base de plein air à Hénouville, au bord de la Seine, près de Rouen."
 ---
 
 {{< aide_navigation >}}
 
-## Bienvenue au YCRouen 76
+## Bienvenue au YCRouen76
 
-Association sportive loi 1901 installée à Hénouville, en bord de Seine, le YCRouen 76 réunit des navigateurs de tous âges autour d'une même passion : la voile. École de voile labellisée, club de compétition et base de plein air, nous accueillons les enfants, les adolescents, les adultes, les scolaires et les groupes tout au long de l'année.
+Association sportive loi 1901 installée à Hénouville, en bord de Seine, le YCRouen76 réunit des navigateurs de tous âges autour d'une même passion : la voile. École de voile labellisée, club de compétition et base de plein air, nous accueillons les enfants, les adolescents, les adultes, les scolaires et les groupes tout au long de l'année.
 
 ## Le club en bref
 

@@ -6,7 +6,7 @@ classes:
   - "Course par équipe"
 startDate: 2025-06-28
 allDay: true
-clubOrganisateur: "YC Rouen 76"
+clubOrganisateur: "YCRouen76"
 deplacementClub: false
 hebergementClub: false
 coId: "133462"

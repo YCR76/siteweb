@@ -4,7 +4,7 @@ layout: planning
 noSidebar: true
 aliases:
   - /planning-annuel
-description: "Planning annuel du YCRouen 76 : régates, stages, animations, vacances scolaires et jours fériés."
+description: "Planning annuel du YCRouen76 : régates, stages, animations, vacances scolaires et jours fériés."
 ---
 
 Vue d'ensemble de la saison : régates et rendez-vous du club, classe par classe. Les lignes de dates en rouge clair signalent les vacances scolaires de la zone B ; les dates en rouge foncé correspondent aux jours fériés.

@@ -3,7 +3,7 @@ title: "CICH"
 date: 2017-09-10 15:11:00
 aliases:
   - /cich
-description: "Participez au Challenge Inter-Club Habitable (CICH) avec le YCRouen 76."
+description: "Participez au Challenge Inter-Club Habitable (CICH) avec le YCRouen76."
 ---
 
 ## Le Challenge Inter-Club Habitable

@@ -13,7 +13,7 @@ description: "Savoir Rouler à Vélo à Hénouville : un parcours en 3 blocs pou
 
 Le **Savoir Rouler à Vélo (SRAV)** est un dispositif national qui permet aux enfants de 6 à 11 ans d'acquérir les compétences nécessaires pour se déplacer à vélo de manière autonome et en toute sécurité.
 
-Le YCRouen 76 propose des séances d'initiation et de perfectionnement autour des trois blocs du programme, adaptées à l'âge et au niveau des enfants.
+Le YCRouen76 propose des séances d'initiation et de perfectionnement autour des trois blocs du programme, adaptées à l'âge et au niveau des enfants.
 
 Notre objectif : donner aux enfants les bons réflexes, leur apprendre à maîtriser leur vélo et les préparer progressivement à circuler dans l'espace public.
 
@@ -70,7 +70,7 @@ Cette étape constitue l'aboutissement du parcours.
 
 ## Une prestation adaptée aux écoles et aux collectivités
 
-Le YCRouen 76 accompagne les écoles, collectivités, accueils de loisirs et structures jeunesse dans la mise en place d'actions Savoir Rouler à Vélo. Nous construisons un programme adapté à votre public, à vos objectifs et aux infrastructures disponibles.
+Le YCRouen76 accompagne les écoles, collectivités, accueils de loisirs et structures jeunesse dans la mise en place d'actions Savoir Rouler à Vélo. Nous construisons un programme adapté à votre public, à vos objectifs et aux infrastructures disponibles.
 
 Nos séances privilégient la pratique et la mise en situation. Les enfants apprennent en faisant, à travers des exercices progressifs, des jeux et des parcours adaptés à leur niveau, dans un cadre sécurisé, bienveillant et ludique.
 

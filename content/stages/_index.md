@@ -5,10 +5,10 @@ aliases:
   - stages-pour-particuliers
   - stages
   - /stages
-description: "Stages de voile et stages multi-sports pendant les vacances scolaires, au YCRouen 76."
+description: "Stages de voile et stages multi-sports pendant les vacances scolaires, au YCRouen76."
 ---
 
-Le YCRouen 76 propose des stages pendant les vacances scolaires, pour les enfants qui souhaitent découvrir la voile ou pratiquer plusieurs sports de pleine nature.
+Le YCRouen76 propose des stages pendant les vacances scolaires, pour les enfants qui souhaitent découvrir la voile ou pratiquer plusieurs sports de pleine nature.
 
 ## Deux types de stages
 

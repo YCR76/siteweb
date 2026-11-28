@@ -1,5 +1,5 @@
 ---
-title: "CICH YCRouen 76 sur le lac d'Anneville"
+title: "CICH YCRouen76 sur le lac d'Anneville"
 categorie: "Régate"
 grade: "5B"
 classes:
@@ -7,7 +7,7 @@ classes:
 startDate: 2026-01-17
 allDay: true
 endDate: 2026-01-18
-clubOrganisateur: "YC Rouen 76"
+clubOrganisateur: "YCRouen76"
 deplacementClub: false
 hebergementClub: false
 coId: "138789"
