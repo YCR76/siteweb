@@ -62,6 +62,11 @@ function slugify(string $texte): string
     return trim((string) $texte, '-');
 }
 
+function date_du_jour(): string
+{
+    return (new DateTimeImmutable('now', new DateTimeZone('Europe/Paris')))->format('Y-m-d');
+}
+
 function upload_types(): array
 {
     return [
@@ -251,6 +256,16 @@ function dossiers(): array
     ];
 }
 
+function est_dossier_actualites(string $dossier): bool
+{
+    return $dossier === 'content/actualites';
+}
+
+function est_actualite(string $chemin): bool
+{
+    return est_dossier_actualites(dirname($chemin)) && basename($chemin) !== '_index.md';
+}
+
 function chemin_autorise(string $chemin): bool
 {
     if (str_contains($chemin, '..') || !str_ends_with($chemin, '.md')) {
@@ -292,19 +307,20 @@ function yaml_lire(string $yaml, string $cle): string
     return '';
 }
 
-function yaml_ecrire(string $yaml, string $cle, string $valeur): string
+function yaml_ecrire(string $yaml, string $cle, string $valeur, bool $citer = true): string
 {
+    $champ = $citer ? $cle . ': ' . yaml_quote($valeur) : $cle . ': ' . $valeur;
     $lignes = explode("\n", $yaml);
     $trouve = false;
     foreach ($lignes as &$ligne) {
         if (preg_match('/^' . preg_quote($cle, '/') . '\s*:/', $ligne)) {
-            $ligne = $cle . ': ' . yaml_quote($valeur);
+            $ligne = $champ;
             $trouve = true;
         }
     }
     unset($ligne);
     if (!$trouve) {
-        array_unshift($lignes, $cle . ': ' . yaml_quote($valeur));
+        array_unshift($lignes, $champ);
     }
     return implode("\n", $lignes);
 }
@@ -405,6 +421,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['do'])) {
                 $fichier = ycr_gh_file($chemin);
                 [$yamlActuel, $corpsActuel] = decouper_markdown($fichier['content'] ?? '');
                 $yaml = yaml_ecrire(yaml_ecrire($yamlActuel, 'title', trim($_POST['title'] ?? '')), 'summary', trim($_POST['summary'] ?? ''));
+                if (est_actualite($chemin)) {
+                    $date = trim((string) ($_POST['date'] ?? ''));
+                    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+                        throw new RuntimeException('Date invalide.');
+                    }
+                    $yaml = yaml_ecrire($yaml, 'date', $date, false);
+                }
                 $corps = str_replace("\r\n", "\n", $_POST['body'] ?? '');
                 ycr_gh_save($chemin, assembler_markdown($yaml, $corps), $fichier['sha'] ?? '', 'Admin OVH : ' . $chemin);
                 redirection('/admin/?action=edit&file=' . rawurlencode($chemin) . '&ok=1');
@@ -437,7 +460,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['do'])) {
                 if ($existant) {
                     $erreur = 'Ce nom de page existe déjà.';
                 } else {
-                    $yaml = yaml_ecrire(yaml_ecrire('', 'title', trim($_POST['title'] ?? '')), 'summary', trim($_POST['summary'] ?? ''));
+                    $yaml = yaml_ecrire('', 'title', trim($_POST['title'] ?? ''));
+                    if (est_actualite($chemin)) {
+                        $date = trim((string) ($_POST['date'] ?? ''));
+                        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+                            throw new RuntimeException('Date invalide.');
+                        }
+                        $yaml = yaml_ecrire($yaml, 'date', $date, false);
+                    }
+                    $yaml = yaml_ecrire($yaml, 'summary', trim($_POST['summary'] ?? ''));
                     $corps = str_replace("\r\n", "\n", $_POST['body'] ?? '');
                     ycr_gh_save($chemin, assembler_markdown($yaml, $corps), '', 'Admin OVH : création de ' . $chemin);
                     redirection('/admin/?action=edit&file=' . rawurlencode($chemin) . '&ok=1');
@@ -584,6 +615,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['do'])) {
           [$yaml, $corps] = decouper_markdown($fichier['content']);
           $titre = yaml_lire($yaml, 'title');
           $resume = yaml_lire($yaml, 'summary');
+          $date = yaml_lire($yaml, 'date');
+          if ($date === '') {
+              $date = date_du_jour();
+          }
       } catch (Throwable $e) {
           echo '<p class="message erreur">' . h($e->getMessage()) . '</p>';
           echo '<p><a href="/admin/">← Retour à la liste</a></p>';
@@ -604,6 +639,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['do'])) {
           <label>Résumé
             <input type="text" name="summary" value="<?= h($resume) ?>">
           </label>
+          <?php if (est_actualite($chemin)): ?>
+          <label>Date
+            <input type="date" name="date" value="<?= h($date) ?>" required>
+          </label>
+          <?php endif; ?>
           <label>Contenu (Markdown) <a class="petit" href="https://commonmark.org/help/" target="_blank" rel="noopener">doc Markdown</a>
             <textarea name="body" rows="24" data-preview="apercu-edit"><?= h($corps) ?></textarea>
           </label>
@@ -637,6 +677,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['do'])) {
           <label>Résumé
             <input type="text" name="summary">
           </label>
+          <?php if (est_dossier_actualites($dossier)): ?>
+          <label>Date
+            <input type="date" name="date" value="<?= h(date_du_jour()) ?>" required>
+          </label>
+          <?php endif; ?>
           <label>Contenu (Markdown) <a class="petit" href="https://commonmark.org/help/" target="_blank" rel="noopener">doc Markdown</a>
             <textarea name="body" rows="18" data-preview="apercu-new"></textarea>
           </label>
