@@ -214,6 +214,7 @@ a:hover { color: var(--bleu-marine); }
 
 .sondages { margin: 1.6rem 0; }
 .sondages h2 { margin: 0 0 .7rem; font-size: 1.35rem; color: var(--bleu-marine); }
+.sondages h3 { margin: 1.4rem 0 .6rem; font-size: 1.1rem; color: var(--bleu-marine); }
 .sondages-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
 .sondage-item { background: var(--gris); border: 1px solid var(--bord); border-left: 4px solid var(--bleu-clair); border-radius: var(--radius); padding: .7rem .9rem; }
 .sondage-item__title { font-weight: 600; }

@@ -1,12 +1,24 @@
 {{- $today := now.Format "2006-01-02" }}
 {{- $dates := slice }}
 {{- $sansDate := slice }}
+{{- $urls := slice }}
 {{- range $s := hugo.Data.sondages }}
+  {{- $urls = $urls | append (string $s.url) }}
   {{- $date := "" }}{{ with $s.dateFin }}{{ $date = string . }}{{ end }}
   {{- if and $date (lt $date $today) }}{{ continue }}{{ end }}
   {{- if $date }}{{ $dates = $dates | append $s }}{{ else }}{{ $sansDate = $sansDate | append $s }}{{ end }}
 {{- end }}
 {{- $dates = sort $dates "dateFin" "asc" }}
+{{- $inscriptions := slice }}
+{{- $regates := where (where (where site.RegularPages "Section" "evenement") "Params.categorie" "Régate") "Params.clubOrganisateur" "YCRouen76" }}
+{{- range $event := $regates }}
+  {{- $url := "" }}{{ with $event.Params.urlInscription }}{{ $url = string . }}{{ end }}
+  {{- $date := "" }}{{ with $event.Params.startDate }}{{ $date = (time .).Format "2006-01-02" }}{{ end }}
+  {{- if and $url $date (ge $date $today) (not (in $urls $url)) }}
+    {{- $inscriptions = $inscriptions | append (dict "titre" $event.Title "url" $url "date" $date) }}
+  {{- end }}
+{{- end }}
+{{- $inscriptions = sort $inscriptions "date" "asc" }}
 <section class="sondages">
   <h2>Sondages en cours</h2>
   {{- if or $dates $sansDate }}
@@ -24,7 +36,18 @@
     </li>
     {{- end }}
   </ul>
-  {{- else }}
+  {{- else if not $inscriptions }}
   <p>Aucun sondage en cours.</p>
+  {{- end }}
+  {{- if $inscriptions }}
+  <h3>Inscriptions aux régates organisées par le YCRouen76</h3>
+  <ul class="sondages-list">
+    {{- range $i := $inscriptions }}
+    <li class="sondage-item">
+      <a class="sondage-item__title" href="{{ $i.url }}" target="_blank" rel="noopener">{{ $i.titre }}</a>
+      <span class="sondage-item__date">Régate du {{ (time $i.date).Format "02/01/2006" }}</span>
+    </li>
+    {{- end }}
+  </ul>
   {{- end }}
 </section>

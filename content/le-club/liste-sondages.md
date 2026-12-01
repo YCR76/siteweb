@@ -4,7 +4,7 @@ summary: "Sondages et formulaires en cours du YCRouen76."
 description: "Participez aux sondages et formulaires en cours du YCRouen76."
 ---
 
-Retrouvez ici les sondages proposés aux adhérents : inscriptions aux régates, constitution des équipages, choix d'activités ou organisation des événements du club. Chaque sondage indique sa date limite lorsqu'elle existe.
+Retrouvez ici les sondages proposés aux adhérents : inscriptions aux régates, constitution des équipages, choix d'activités ou organisation des événements du club. Chaque sondage indique sa date limite lorsqu'elle existe. Les formulaires d'inscription des prochaines régates organisées par le YCRouen76 sont ajoutés automatiquement à partir des fiches des régates.
 
 {{< sondages >}}
 
