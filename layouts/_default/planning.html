@@ -88,7 +88,7 @@
                 {{ if $dayTitle }}{{ $dayTitle = printf "%s, %s" $dayTitle . }}{{ else }}{{ $dayTitle = printf "Vacances zone B, %s" . }}{{ end }}
               {{ end }}
               <tr data-date="{{ $day.Format "2006-01-02" }}">
-                <th class="pl-day{{ if $vac }} pl-vac{{ end }}{{ if $ferie }} pl-ferie{{ end }}" data-col="day"{{ with $dayTitle }} title="{{ . }}"{{ end }}>{{ $d }}<span class="pl-dow">{{ index $jours (int $day.Weekday) }}</span></th>
+                <th class="pl-day{{ if eq (int $day.Weekday) 0 }} pl-sunday{{ end }}{{ if $vac }} pl-vac{{ end }}{{ if $ferie }} pl-ferie{{ end }}" data-col="day"{{ with $dayTitle }} title="{{ . }}"{{ end }}>{{ $d }}<span class="pl-dow">{{ index $jours (int $day.Weekday) }}</span></th>
                 {{ range $lab := $labels }}
                   <td class="{{ index $cls $lab }}" data-col="{{ index $cls $lab }}">
                     {{ range $events }}
