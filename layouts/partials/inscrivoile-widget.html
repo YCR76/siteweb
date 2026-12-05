@@ -1,6 +1,8 @@
 {{- $url := .Params.urlInscription -}}
 {{- $club := site.Params.inscrivoileClub | default "76033" -}}
-{{- if eq .Params.clubOrganisateur site.Params.clubName -}}
+{{- $organisateur := lower (replaceRE `[^a-zA-Z0-9]` "" (.Params.clubOrganisateur | default "")) -}}
+{{- $clubName := lower (replaceRE `[^a-zA-Z0-9]` "" (site.Params.clubName | default "")) -}}
+{{- if and $organisateur (eq $organisateur $clubName) -}}
 {{- with $url -}}
   {{- $matches := findRESubmatch `[?&]id_regate=(\d+)` . 1 -}}
   {{- with $matches -}}
