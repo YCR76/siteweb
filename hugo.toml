@@ -48,6 +48,8 @@ youtube = "https://www.youtube.com/@YCR76"
 # Widgets
 weathercloudUrl = "https://app.weathercloud.net/d9815420917?language=fr&units=nautical"
 weathercloudSticker = "https://app.weathercloud.net/device/sticker/9815420917?language=fr&units=nautical"
+# Identifiant club FFVoile utilisé par le widget Inscrivoile (liste des inscrits)
+inscrivoileClub = "76033"
 
 # ---------------------------------------------------------------------------
 # Menus déroulants (labels en français, alias = anciennes URL Drupal pour le SEO)

@@ -1,0 +1,15 @@
+{{- $url := .Params.urlInscription -}}
+{{- $club := site.Params.inscrivoileClub | default "76033" -}}
+{{- if eq .Params.clubOrganisateur site.Params.clubName -}}
+{{- with $url -}}
+  {{- $matches := findRESubmatch `[?&]id_regate=(\d+)` . 1 -}}
+  {{- with $matches -}}
+    {{- $regate := index (index . 0) 1 -}}
+    <div class="event-inscrits">
+      <h2>Liste des inscrits</h2>
+      <div class="inscrivoile-widget" data-club="{{ $club }}" data-regate="{{ $regate }}"></div>
+      <script async src="https://inscrivoile.fr/widget/inscrits.js"></script>
+    </div>
+  {{- end -}}
+{{- end -}}
+{{- end -}}

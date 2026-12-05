@@ -462,6 +462,8 @@ a:hover { color: var(--bleu-marine); }
 .ev-org { font-size: .85rem; color: #556; }
 .ev-flag { font-size: 1rem; cursor: help; }
 .event-emoji { margin-right: .3rem; white-space: nowrap; cursor: help; }
+.event-inscrits { margin-top: 1.5rem; }
+.event-inscrits h2 { font-size: 1.1rem; color: var(--bleu-marine); }
 
 /* planning : le grade prime sur la couleur de colonne */
 .planning-table td .evt.gr-5c { background: #87ceeb; color: #112233; }
