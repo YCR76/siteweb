@@ -5,12 +5,12 @@ aliases:
   - stages-pour-particuliers
   - stages
   - /stages
-description: "Stages de voile et stages multi-sports pendant les vacances scolaires, au YCRouen76."
+description: "Stages de voile, multi-sports et entraînement compétition pendant les vacances scolaires, au YCRouen76."
 ---
 
-Le YCRouen76 propose des stages pendant les vacances scolaires, pour les enfants qui souhaitent découvrir la voile ou pratiquer plusieurs sports de pleine nature.
+Le YCRouen76 propose des stages pendant les vacances scolaires : découverte de la voile, multi-sports et entraînement à la compétition.
 
-## Deux types de stages
+## Trois types de stages
 
 ### Stage voile
 
@@ -27,6 +27,14 @@ Tir à l'arc, VTT, escalade, golf, orientation, kayak et voile : une activité d
 [![Stage multi-sports](/images/stage_multi_activite.jpg)](/stages/stage-multisports/)
 
 [**Découvrir le stage multi-sports**](/stages/stage-multisports/)
+
+### Stage d'entraînement compétition
+
+Pour les régatiers qui souhaitent progresser, préparer les prochaines échéances sportives et s'entraîner dans des conditions variées, au club ou sur les plans d'eau régionaux.
+
+[![Stage d'entraînement compétition](/images/regate.jpg)](/stages/stage-competition/)
+
+[**Découvrir le stage compétition**](/stages/stage-competition/)
 
 ## Prochaines dates
 

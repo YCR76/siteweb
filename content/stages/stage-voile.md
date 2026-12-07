@@ -14,6 +14,7 @@ Nos stages de voile sont ouverts aux jeunes à partir de 6 ans, avec un certific
 ## En bref
 
 - **Public** : jeunes à partir de 6 ans, sachant nager.
+- **Supports** : Optimist, O'pen Skiff, Tribord 5S et Laser, selon le niveau et l'âge.
 - **Durée** : 5 après-midis, ou 5 jours en internat pour le stage compétition.
 - **Horaires** : accueil en début d'après-midi, fin des activités à 17 h 30, départ possible jusqu'à 18 h.
 - **Lieu** : Anneville-Ambourville, avec un transfert organisé depuis le club.

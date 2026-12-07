@@ -16,7 +16,7 @@ Notre base se situe sur la Seine, à Hénouville, sur un plan d'eau de plus de 4
 
 ## L'école de voile
 
-L'école de voile fonctionne le samedi après-midi pour les adolescents et les adultes. Le mercredi après-midi est réservé en priorité aux 6-12 ans.
+L'école de voile fonctionne le [samedi après-midi](../voile-loisir/voile-adoadulte.md) pour les adolescents et les adultes. Le [mercredi après-midi](../voile-loisir/voile-jeune.md) est réservé en priorité aux 6-12 ans. Enfin, le [vendredi après-midi](../voile-loisir/voile-seniors.md) des séances dédiées aux sénions sont organisées.
 
 La structure est labellisée « École Française de Voile et Voile Loisir ». Elle permet à chacun d'apprendre et de pratiquer la voile sur dériveur. Le club est animé par une équipe de bénévoles et de permanents professionnels qui se relaient pour l'encadrement et l'accueil des adhérents.
 
@@ -30,10 +30,13 @@ Depuis 2024, le club dispose de matériel permettant l'itinérance de son école
 
 Le club est labellisé « Club Compétition ». Il encourage ses pratiquants à découvrir et à pratiquer la régate. Les entraînements des coureurs ont lieu le samedi après-midi. Les compétitions se déroulent le dimanche, dans le cadre de championnats locaux, régionaux ou nationaux.
 
+Nos régatiers courent sur la Seine à Hénouville, mais aussi à l'extérieur du club : sur les plans d'eau normands, partout en France et jusqu'au niveau international (championnats d'Europe et du Monde).
+
 Au fil des années, nos régatiers ont obtenu de nombreux titres et de beaux résultats.
 
 ### Dériveur
 
+- **2026** : podium au championnat de France des clubs. Avec ses partenaires, Charles Ganivet décroche un titre de champion du monde en course par équipe sur Open Skiff, ainsi qu'un titre de vice-champion de France Espoir en ILCA 4.
 - **2025** : titre de champion de France Minimes en Open Skiff pour Ethan. Le club se hisse à la 8e place des clubs français au championnat de France des clubs en dériveurs.
 - **2024** : 10e club français au championnat de France des clubs en dériveurs. Une belle progression, portée par les coureurs et les entraîneurs.
 - **2023** : 16e club français. 20 coureurs sélectionnés aux championnats de France Jeunes.
