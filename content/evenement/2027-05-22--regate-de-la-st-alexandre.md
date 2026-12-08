@@ -5,7 +5,8 @@ grade: "5C"
 classes:
   - "ILCA/Laser"
   - "Europe"
-  - "420/29er"
+  - "420"
+  - "29er"
   - "RS Feva"
 startDate: 2027-05-22
 allDay: true

@@ -5,7 +5,8 @@ grade: "5A"
 classes:
   - "ILCA/Laser"
   - "Europe"
-  - "420/29er"
+  - "420"
+  - "29er"
   - "RS Feva"
   - "Optimist"
 startDate: 2027-04-03

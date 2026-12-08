@@ -4,7 +4,8 @@ categorie: "Stage"
 url: "/stages/stage-de-ligue-cherbourg/"
 classes:
   - "ILCA/Laser"
-  - "420/29er"
+  - "420"
+  - "29er"
   - "O'pen Skiff"
   - "RS Feva"
 startDate: 2027-03-01

@@ -3,7 +3,8 @@ title: "CIMA Plougerneau"
 categorie: "Régate"
 grade: "4"
 classes:
-  - "420/29er"
+  - "29er"
+  - "420"
 startDate: 2023-04-24
 allDay: true
 endDate: 2023-04-28

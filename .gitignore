@@ -10,3 +10,4 @@ __pycache__/
 .hugo_build.lock
 .DS_Store
 Thumbs.db
+tmp_buildcheck

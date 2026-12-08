@@ -3,7 +3,8 @@ title: "Skiff Cup Sanguinet"
 categorie: "Régate"
 grade: "4"
 classes:
-  - "420/29er"
+  - "420"
+  - "29er"
   - "O'pen Skiff"
 startDate: 2025-10-31
 allDay: true
