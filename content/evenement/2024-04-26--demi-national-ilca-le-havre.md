@@ -7,7 +7,7 @@ classes:
 startDate: 2024-04-26
 allDay: true
 endDate: 2024-04-28
-clubOrganisateur: "SR Havres"
+clubOrganisateur: "SR Havre"
 deplacementClub: false
 hebergementClub: false
 coId: "123722"

@@ -1,14 +1,12 @@
 ---
-title: "CICH YCRouen76 sur le lac d'Anneville"
+title: "Les régates de l'anniversaire YCRouen 76"
 categorie: "Régate"
 grade: "5B"
 classes:
-  - "Habitable"
-startDate: 2026-01-17
+  - "Course par équipe"
+startDate: 2021-05-08
 allDay: true
-endDate: 2026-01-18
 clubOrganisateur: "YCRouen76"
 deplacementClub: false
 hebergementClub: false
-coId: "138789"
 ---

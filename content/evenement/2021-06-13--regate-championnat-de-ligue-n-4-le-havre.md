@@ -11,7 +11,7 @@ classes:
   - "Optimist"
 startDate: 2021-06-13
 allDay: true
-clubOrganisateur: "SR Havres"
+clubOrganisateur: "SR Havre"
 deplacementClub: false
 hebergementClub: false
 coId: "111907"

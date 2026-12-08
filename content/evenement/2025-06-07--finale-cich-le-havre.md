@@ -7,7 +7,7 @@ classes:
 startDate: 2025-06-07
 allDay: true
 endDate: 2025-06-09
-clubOrganisateur: "SR Havres"
+clubOrganisateur: "SR Havre"
 deplacementClub: false
 hebergementClub: false
 ---

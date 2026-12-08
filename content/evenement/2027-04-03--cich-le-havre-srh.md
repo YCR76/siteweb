@@ -6,7 +6,7 @@ classes:
   - "Habitable"
 startDate: 2027-04-03
 allDay: true
-clubOrganisateur: "SR Havres"
+clubOrganisateur: "SR Havre"
 deplacementClub: true
 hebergementClub: false
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Stage d'entraînement compétition"
-date: 2027-01-01 10:00:00
+date: 2021-01-15 10:00:00
 aliases:
   - stage-competition
   - /stage-competition
@@ -17,9 +17,10 @@ Destiné aux régatiers du club, ce stage permet de préparer les prochaines éc
 ## En bref
 
 - **Public** : régatiers du club, jeunes et adultes.
+- **Supports** : O'pen Skiff et Laser, selon le niveau et l'âge.
 - **Durée** : généralement 5 jours, en internat ou en externat selon le stage.
 - **Lieu** : YCRouen76 à Hénouville ou sur les plans d'eau régionaux.
-- **Tarifs** : précisés pour chaque stage, avec la Licence Passeport si le stagiaire n'est pas déjà licencié pour l'année.
+- **Tarifs** : précisés pour chaque stage, avec la Licence annuelle obligatoire.
 
 ## Dates
 

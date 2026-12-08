@@ -144,6 +144,12 @@ parent = "Stages"
 pageRef = "/stages/stage-voile"
 weight = 22
 
+[[menus.main]]
+name = "Stage competition"
+parent = "Stages"
+pageRef = "/stages/stage-competition"
+weight = 23
+
 # — Base de plein air —
 [[menus.main]]
 name = "Base de plein air"

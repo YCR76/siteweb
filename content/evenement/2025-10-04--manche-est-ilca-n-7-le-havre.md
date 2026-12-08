@@ -7,7 +7,7 @@ classes:
 startDate: 2025-10-04
 allDay: true
 endDate: 2025-10-05
-clubOrganisateur: "SR Havres"
+clubOrganisateur: "SR Havre"
 deplacementClub: false
 hebergementClub: false
 coId: "130972"

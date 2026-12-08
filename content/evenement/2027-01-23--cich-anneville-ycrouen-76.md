@@ -1,12 +1,12 @@
 ---
-title: "CICH Anneville YCRouen76"
+title: "CICH Anneville YCRouen 76"
 categorie: "Régate"
 grade: "5B"
 classes:
   - "Habitable"
 startDate: 2027-01-23
 allDay: true
-clubOrganisateur: "YCRouen76"
+clubOrganisateur: "YCRouen 76"
 deplacementClub: false
 hebergementClub: false
 ---
