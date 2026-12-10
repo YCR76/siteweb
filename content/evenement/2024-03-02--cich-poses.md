@@ -10,4 +10,5 @@ endDate: 2024-03-03
 clubOrganisateur: "CDV de l'Eure"
 deplacementClub: false
 hebergementClub: false
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

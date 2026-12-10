@@ -11,4 +11,5 @@ clubOrganisateur: "CV St Aubin Les Elbeuf"
 deplacementClub: false
 hebergementClub: false
 coId: "140584"
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

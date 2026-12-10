@@ -10,4 +10,5 @@ endDate: 2025-04-06
 clubOrganisateur: "Capa voile"
 deplacementClub: false
 hebergementClub: false
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

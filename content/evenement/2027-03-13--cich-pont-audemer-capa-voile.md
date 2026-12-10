@@ -9,4 +9,6 @@ allDay: true
 clubOrganisateur: "Capa voile"
 deplacementClub: true
 hebergementClub: false
+endDate: 2027-03-14
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

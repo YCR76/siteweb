@@ -9,4 +9,6 @@ allDay: true
 clubOrganisateur: "CNV Aix les Bains"
 deplacementClub: true
 hebergementClub: false
+endDate: 2027-04-18
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

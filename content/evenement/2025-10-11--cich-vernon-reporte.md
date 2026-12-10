@@ -10,4 +10,5 @@ endDate: 2025-10-12
 clubOrganisateur: "YC Vernon"
 deplacementClub: false
 hebergementClub: false
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

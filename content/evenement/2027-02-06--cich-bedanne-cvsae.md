@@ -9,4 +9,6 @@ allDay: true
 clubOrganisateur: "CV St Aubin Les Elbeuf"
 deplacementClub: true
 hebergementClub: false
+endDate: 2027-02-07
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

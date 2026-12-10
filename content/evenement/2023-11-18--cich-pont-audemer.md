@@ -11,4 +11,5 @@ clubOrganisateur: "Capa voile"
 deplacementClub: false
 hebergementClub: false
 coId: "192469"
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

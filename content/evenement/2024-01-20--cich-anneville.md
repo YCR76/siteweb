@@ -10,4 +10,5 @@ endDate: 2024-01-21
 clubOrganisateur: "CV Anneville S/S"
 deplacementClub: false
 hebergementClub: false
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

@@ -9,4 +9,6 @@ allDay: true
 clubOrganisateur: "SR Havre"
 deplacementClub: true
 hebergementClub: false
+endDate: 2027-04-04
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

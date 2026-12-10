@@ -10,4 +10,5 @@ clubOrganisateur: "CDV de l'Eure"
 deplacementClub: true
 coId: "1003175"
 hebergementClub: false
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

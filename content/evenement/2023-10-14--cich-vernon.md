@@ -11,4 +11,5 @@ clubOrganisateur: "YC Vernon"
 deplacementClub: false
 hebergementClub: false
 coId: "120843"
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

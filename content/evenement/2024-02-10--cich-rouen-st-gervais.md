@@ -11,4 +11,5 @@ clubOrganisateur: "YCRouen76"
 deplacementClub: false
 hebergementClub: false
 coId: "124328"
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---

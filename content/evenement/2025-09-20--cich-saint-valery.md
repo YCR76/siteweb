@@ -10,4 +10,5 @@ endDate: 2025-09-21
 clubOrganisateur: "CN Valeriquais"
 deplacementClub: false
 hebergementClub: false
+urlInfos: "https://cichnormandie.cdvoile27.fr/"
 ---
