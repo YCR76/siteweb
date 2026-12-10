@@ -34,5 +34,7 @@ Adhésion individuelle adulte {{< tarif ref="licence-annuelle-adulte" >}}{{< /ta
 - [Les résultats des dernières régates](/competition/resultats/)
 - [Les ressources et liens utiles](/competition/ressources/)
 - [La voile habitable](/voile-loisir/voile-habitable/)
+- [Politique sportive](/fichiers/politique_sportives.pdf)
+- [Autorisation parentale](/fichiers/autorisation_parentale_type.pdf)
 
 [**Rejoindre l'équipe compétition**](/contactez-nous/)
