@@ -18,7 +18,7 @@ Elles peuvent aussi être l'occasion de définir de nouveaux objectifs communs o
 ## En bref
 
 - **Public** : entreprises et équipes, à partir de 5 personnes.
-- **Tarif** : {{< tarif >}}125 € par personne{{< /tarif >}}.
+- **Tarif** : {{< tarif ref="journee-entreprise" />}} par personne.
 - **Lieu** : base de plein air d'Hénouville, en bord de Seine.
 - **Activités** : voile, kayak, VTT, tir à l'arc, golf, escalade, course d'orientation.
 - **Options** : réservation du club pour la soirée.

@@ -1,0 +1,184 @@
+annee: 2027
+base: 1225
+colonnes:
+- cle: bp-1-20
+  libelle: Base principale (1 à 20)
+  pct: 100
+  ref: base-sejour-bp-1-20
+- cle: bp-20-40
+  libelle: Base principale (21 à 40)
+  pct: 114
+  ref: pct-sejour-bp-20-40
+- cle: st-georges-1-20
+  libelle: Base Saint-Georges (1 à 20)
+  pct: 72
+  ref: pct-sejour-st-georges-1-20
+- cle: sud-1-10
+  libelle: Base Sud (1 à 10)
+  pct: 55
+  ref: pct-sejour-sud-1-10
+- cle: sud-11-12
+  libelle: Base Sud (11 à 20)
+  pct: 66
+  ref: pct-sejour-sud-11-12
+semaines:
+- numero: 27
+  dates: 5 au 9 juillet
+  categorie: haute
+  pct: 100
+  montants:
+    bp-1-20:
+      montant: 1225
+      affichage: 1 225 €
+    bp-20-40:
+      montant: 1397
+      affichage: 1 397 €
+    st-georges-1-20:
+      montant: 882
+      affichage: 882 €
+    sud-1-10:
+      montant: 674
+      affichage: 674 €
+    sud-11-12:
+      montant: 809
+      affichage: 809 €
+- numero: 28
+  dates: 12 au 16 juillet
+  categorie: haute
+  pct: 100
+  montants:
+    bp-1-20:
+      montant: 1225
+      affichage: 1 225 €
+    bp-20-40:
+      montant: 1397
+      affichage: 1 397 €
+    st-georges-1-20:
+      montant: 882
+      affichage: 882 €
+    sud-1-10:
+      montant: 674
+      affichage: 674 €
+    sud-11-12:
+      montant: 809
+      affichage: 809 €
+- numero: 29
+  dates: 19 au 23 juillet
+  categorie: haute
+  pct: 100
+  montants:
+    bp-1-20:
+      montant: 1225
+      affichage: 1 225 €
+    bp-20-40:
+      montant: 1397
+      affichage: 1 397 €
+    st-georges-1-20:
+      montant: 882
+      affichage: 882 €
+    sud-1-10:
+      montant: 674
+      affichage: 674 €
+    sud-11-12:
+      montant: 809
+      affichage: 809 €
+- numero: 30
+  dates: 26 au 30 juillet
+  categorie: moyenne
+  pct: 91
+  montants:
+    bp-1-20:
+      montant: 1115
+      affichage: 1 115 €
+    bp-20-40:
+      montant: 1271
+      affichage: 1 271 €
+    st-georges-1-20:
+      montant: 803
+      affichage: 803 €
+    sud-1-10:
+      montant: 613
+      affichage: 613 €
+    sud-11-12:
+      montant: 736
+      affichage: 736 €
+- numero: 31
+  dates: 2 au 6 août
+  categorie: basse
+  pct: 81
+  montants:
+    bp-1-20:
+      montant: 992
+      affichage: 992 €
+    bp-20-40:
+      montant: 1131
+      affichage: 1 131 €
+    st-georges-1-20:
+      montant: 714
+      affichage: 714 €
+    sud-1-10:
+      montant: 546
+      affichage: 546 €
+    sud-11-12:
+      montant: 655
+      affichage: 655 €
+- numero: 32
+  dates: 9 au 13 août
+  categorie: basse
+  pct: 81
+  montants:
+    bp-1-20:
+      montant: 992
+      affichage: 992 €
+    bp-20-40:
+      montant: 1131
+      affichage: 1 131 €
+    st-georges-1-20:
+      montant: 714
+      affichage: 714 €
+    sud-1-10:
+      montant: 546
+      affichage: 546 €
+    sud-11-12:
+      montant: 655
+      affichage: 655 €
+- numero: 33
+  dates: 16 au 20 août
+  categorie: basse
+  pct: 81
+  montants:
+    bp-1-20:
+      montant: 992
+      affichage: 992 €
+    bp-20-40:
+      montant: 1131
+      affichage: 1 131 €
+    st-georges-1-20:
+      montant: 714
+      affichage: 714 €
+    sud-1-10:
+      montant: 546
+      affichage: 546 €
+    sud-11-12:
+      montant: 655
+      affichage: 655 €
+- numero: 34
+  dates: 23 au 27 août
+  categorie: basse
+  pct: 81
+  montants:
+    bp-1-20:
+      montant: 992
+      affichage: 992 €
+    bp-20-40:
+      montant: 1131
+      affichage: 1 131 €
+    st-georges-1-20:
+      montant: 714
+      affichage: 714 €
+    sud-1-10:
+      montant: 546
+      affichage: 546 €
+    sud-11-12:
+      montant: 655
+      affichage: 655 €

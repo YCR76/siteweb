@@ -156,6 +156,7 @@ a:hover { color: var(--bleu-marine); }
 .page-body th, .page-body td { border: 1px solid var(--bord); padding: .45rem .7rem; text-align: left; }
 .page-body th { background: var(--sable); }
 .page-body tr:nth-child(even) td { background: #fbfcfd; }
+.tarif-annee { font-size: .8em; color: #5b6b75; font-style: italic; white-space: nowrap; }
 
 /* ---------------- Accueil ---------------- */
 .hero { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--bord); box-shadow: var(--ombre); background: var(--bleu-marine); }

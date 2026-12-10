@@ -14,13 +14,13 @@ description: "Tarifs et forfaits pour les groupes hors scolaires : hébergement 
 
 Chaque stagiaire accueilli doit devenir adhérent de l'association YCRouen76 pour profiter des prestations proposées (hébergement et/ou activités).
 
-**Adhésion groupe et annuelle 2027 : {{< tarif ref="adhesion-individuelle-groupe" />}}, sans licence.**
+**Adhésion groupe et annuelle {{< tarif ref="application-tarif" />}} : {{< tarif ref="adhesion-individuelle-groupe" />}}, sans licence.**
 
 Les devis et conventions sont préparés sur la base d'un effectif théorique. La facturation est effectuée selon le nombre réel de stagiaires accueillis.
 
 La liste nominative des stagiaires, avec adresse et date de naissance, doit être fournie à votre arrivée. Ces informations sont traitées conformément à notre [politique de confidentialité](/politique-confidentialite/).
 
-## Hébergement — vacances scolaires 2027
+## Hébergement — vacances scolaires {{< tarif ref="application-tarif" />}} 
 
 Durant nos séjours d'été, la mise à disposition des locaux est soumise à une prestation d'activité par jour et par stagiaire (forfait activité ou séance à la carte).
 
@@ -30,28 +30,17 @@ Pour les vacances hors été (hiver, printemps et automne), nos séjours sont ba
 
 Séjours du lundi matin à partir de 9 h 30 au vendredi après-midi 16 h 30. La base est ouverte le mercredi 14 juillet 2027 (semaine 28).
 
-| Semaine | Dates | Base principale (1 à 20) | Base principale (21 à 40) | Base Saint-Georges (1 à 20) | Base Sud (1 à 10) | Base Sud (11 à 20) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 27 | 5 au 9 juillet | {{< tarif annee="2027" >}}1 225 €{{< /tarif >}} | {{< tarif annee="2027" >}}1 390 €{{< /tarif >}} | {{< tarif annee="2027" >}}865 €{{< /tarif >}} | {{< tarif annee="2027" >}}669 €{{< /tarif >}} | {{< tarif annee="2027" >}}799 €{{< /tarif >}} |
-| 28 | 12 au 16 juillet | {{< tarif annee="2027" >}}1 225 €{{< /tarif >}} | {{< tarif annee="2027" >}}1 390 €{{< /tarif >}} | {{< tarif annee="2027" >}}865 €{{< /tarif >}} | {{< tarif annee="2027" >}}669 €{{< /tarif >}} | {{< tarif annee="2027" >}}799 €{{< /tarif >}} |
-| 29 | 19 au 23 juillet | {{< tarif annee="2027" >}}1 225 €{{< /tarif >}} | {{< tarif annee="2027" >}}1 390 €{{< /tarif >}} | {{< tarif annee="2027" >}}865 €{{< /tarif >}} | {{< tarif annee="2027" >}}669 €{{< /tarif >}} | {{< tarif annee="2027" >}}799 €{{< /tarif >}} |
-| 30 | 26 au 30 juillet | {{< tarif annee="2027" >}}1 105 €{{< /tarif >}} | {{< tarif annee="2027" >}}1 225 €{{< /tarif >}} | {{< tarif annee="2027" >}}790 €{{< /tarif >}} | {{< tarif annee="2027" >}}610 €{{< /tarif >}} | {{< tarif annee="2027" >}}710 €{{< /tarif >}} |
-| 31 | 2 au 6 août | {{< tarif annee="2027" >}}989 €{{< /tarif >}} | {{< tarif annee="2027" >}}1 095 €{{< /tarif >}} | {{< tarif annee="2027" >}}710 €{{< /tarif >}} | {{< tarif annee="2027" >}}535 €{{< /tarif >}} | {{< tarif annee="2027" >}}635 €{{< /tarif >}} |
-| 32 | 9 au 13 août | {{< tarif annee="2027" >}}989 €{{< /tarif >}} | {{< tarif annee="2027" >}}1 095 €{{< /tarif >}} | {{< tarif annee="2027" >}}710 €{{< /tarif >}} | {{< tarif annee="2027" >}}535 €{{< /tarif >}} | {{< tarif annee="2027" >}}635 €{{< /tarif >}} |
-| 33 | 16 au 20 août | {{< tarif annee="2027" >}}989 €{{< /tarif >}} | {{< tarif annee="2027" >}}1 095 €{{< /tarif >}} | {{< tarif annee="2027" >}}710 €{{< /tarif >}} | {{< tarif annee="2027" >}}535 €{{< /tarif >}} | {{< tarif annee="2027" >}}635 €{{< /tarif >}} |
-| 34 | 23 au 27 août | {{< tarif annee="2027" >}}989 €{{< /tarif >}} | {{< tarif annee="2027" >}}1 095 €{{< /tarif >}} | {{< tarif annee="2027" >}}710 €{{< /tarif >}} | {{< tarif annee="2027" >}}535 €{{< /tarif >}} | {{< tarif annee="2027" >}}635 €{{< /tarif >}} |
-
-La semaine 34 sert aussi de base tarifaire pour les séjours hors saison d'été.
+{{< tarifs-centre-loisirs >}}
 
 **Réduction de 10 % pour un séjour de 4 jours et 3 nuits.**
 
 ### Option ménage de fin de séjour
 
 - Base principale, sanitaires et bungalows : {{< tarif ref="forfait-menage-salle-salle-bungalows-sanitaires" />}}
-- Base principale, salle et cuisine : {{< tarif >}}90 €{{< /tarif >}}
-- Base Saint-Georges ou base Sud : {{< tarif >}}90 €{{< /tarif >}}
+- Base principale, salle et cuisine : {{< tarif ref="forfait-menage-salle" />}}
+- Base Saint-Georges ou base Sud : {{< tarif ref="forfait-menage-autre-salle" />}}
 
-## Forfaits activités — été 2027
+## Forfaits activités — été {{< tarif ref="application-tarif" />}} 
 
 Les séances sont organisées pour 10 stagiaires maximum. Le nombre de forfaits à associer dépend de l'effectif :
 
@@ -60,7 +49,7 @@ Les séances sont organisées pour 10 stagiaires maximum. Le nombre de forfaits 
 - de 21 à 30 stagiaires : 3 forfaits ;
 - de 31 à 40 stagiaires : 4 forfaits.
 
-### Forfait Grand Large — {{< tarif annee="2027" >}}999 €{{< /tarif >}}
+### Forfait Grand Large — {{< tarif ref="forfait-grand-large" />}}
 
 *8 séances, tarif par tranche de 10 stagiaires*
 
@@ -71,7 +60,7 @@ Les séances sont organisées pour 10 stagiaires maximum. Le nombre de forfaits 
 - 1 séance d'escalade
 - le grand jeu multi-activités du vendredi matin
 
-### Forfait Oxygène — {{< tarif annee="2027" >}}899 €{{< /tarif >}}
+### Forfait Oxygène — {{< tarif ref="forfait-oxigene" />}}
 
 *7 séances, tarif par tranche de 10 stagiaires*
 
@@ -82,7 +71,7 @@ Les séances sont organisées pour 10 stagiaires maximum. Le nombre de forfaits 
 - 1 séance d'escalade
 - le grand jeu multi-activités du vendredi matin
 
-### Forfait Pieds à Terre — {{< tarif annee="2027" >}}799 €{{< /tarif >}}
+### Forfait Pieds à Terre — {{< tarif ref="forfait-pieds-a-terre" />}}
 
 *6 séances, tarif par tranche de 10 stagiaires, conçu pour les non-nageurs*
 
@@ -94,7 +83,7 @@ Les séances sont organisées pour 10 stagiaires maximum. Le nombre de forfaits 
 - une seconde séance au choix, sous réserve des disponibilités
 - le grand jeu multi-activités du vendredi matin
 
-### Forfait Découverte — {{< tarif annee="2027" >}}699 €{{< /tarif >}}
+### Forfait Découverte — {{< tarif ref="forfait-decouverte" />}}
 
 *5 séances, tarif par tranche de 10 stagiaires*
 

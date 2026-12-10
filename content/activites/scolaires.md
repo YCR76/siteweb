@@ -41,9 +41,9 @@ En marge des activités encadrées, les stagiaires ont la responsabilité de tâ
 L'association peut faire appel à du personnel salarié pour les tâches ménagères. Un forfait ménage de fin de séjour est possible pour chaque local :
 
 - Base principale, bungalows et sanitaires : {{< tarif ref="forfait-menage-salle-salle-bungalows-sanitaires" />}}
-- Base principale, salle et cuisine : {{< tarif ref="forfait-menage-salle-salle" />}}
+- Base principale, salle et cuisine : {{< tarif ref="forfait-menage-salle" />}}
 - Base Saint-Georges : nous consulter
-- Base Sud : {{< tarif ref="forfait-menage-salle-salle" />}}
+- Base Sud : {{< tarif ref="forfait-menage-autre-salle" />}}
 
 ![Base principale, salle de vie](/images/base_principale_3.jpg)
 
@@ -117,7 +117,7 @@ Pour simplifier l'organisation, de nombreux établissements font appel à la res
 
 Chaque stagiaire accueilli doit devenir adhérent de l'association YCRouen76 pour profiter des prestations proposées (hébergement et/ou activités).
 
-**Adhésion groupe et annuelle 2027 : {{< tarif ref="adhesion-individuelle-groupe" />}}, sans licence.**
+**Adhésion groupe et annuelle {{< tarif ref="application-tarif" />}} : {{< tarif ref="adhesion-individuelle-groupe" />}}, sans licence.**
 
 Les collèges publics de Seine-Maritime peuvent bénéficier d'une participation financière via le CRED76. La gestion du dossier de demande est à la charge du collège.
 

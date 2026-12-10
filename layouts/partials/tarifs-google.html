@@ -1,0 +1,25 @@
+{{- $tarifs := dict -}}
+{{- $url := site.Params.tarifsCsvUrl | default "" -}}
+{{- if $url -}}
+  {{- $url = printf "%s&t=%d" $url now.Unix -}}
+  {{- with try (resources.GetRemote $url) -}}
+    {{- with .Err -}}
+      {{- warnf "Tarifs Google Sheets indisponibles, repli sur data/tarifs.yaml : %s" . -}}
+    {{- else -}}
+      {{- with try (.Value | transform.Unmarshal (dict "delimiter" ",")) -}}
+        {{- with .Err -}}
+          {{- warnf "Tarifs Google Sheets illisibles, repli sur data/tarifs.yaml : %s" . -}}
+        {{- else -}}
+          {{- range after 1 .Value -}}
+            {{- $slug := trim (index . 0) " " -}}
+            {{- $montant := index . 1 -}}
+            {{- if and $slug $montant -}}
+              {{- $tarifs = merge $tarifs (dict $slug $montant) -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $tarifs -}}

@@ -1,0 +1,13 @@
+{{- $annee := "" -}}
+{{- $montants := partialCached "tarifs-google.html" "tarifs-google" -}}
+{{- with index $montants "application-tarif" -}}
+  {{- $annee = replaceRE `[^0-9]` "" (string .) -}}
+{{- end -}}
+{{- if not $annee -}}
+  {{- with hugo.Data.tarifs_centre_loisirs -}}
+    {{- with .annee -}}
+      {{- $annee = string . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $annee -}}

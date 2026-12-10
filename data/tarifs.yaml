@@ -1,5 +1,5 @@
 adhesion-individuelle-groupe:
-  objet: Adhésion groupe
+  objet: Adhesion individuelle groupe
   montant: 5
   affichage: 5 €
 cotisation-individuelle-voile:
@@ -26,14 +26,14 @@ stage-voile:
   objet: Stage voile
   montant: 150
   affichage: 150 €
-stage-voile-internat:
-  objet: Stage voile internat
-  montant: 350
-  affichage: 350 €
 stage-multisports:
   objet: Stage multisports
   montant: 270
   affichage: 270 €
+stage-voile-internat:
+  objet: Stage voile internat
+  montant: 350
+  affichage: 350 €
 prestation-annuelle-individuelle-ecole-de-voile-de-sport-et-ou-competition:
   objet: Prestation annuelle individuelle ecole de voile de sport et ou competition
   montant: 170
@@ -74,8 +74,12 @@ nuitee-sous-tente:
   objet: Nuitee sous tente
   montant: 4.5
   affichage: 4,50 €
-forfait-menage-salle-salle:
-  objet: Forfait menage salle salle
+forfait-menage-autre-salle:
+  objet: Forfait menage autre salle
+  montant: 95
+  affichage: 95 €
+forfait-menage-salle:
+  objet: Forfait menage salle
   montant: 95
   affichage: 95 €
 forfait-menage-salle-salle-bungalows-sanitaires:
@@ -134,3 +138,31 @@ jeu-orientation-fin-de-sejour:
   objet: Jeu orientation fin de sejour
   montant: 12.4
   affichage: 12,40 €
+journee-entreprise:
+  objet: Journee entreprise
+  montant: 125
+  affichage: 125 €
+forfait-grand-large:
+  objet: Forfait grand large
+  montant: 999
+  affichage: 999 €
+forfait-oxigene:
+  objet: Forfait oxigene
+  montant: 899
+  affichage: 899 €
+forfait-pieds-a-terre:
+  objet: Forfait pieds a terre
+  montant: 799
+  affichage: 799 €
+forfait-decouverte:
+  objet: Forfait decouverte
+  montant: 699
+  affichage: 699 €
+envoi-licence:
+  objet: Envoi licence
+  montant: 3
+  affichage: 3 €
+balade-goelette:
+  objet: Balade goelette
+  montant: 149
+  affichage: 149 €

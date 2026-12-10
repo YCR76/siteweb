@@ -47,7 +47,7 @@ Si vous avez transmis un certificat médical à la FFVoile au cours des trois de
 
 ## Réception de la licence
 
-Un e-mail de confirmation est envoyé lorsque la licence est effective. La licence n'est plus envoyée par courrier, sauf demande exceptionnelle : {{< tarif >}}3 €{{< /tarif >}} pour l'impression et l'envoi postal. La version PDF est disponible sur le site de la FFVoile, depuis l'espace licencié.
+Un e-mail de confirmation est envoyé lorsque la licence est effective. La licence n'est plus envoyée par courrier, sauf demande exceptionnelle : {{< tarif ref="envoi-licence" />}} pour l'impression et l'envoi postal. La version PDF est disponible sur le site de la FFVoile, depuis l'espace licencié.
 
 ## Règlement
 

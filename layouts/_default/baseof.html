@@ -1,3 +1,7 @@
+{{- $anneeTarifs := "" -}}
+{{- if or (.HasShortcode "tarif") (.HasShortcode "tarifs-centre-loisirs") -}}
+  {{- $anneeTarifs = partial "annee-tarifs.html" . -}}
+{{- end -}}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -13,7 +17,7 @@
   <link rel="alternate" type="text/calendar" title="Agenda des régates" href="{{ "calendrier.ics" | relLangURL }}">
   <script src="/vendor/fullcalendar.global.min.js" defer></script>
 </head>
-<body>
+<body{{ with $anneeTarifs }} data-tarif-annee="{{ . }}"{{ end }}>
   {{ partial "header.html" . }}
   <div class="page-shell{{ if .Params.noSidebar }} full-width{{ end }}">
     <main id="contenu" class="main-col">

@@ -1,0 +1,27 @@
+{{- $data := hugo.Data.tarifs_centre_loisirs -}}
+{{- if not $data -}}
+  {{- errorf "Données absentes : data/tarifs_centre_loisirs.yaml (lancer tools/import_tarifs.py)" -}}
+{{- end -}}
+<table class="tarifs-sejours">
+  <thead>
+    <tr>
+      <th>Semaine</th>
+      <th>Dates</th>
+      {{- range $col := $data.colonnes }}
+      <th>{{ $col.libelle }}</th>
+      {{- end }}
+    </tr>
+  </thead>
+  <tbody>
+    {{- range $semaine := $data.semaines }}
+    <tr>
+      <td>{{ $semaine.numero }}</td>
+      <td>{{ $semaine.dates }}</td>
+      {{- range $col := $data.colonnes }}
+      {{- $cellule := index $semaine.montants $col.cle }}
+      <td><span class="tarif" data-ref="sejour-{{ $semaine.numero }}-{{ $col.cle }}">{{ $cellule.affichage }}</span></td>
+      {{- end }}
+    </tr>
+    {{- end }}
+  </tbody>
+</table>

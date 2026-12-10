@@ -16,7 +16,6 @@ Le CICH est une compétition ouverte à tous les niveaux, où les équipages des
 
 - **Public** : équipages de tous niveaux, licenciés du club.
 - **Format** : poules et courses courtes d'environ 20 minutes.
-- **Coût** : {{< tarif >}}15 € par journée{{< /tarif >}}.
 - **Conditions** : licence FFVoile, adhésion et cotisation au club obligatoires.
 - **Dates** : consultez le [planning annuel](/planning-annuel/) et les [sondages du club](/le-club/liste-sondages/).
 

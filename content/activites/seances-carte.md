@@ -7,7 +7,7 @@ aliases:
 description: "Séances d'activités à la carte à Hénouville : VTT, voile, escalade, kayak, golf, tir à l'arc et orientation."
 ---
 
-# Séances à la carte 2027
+# Séances à la carte {{< tarif ref="application-tarif" />}} 
 
 Nos séances d'activités sont proposées du lundi au vendredi, en période estivale, et nécessitent une réservation préalable. [Contactez-nous](/contactez-nous/) pour vérifier les disponibilités.
 

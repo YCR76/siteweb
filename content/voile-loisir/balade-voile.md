@@ -20,7 +20,7 @@ Selon la marée, vous naviguez vers La Bouille ou vers Duclair, pour découvrir 
 - **Public** : ouvert à tout public sachant nager.
 - **Durée** : 2 h.
 - **Participants** : de 3 à 7 personnes.
-- **Tarifs** : {{< tarif >}}35 € par personne{{< /tarif >}}, ou {{< tarif >}}149 € le bateau privatisé{{< /tarif >}} (7 personnes maximum).
+- **Tarifs** : {{< tarif ref="balade-goelette" />}} le bateau privatisé (7 personnes maximum).
 
 ## Réservation
 

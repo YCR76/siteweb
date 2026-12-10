@@ -1,10 +1,42 @@
 {{- $ref := .Get "ref" -}}
 {{- if not $ref -}}
 <span class="tarif" data-legacy="true">{{ .Inner }}</span>
+{{- else if eq $ref "application-tarif" -}}
+  {{- $annee := partial "annee-tarifs.html" . -}}
+  {{- if not $annee -}}
+    {{- errorf "Tarif inconnu : %q" $ref -}}
+  {{- end -}}
+<span class="tarif" data-ref="{{ $ref }}">{{ $annee }}</span>
 {{- else -}}
-{{- $tarif := index hugo.Data.tarifs $ref -}}
-{{- if not $tarif -}}
-  {{- errorf "Tarif inconnu : %q" $ref -}}
+{{- $montants := partialCached "tarifs-google.html" "tarifs-google" -}}
+{{- $brut := index $montants $ref -}}
+{{- $valeur := 0.0 -}}
+{{- $valide := false -}}
+{{- if $brut -}}
+  {{- $texte := replaceRE `[^0-9,.-]` "" (string $brut) -}}
+  {{- $texte = replace $texte "," "." -}}
+  {{- with try (float $texte) -}}
+    {{- with .Err -}}
+      {{- warnf "Montant illisible pour %q : %v" $ref $brut -}}
+    {{- else -}}
+      {{- $valeur = .Value -}}
+      {{- $valide = true -}}
+    {{- end -}}
+  {{- end -}}
 {{- end -}}
+{{- if $valide -}}
+  {{- $affichage := "" -}}
+  {{- if eq $valeur (math.Floor $valeur) -}}
+    {{- $affichage = printf "%s €" (lang.FormatNumber 0 $valeur) -}}
+  {{- else -}}
+    {{- $affichage = printf "%s €" (replace (printf "%.2f" $valeur) "." ",") -}}
+  {{- end -}}
+<span class="tarif" data-ref="{{ $ref }}">{{ $affichage }}</span>
+{{- else -}}
+  {{- $tarif := index hugo.Data.tarifs $ref -}}
+  {{- if not $tarif -}}
+    {{- errorf "Tarif inconnu : %q" $ref -}}
+  {{- end -}}
 <span class="tarif" data-ref="{{ $ref }}">{{ $tarif.affichage }}</span>
+{{- end -}}
 {{- end -}}

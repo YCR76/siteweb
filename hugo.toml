@@ -50,6 +50,8 @@ weathercloudUrl = "https://app.weathercloud.net/d9815420917?language=fr&units=na
 weathercloudSticker = "https://app.weathercloud.net/device/sticker/9815420917?language=fr&units=nautical"
 # Identifiant club FFVoile utilisé par le widget Inscrivoile (liste des inscrits)
 inscrivoileClub = "76033"
+# Onglet « Tarifs » publié en CSV : le shortcode tarif lit les montants en direct.
+tarifsCsvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQH1aDY8iQ9UVSqe3RblNTxDIYnixm5DnjEsAPwv76PfVC48kyOYTkXrLJbgQiUHxRpVN0UKoLETkw6/pub?output=csv&gid=1829130204"
 
 # ---------------------------------------------------------------------------
 # Menus déroulants (labels en français, alias = anciennes URL Drupal pour le SEO)
