@@ -10,4 +10,6 @@ return [
     'github_token' => 'REMPLACER_PAR_UN_PAT_FINE_GRAINED_CONTENTS_WRITE',
     'contact_email' => 'contact@ycr76.fr',
     'accounts_file' => '/home/ycrjvlgq/ycr76-admins.json',
+    // Clé secrète Google reCAPTCHA v2 (la clé publique est recaptchaSiteKey dans hugo.toml).
+    'recaptcha_secret_key' => 'REMPLACER_PAR_LA_CLE_SECRETE_RECAPTCHA',
 ];

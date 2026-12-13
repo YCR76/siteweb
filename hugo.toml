@@ -52,6 +52,9 @@ weathercloudSticker = "https://app.weathercloud.net/device/sticker/9815420917?la
 inscrivoileClub = "76033"
 # Onglet « Tarifs » publié en CSV : le shortcode tarif lit les montants en direct.
 tarifsCsvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQH1aDY8iQ9UVSqe3RblNTxDIYnixm5DnjEsAPwv76PfVC48kyOYTkXrLJbgQiUHxRpVN0UKoLETkw6/pub?output=csv&gid=1829130204"
+# Clé publique Google reCAPTCHA v2 du formulaire de contact (clé de site).
+# La clé secrète correspondante se configure dans config-ycr76.php (recaptcha_secret_key).
+recaptchaSiteKey = "6LeG00YuAAAAAJLN6CAQAP30fQcYgnvdG0hpjDAk"
 
 # ---------------------------------------------------------------------------
 # Menus déroulants (labels en français, alias = anciennes URL Drupal pour le SEO)

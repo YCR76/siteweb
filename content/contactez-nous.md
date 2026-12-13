@@ -75,6 +75,8 @@ Les champs marqués d'un astérisque sont obligatoires. Votre message est transm
     <a href="/politique-confidentialite/">politique de confidentialité</a>.
   </label>
 
+  {{< recaptcha >}}
+
   <button type="submit" class="btn">Envoyer</button>
 </form>
 

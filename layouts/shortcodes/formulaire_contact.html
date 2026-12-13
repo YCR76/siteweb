@@ -17,5 +17,6 @@
   </select>
   <label for="cf-message">Message *</label>
   <textarea id="cf-message" name="message" rows="6" required></textarea>
+  {{ partial "recaptcha.html" . }}
   <button type="submit" class="btn">Envoyer</button>
 </form>

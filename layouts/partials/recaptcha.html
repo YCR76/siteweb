@@ -1,0 +1,3 @@
+{{- $siteKey := site.Params.recaptchaSiteKey | default "VOTRE_SITE_KEY_RECAPTCHA" }}
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<div class="g-recaptcha" data-sitekey="{{ $siteKey }}"></div>

@@ -14,6 +14,57 @@ if (!empty($_POST['bot-champ'])) {
     exit;
 }
 
+function ycr_recaptcha_valide(string $secret): bool
+{
+    $reponse = trim((string) ($_POST['g-recaptcha-response'] ?? ''));
+    if ($secret === '' || $reponse === '') {
+        return false;
+    }
+
+    $donnees = http_build_query([
+        'secret' => $secret,
+        'response' => $reponse,
+        'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '',
+    ]);
+
+    if (function_exists('curl_init')) {
+        $ch = curl_init('https://www.google.com/recaptcha/api/siteverify');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $donnees,
+            CURLOPT_TIMEOUT => 10,
+        ]);
+        $reponseApi = curl_exec($ch);
+        curl_close($ch);
+    } else {
+        $contexte = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'header' => "Content-Type: application/x-www-form-urlencoded\r\n",
+                'content' => $donnees,
+                'timeout' => 10,
+            ],
+        ]);
+        $reponseApi = @file_get_contents('https://www.google.com/recaptcha/api/siteverify', false, $contexte);
+    }
+
+    $resultat = json_decode((string) $reponseApi, true);
+    return is_array($resultat) && !empty($resultat['success']);
+}
+
+$recaptchaSecret = trim((string) ($config['recaptcha_secret_key'] ?? ''));
+if ($recaptchaSecret === '') {
+    http_response_code(500);
+    echo "Le service anti-robot n'est pas configuré.";
+    exit;
+}
+if (!ycr_recaptcha_valide($recaptchaSecret)) {
+    http_response_code(400);
+    echo 'Vérification anti-robot échouée. Merci de réessayer.';
+    exit;
+}
+
 $champs = [
     'Civilité' => 'civilite',
     'Nom' => 'nom',
