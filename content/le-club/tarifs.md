@@ -22,16 +22,23 @@ L'adhésion est obligatoire : elle est un droit d'entrée et permet d'accéder a
 
 L'adhésion groupe concerne les groupes scolaires, centres de loisirs et séjours collectifs. Les adhésions individuelles jeune et adulte comprennent la licence Club FFVoile, nécessaire pour pratiquer au sein du club et participer aux régates. Le type de licence délivré dépend du certificat médical fourni, comme indiqué sur la [page Licence et adhésion en ligne](/le-club/licence-ffvoile-adhesion-ligne/).
 
-## Cotisations et prestations annuelles
+## Cotisations annuelles
+
+| Cotisation | Tarif |
+| --- | --- |
+| Individuelle Voile | {{< tarif ref="cotisation-individuelle-voile" />}} |
+| Familiale Voile | {{< tarif ref="cotisation-familiale-voile" />}} |
+
+Les cotisations annuelles sont réglées séparément de l'adhésion. C'est la participation à l’activité sportive et/ou dirigeante du club de voile.
+
+## Prestations annuelles
 
 | Prestation | Tarif |
 | --- | --- |
-| Cotisation individuelle Voile | {{< tarif ref="cotisation-individuelle-voile" />}} |
-| Cotisation familiale Voile | {{< tarif ref="cotisation-familiale-voile" />}} |
-| Prestation annuelle individuelle — école de voile, sport et/ou compétition | {{< tarif ref="prestation-annuelle-individuelle-ecole-de-voile-de-sport-et-ou-competition" />}} |
-| Prestation annuelle familiale — école de voile, sport et/ou compétition | {{< tarif ref="prestation-annuelle-familiale-ecole-de-voile-de-sport-et-ou-competition" />}} |
-
-Les cotisations et prestations annuelles sont réglées séparément de l'adhésion. Selon l'activité choisie, elles donnent accès aux séances, aux entraînements et au matériel du club. La prestation annuelle s'adresse aux pratiquants de l'école de voile, du sport et/ou de la compétition.
+| Annuelle individuelle — école de voile, sport et/ou compétition | {{< tarif ref="prestation-annuelle-individuelle-ecole-de-voile-de-sport-et-ou-competition" />}} |
+| Annuelle familiale — école de voile, sport et/ou compétition | {{< tarif ref="prestation-annuelle-familiale-ecole-de-voile-de-sport-et-ou-competition" />}} |
+| Voile Habitable | {{< tarif ref="prestation-forfaitaire-participation-a-une-seance-habitable" />}}/séance |
+| Voile Seniors | {{< tarif ref="prestation-forfait-semestriel-seances-senior" />}}/semestre |
 
 ## Ce qu'il faut savoir
 

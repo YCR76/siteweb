@@ -118,6 +118,16 @@ function ycr_gh_save(string $path, string $content, string $sha, string $message
     return ycr_gh_request('PUT', $path, $payload);
 }
 
+function ycr_gh_delete(string $path, string $sha, string $message): array
+{
+    $payload = [
+        'message' => $message,
+        'sha' => $sha,
+        'branch' => ycr_admin_config()['github_branch'] ?? 'main',
+    ];
+    return ycr_gh_request('DELETE', $path, $payload);
+}
+
 function ycr_gh_list(string $path): array
 {
     $donnees = ycr_gh_request('GET', $path);

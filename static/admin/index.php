@@ -293,15 +293,38 @@ function decouper_markdown(string $contenu): array
 
 function yaml_quote(string $valeur): string
 {
-    $valeur = str_replace(["\\", '"', "\r", "\n"], ['\\\\', '\\"', ' ', ' '], $valeur);
+    $valeur = str_replace(["\r\n", "\r"], "\n", $valeur);
+    $valeur = str_replace('\\', '\\\\', $valeur);
+    $valeur = str_replace('"', '\\"', $valeur);
+    $valeur = str_replace("\n", '\\n', $valeur);
+    $valeur = str_replace("\t", '\\t', $valeur);
     return '"' . $valeur . '"';
+}
+
+function yaml_unescape(string $valeur): string
+{
+    return strtr($valeur, [
+        '\\\\' => '\\',
+        '\\"' => '"',
+        "\\'" => "'",
+        '\\n' => "\n",
+        '\\r' => "\r",
+        '\\t' => "\t",
+    ]);
 }
 
 function yaml_lire(string $yaml, string $cle): string
 {
     foreach (explode("\n", $yaml) as $ligne) {
         if (preg_match('/^' . preg_quote($cle, '/') . '\s*:\s*(.*)$/', $ligne, $parts)) {
-            return trim((string) $parts[1], "\"' \t");
+            $valeur = trim((string) $parts[1]);
+            if ($valeur !== '' && ($valeur[0] === '"' || $valeur[0] === "'")) {
+                $guillemet = $valeur[0];
+                if (strlen($valeur) >= 2 && substr($valeur, -1) === $guillemet) {
+                    $valeur = substr($valeur, 1, -1);
+                }
+            }
+            return $valeur;
         }
     }
     return '';
@@ -328,6 +351,130 @@ function yaml_ecrire(string $yaml, string $cle, string $valeur, bool $citer = tr
 function assembler_markdown(string $yaml, string $corps): string
 {
     return "---\n" . trim($yaml, "\n") . "\n---\n" . ltrim($corps, "\n");
+}
+
+function sans_emoji(string $texte): string
+{
+    $emoji = '[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE00}-\x{FE0F}\x{1F1E6}-\x{1F1FF}\x{1F3FB}-\x{1F3FF}\x{200D}\x{20E3}]';
+    $motif = '/(?:[0-9#*]\x{FE0F}?\x{20E3}|' . $emoji . ')/u';
+    $lignes = explode("\n", $texte);
+    foreach ($lignes as &$ligne) {
+        if (!preg_match($motif, $ligne)) {
+            continue;
+        }
+        $avant = $ligne;
+        $nettoye = preg_replace($motif, '', $ligne);
+        if ($nettoye === null) {
+            continue;
+        }
+        $nettoye = preg_replace('/[ \t]{2,}/u', ' ', $nettoye) ?? $nettoye;
+        $nettoye = rtrim($nettoye, " \t");
+        if (preg_match('/^[ \t]*(?:[0-9#*]\x{FE0F}?\x{20E3}|' . $emoji . ')/u', $avant)) {
+            $nettoye = ltrim($nettoye, " \t");
+        }
+        $ligne = $nettoye;
+    }
+    unset($ligne);
+    return implode("\n", $lignes);
+}
+
+function nom_fichier_actualite(string $date, string $titre): string
+{
+    $slug = slugify(sans_emoji($titre));
+    if ($slug === '') {
+        throw new RuntimeException('Le titre doit contenir des lettres ou des chiffres pour générer le nom du fichier.');
+    }
+    if (strlen($slug) > 80) {
+        $slug = rtrim(substr($slug, 0, 80), '-');
+    }
+    return 'content/actualites/' . $date . '-' . $slug . '.md';
+}
+
+function chemin_libre(string $chemin): string
+{
+    if (!ycr_gh_file($chemin)) {
+        return $chemin;
+    }
+    $base = (string) preg_replace('/\.md$/', '', $chemin);
+    $suffixe = 2;
+    while (ycr_gh_file($base . '-' . $suffixe . '.md')) {
+        $suffixe++;
+    }
+    return $base . '-' . $suffixe . '.md';
+}
+
+function aliases_lire(string $yaml): array
+{
+    $aliases = [];
+    $dansAliases = false;
+    foreach (explode("\n", $yaml) as $ligne) {
+        if (preg_match('/^aliases\s*:\s*(.*)$/', $ligne, $parts)) {
+            $dansAliases = true;
+            $reste = trim($parts[1]);
+            if ($reste !== '' && $reste !== '[]') {
+                foreach (preg_split('/\s*,\s*/', trim($reste, '[] ')) as $element) {
+                    $element = trim((string) $element, "\"' ");
+                    if ($element !== '') {
+                        $aliases[] = $element;
+                    }
+                }
+            }
+            continue;
+        }
+        if ($dansAliases) {
+            if (preg_match('/^\s*-\s*(.+)$/', $ligne, $parts)) {
+                $aliases[] = trim((string) $parts[1], "\"' ");
+            } elseif (trim($ligne) === '') {
+                continue;
+            } else {
+                break;
+            }
+        }
+    }
+    return array_values(array_unique($aliases));
+}
+
+function aliases_ajouter(string $yaml, string $alias): string
+{
+    $alias = trim($alias);
+    if ($alias === '' || in_array($alias, aliases_lire($yaml), true)) {
+        return $yaml;
+    }
+
+    $lignes = explode("\n", $yaml);
+    $indexCle = null;
+    foreach ($lignes as $i => $ligne) {
+        if (preg_match('/^aliases\s*:\s*(.*)$/', $ligne, $parts)) {
+            $indexCle = $i;
+            $reste = trim($parts[1]);
+            if ($reste !== '' && $reste !== '[]') {
+                $existants = aliases_lire($yaml);
+                $remplacement = ['aliases:'];
+                foreach ($existants as $ancien) {
+                    $remplacement[] = '  - ' . $ancien;
+                }
+                $remplacement[] = '  - ' . $alias;
+                array_splice($lignes, $indexCle, 1, $remplacement);
+                return implode("\n", $lignes);
+            }
+            if ($reste === '[]') {
+                $lignes[$indexCle] = 'aliases:';
+            }
+            $indexFin = $indexCle;
+            for ($j = $indexCle + 1; $j < count($lignes); $j++) {
+                if (preg_match('/^\s*-\s+/', $lignes[$j])) {
+                    $indexFin = $j;
+                } else {
+                    break;
+                }
+            }
+            array_splice($lignes, $indexFin + 1, 0, ['  - ' . $alias]);
+            return implode("\n", $lignes);
+        }
+    }
+
+    array_unshift($lignes, 'aliases:', '  - ' . $alias);
+    return implode("\n", $lignes);
 }
 
 $config = ycr_admin_config();
@@ -419,17 +566,65 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['do'])) {
         } else {
             try {
                 $fichier = ycr_gh_file($chemin);
-                [$yamlActuel, $corpsActuel] = decouper_markdown($fichier['content'] ?? '');
-                $yaml = yaml_ecrire(yaml_ecrire($yamlActuel, 'title', trim($_POST['title'] ?? '')), 'summary', trim($_POST['summary'] ?? ''));
-                if (est_actualite($chemin)) {
-                    $date = trim((string) ($_POST['date'] ?? ''));
-                    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+                if (!$fichier) {
+                    throw new RuntimeException('Fichier introuvable sur GitHub.');
+                }
+                [$yamlActuel] = decouper_markdown($fichier['content'] ?? '');
+                $estActu = est_actualite($chemin);
+                $titreSaisi = trim((string) ($_POST['title'] ?? ''));
+                $resumeSaisi = trim((string) ($_POST['summary'] ?? ''));
+                $dateSaisie = '';
+                if ($estActu) {
+                    $titreSaisi = sans_emoji($titreSaisi);
+                    $resumeSaisi = sans_emoji($resumeSaisi);
+                    $dateSaisie = trim((string) ($_POST['date'] ?? ''));
+                    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $dateSaisie, $parts) || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
                         throw new RuntimeException('Date invalide.');
                     }
-                    $yaml = yaml_ecrire($yaml, 'date', $date, false);
+                }
+                if ($titreSaisi === '') {
+                    throw new RuntimeException('Le titre est obligatoire.');
+                }
+                $yaml = yaml_ecrire(yaml_ecrire($yamlActuel, 'title', $titreSaisi), 'summary', $resumeSaisi);
+                if ($estActu) {
+                    $yaml = yaml_ecrire($yaml, 'date', $dateSaisie, false);
                 }
                 $corps = str_replace("\r\n", "\n", $_POST['body'] ?? '');
-                ycr_gh_save($chemin, assembler_markdown($yaml, $corps), $fichier['sha'] ?? '', 'Admin OVH : ' . $chemin);
+                if ($estActu) {
+                    $corps = sans_emoji($corps);
+                }
+
+                $nouveauChemin = $chemin;
+                if ($estActu) {
+                    $titreActuel = yaml_unescape(yaml_lire($yamlActuel, 'title'));
+                    $dateActuelle = yaml_lire($yamlActuel, 'date');
+                    if ($titreSaisi !== $titreActuel || $dateSaisie !== $dateActuelle) {
+                        $nouveauChemin = chemin_libre(nom_fichier_actualite($dateSaisie, $titreSaisi));
+                        if ($nouveauChemin !== $chemin) {
+                            $yaml = aliases_ajouter($yaml, '/l-actualite/' . basename($chemin, '.md') . '/');
+                        }
+                    }
+                }
+
+                $contenu = assembler_markdown($yaml, $corps);
+                if ($nouveauChemin !== $chemin) {
+                    $reponse = ycr_gh_save($nouveauChemin, $contenu, '', 'Admin OVH : renommage de ' . $chemin . ' vers ' . $nouveauChemin);
+                    $shaNouveau = $reponse['content']['sha'] ?? '';
+                    try {
+                        ycr_gh_delete($chemin, $fichier['sha'] ?? '', 'Admin OVH : suppression de ' . $chemin);
+                    } catch (Throwable $e) {
+                        if ($shaNouveau !== '') {
+                            try {
+                                ycr_gh_delete($nouveauChemin, $shaNouveau, 'Admin OVH : annulation du renommage de ' . $chemin);
+                            } catch (Throwable $ignore) {
+                            }
+                        }
+                        throw new RuntimeException('Renommage interrompu : l’ancien fichier n’a pas pu être supprimé (' . $e->getMessage() . ').');
+                    }
+                    redirection('/admin/?action=edit&file=' . rawurlencode($nouveauChemin) . '&ok=1');
+                }
+
+                ycr_gh_save($chemin, $contenu, $fichier['sha'] ?? '', 'Admin OVH : ' . $chemin);
                 redirection('/admin/?action=edit&file=' . rawurlencode($chemin) . '&ok=1');
             } catch (Throwable $e) {
                 $erreur = $e->getMessage();
@@ -450,29 +645,50 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['do'])) {
         }
     } elseif ($_POST['do'] === 'create') {
         $dossier = $_POST['dir'] ?? '';
-        $slug = slugify($_POST['slug'] ?? '');
-        if (!in_array($dossier, dossiers(), true) || $slug === '') {
-            $erreur = 'Dossier ou nom de page invalide.';
+        if (!in_array($dossier, dossiers(), true)) {
+            $erreur = 'Dossier non autorisé.';
         } else {
-            $chemin = $dossier . '/' . $slug . '.md';
             try {
-                $existant = ycr_gh_file($chemin);
-                if ($existant) {
-                    $erreur = 'Ce nom de page existe déjà.';
-                } else {
-                    $yaml = yaml_ecrire('', 'title', trim($_POST['title'] ?? ''));
-                    if (est_actualite($chemin)) {
-                        $date = trim((string) ($_POST['date'] ?? ''));
-                        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
-                            throw new RuntimeException('Date invalide.');
-                        }
-                        $yaml = yaml_ecrire($yaml, 'date', $date, false);
+                $estActu = est_dossier_actualites($dossier);
+                $titreSaisi = trim((string) ($_POST['title'] ?? ''));
+                $resumeSaisi = trim((string) ($_POST['summary'] ?? ''));
+                $dateSaisie = '';
+                if ($estActu) {
+                    $titreSaisi = sans_emoji($titreSaisi);
+                    $resumeSaisi = sans_emoji($resumeSaisi);
+                    $dateSaisie = trim((string) ($_POST['date'] ?? ''));
+                    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $dateSaisie, $parts) || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+                        throw new RuntimeException('Date invalide.');
                     }
-                    $yaml = yaml_ecrire($yaml, 'summary', trim($_POST['summary'] ?? ''));
-                    $corps = str_replace("\r\n", "\n", $_POST['body'] ?? '');
-                    ycr_gh_save($chemin, assembler_markdown($yaml, $corps), '', 'Admin OVH : création de ' . $chemin);
-                    redirection('/admin/?action=edit&file=' . rawurlencode($chemin) . '&ok=1');
                 }
+                if ($titreSaisi === '') {
+                    throw new RuntimeException('Le titre est obligatoire.');
+                }
+
+                if ($estActu) {
+                    $chemin = chemin_libre(nom_fichier_actualite($dateSaisie, $titreSaisi));
+                } else {
+                    $slug = slugify((string) ($_POST['slug'] ?? ''));
+                    if ($slug === '') {
+                        throw new RuntimeException('Nom de page invalide.');
+                    }
+                    $chemin = $dossier . '/' . $slug . '.md';
+                    if (ycr_gh_file($chemin)) {
+                        throw new RuntimeException('Ce nom de page existe déjà.');
+                    }
+                }
+
+                $yaml = yaml_ecrire('', 'title', $titreSaisi);
+                if ($estActu) {
+                    $yaml = yaml_ecrire($yaml, 'date', $dateSaisie, false);
+                }
+                $yaml = yaml_ecrire($yaml, 'summary', $resumeSaisi);
+                $corps = str_replace("\r\n", "\n", $_POST['body'] ?? '');
+                if ($estActu) {
+                    $corps = sans_emoji($corps);
+                }
+                ycr_gh_save($chemin, assembler_markdown($yaml, $corps), '', 'Admin OVH : création de ' . $chemin);
+                redirection('/admin/?action=edit&file=' . rawurlencode($chemin) . '&ok=1');
             } catch (Throwable $e) {
                 $erreur = $e->getMessage();
             }
@@ -613,8 +829,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['do'])) {
               throw new RuntimeException('Fichier introuvable sur GitHub.');
           }
           [$yaml, $corps] = decouper_markdown($fichier['content']);
-          $titre = yaml_lire($yaml, 'title');
-          $resume = yaml_lire($yaml, 'summary');
+          $titre = yaml_unescape(yaml_lire($yaml, 'title'));
+          $resume = yaml_unescape(yaml_lire($yaml, 'summary'));
           $date = yaml_lire($yaml, 'date');
           if ($date === '') {
               $date = date_du_jour();
@@ -637,12 +853,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['do'])) {
             <input type="text" name="title" value="<?= h($titre) ?>" required>
           </label>
           <label>Résumé
-            <input type="text" name="summary" value="<?= h($resume) ?>">
+            <textarea name="summary" rows="4"><?= h($resume) ?></textarea>
           </label>
           <?php if (est_actualite($chemin)): ?>
           <label>Date
             <input type="date" name="date" value="<?= h($date) ?>" required>
           </label>
+          <p class="petit">Si le titre ou la date change, le fichier est renommé automatiquement et l’ancienne URL est conservée par une redirection.</p>
           <?php endif; ?>
           <label>Contenu (Markdown) <a class="petit" href="https://commonmark.org/help/" target="_blank" rel="noopener">doc Markdown</a>
             <textarea name="body" rows="24" data-preview="apercu-edit"><?= h($corps) ?></textarea>
@@ -668,19 +885,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['do'])) {
           <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
           <input type="hidden" name="do" value="create">
           <input type="hidden" name="dir" value="<?= h($dossier) ?>">
+          <?php if (!est_dossier_actualites($dossier)): ?>
           <label>Nom de fichier (sans .md)
             <input type="text" name="slug" required placeholder="exemple-de-page">
           </label>
+          <?php endif; ?>
           <label>Titre
             <input type="text" name="title" required>
           </label>
           <label>Résumé
-            <input type="text" name="summary">
+            <textarea name="summary" rows="4"></textarea>
           </label>
           <?php if (est_dossier_actualites($dossier)): ?>
           <label>Date
             <input type="date" name="date" value="<?= h(date_du_jour()) ?>" required>
           </label>
+          <p class="petit">Le nom du fichier sera généré automatiquement à partir du titre et de la date. Les emojis sont retirés automatiquement.</p>
           <?php endif; ?>
           <label>Contenu (Markdown) <a class="petit" href="https://commonmark.org/help/" target="_blank" rel="noopener">doc Markdown</a>
             <textarea name="body" rows="18" data-preview="apercu-new"></textarea>
