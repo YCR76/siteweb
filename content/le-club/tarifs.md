@@ -42,8 +42,7 @@ Les cotisations annuelles sont réglées séparément de l'adhésion. C'est la p
 
 ## Ce qu'il faut savoir
 
-- **Membre sympathisant** : il soutient le club sans pratiquer.
-- **Membre actif** : il participe à la vie associative et dispose d'un droit de vote en assemblée générale, dans les conditions prévues par les statuts.
+- **Membre actif** : doit nécessairement être titulaire, d’une adhésion, d’une licence FFVoile et d’une cotisation. Il participe à la vie associative et dispose d'un droit de vote en assemblée générale, dans les conditions prévues par les statuts.
 - **Paiement** : carte bancaire, chèque ou espèces au secrétariat.
 
 ## Documents et aides
