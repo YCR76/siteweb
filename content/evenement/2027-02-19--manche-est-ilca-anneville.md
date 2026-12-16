@@ -6,7 +6,7 @@ classes:
   - "ILCA/Laser"
 startDate: 2027-02-20
 allDay: true
-endDate: 2027-02-22
+endDate: 2027-02-21
 aliases:
   - /manche-ilca-anneville
 deplacementClub: true

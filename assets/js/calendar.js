@@ -23,11 +23,22 @@
 
   ready(function () {
     var events = (window.waterwindEvents || []).map(function (e) {
+      var allDay = e.allDay !== false;
+      var end = e.end;
+      if (allDay && end) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(end));
+        if (m) {
+          end = new Date(+m[1], +m[2] - 1, +m[3] + 1);
+        } else {
+          end = new Date(end);
+          end.setDate(end.getDate() + 1);
+        }
+      }
       var ev = {
         title: e.title,
         start: e.start,
-        end: e.end,
-        allDay: e.allDay !== false,
+        end: end,
+        allDay: allDay,
         url: e.url
       };
       ev.extendedProps = {
