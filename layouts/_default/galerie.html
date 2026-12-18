@@ -105,6 +105,34 @@
         return list;
       });
   }
+  function firstPhoto(folderId, depth) {
+    if (depth > 6) return Promise.resolve(null);
+    var key = 'cover' + folderId;
+    if (Object.prototype.hasOwnProperty.call(cache, key)) return Promise.resolve(cache[key]);
+    return getItems(folderId).then(function (list) {
+      if (list.length) {
+        cache[key] = list[0];
+        return list[0];
+      }
+      return getAlbums(folderId).then(function (children) {
+        return findCover(children, depth + 1).then(function (photo) {
+          cache[key] = photo;
+          return photo;
+        });
+      });
+    });
+  }
+  function findCover(albums, depth) {
+    var i = 0;
+    function next() {
+      if (i >= albums.length) return Promise.resolve(null);
+      var album = albums[i++];
+      return firstPhoto(album.id, depth).then(function (photo) {
+        return photo || next();
+      });
+    }
+    return next();
+  }
 
   function setNav(current) {
     getYears().then(function (years) {
@@ -122,9 +150,9 @@
     return getYears().then(function (years) {
       return Promise.all(years.map(function (y) {
         return getAlbums(y.id).then(function (albums) {
-          return Promise.all(albums.slice(0, 3).map(function (a) {
-            return getItems(a.id).then(function (l) { return l[0]; });
-          })).then(function (covers) { return { year: y, albums: albums, cover: covers[0] }; });
+          return findCover(albums, 0).then(function (cover) {
+            return { year: y, albums: albums, cover: cover };
+          });
         });
       }));
     }).then(function (rows) {
@@ -144,17 +172,26 @@
     show('Chargement des albums…');
     return getAlbums(yearId).then(function (albums) {
       return Promise.all(albums.map(function (a) {
-        return getItems(a.id).then(function (l) { a.items = l; });
+        return Promise.all([getItems(a.id), getAlbums(a.id), firstPhoto(a.id, 1)]).then(function (r) {
+          a.items = r[0];
+          a.albums = r[1];
+          a.cover = r[2];
+        });
       })).then(function () { return albums; });
     }).then(function (albums) {
       show('');
       body.innerHTML = '<div class="gal-album-cards">' + albums.map(function (a) {
-        if (!a.items.length) return '';
-        var c = a.items[0];
+        if (!a.items.length && !a.albums.length) return '';
+        var photos = a.items.length;
+        var sous = a.albums.length;
+        var desc = [
+          photos ? photos + ' photo' + (photos > 1 ? 's' : '') : '',
+          sous ? sous + ' sous-album' + (sous > 1 ? 's' : '') : ''
+        ].filter(Boolean).join(' · ');
         return '<a class="gal-card" href="#/album/' + a.id + '">' +
-          '<img loading="lazy" src="' + thumbUrl(c.id, c.ck, 'sm') + '" alt="">' +
+          (a.cover ? '<img loading="lazy" src="' + thumbUrl(a.cover.id, a.cover.ck, 'sm') + '" alt="">' : '') +
           '<span class="gal-card-t">' + a.name + '</span>' +
-          '<span class="gal-card-s">' + a.items.length + ' photo' + (a.items.length > 1 ? 's' : '') + '</span></a>';
+          '<span class="gal-card-s">' + desc + '</span></a>';
       }).join('') + '</div>';
     });
   }
@@ -162,15 +199,35 @@
   function viewAlbum(albumId) {
     setNav(null);
     show('Chargement des photos…');
-    return getItems(albumId).then(function (list) {
+    return Promise.all([getItems(albumId), getAlbums(albumId)]).then(function (r) {
+      var list = r[0];
+      var albums = r[1];
+      return Promise.all(albums.map(function (a) {
+        return firstPhoto(a.id, 1).then(function (cover) { a.cover = cover; });
+      })).then(function () { return { list: list, albums: albums }; });
+    }).then(function (r) {
+      var list = r.list;
+      var albums = r.albums;
       items = list;
       show('');
-      body.innerHTML = '<div class="gal-grid">' + list.map(function (it, i) {
-        return '<button class="gal-thumb" data-i="' + i + '">' +
-          '<img loading="lazy" src="' + thumbUrl(it.id, it.ck, 'sm') + '" alt=""' +
-          (it.w && it.h ? ' style="aspect-ratio:' + it.w + '/' + it.h + '"' : '') + '>' +
-          (it.video ? '<span class="gal-play">&#9654;</span>' : '') + '</button>';
-      }).join('') + '</div>';
+      var html = '';
+      if (albums.length) {
+        html += '<div class="gal-album-cards">' + albums.map(function (a) {
+          return '<a class="gal-card" href="#/album/' + a.id + '">' +
+            (a.cover ? '<img loading="lazy" src="' + thumbUrl(a.cover.id, a.cover.ck, 'sm') + '" alt="">' : '') +
+            '<span class="gal-card-t">' + a.name + '</span>' +
+            '<span class="gal-card-s">Sous-album</span></a>';
+        }).join('') + '</div>';
+      }
+      if (list.length) {
+        html += '<div class="gal-grid">' + list.map(function (it, i) {
+          return '<button class="gal-thumb" data-i="' + i + '">' +
+            '<img loading="lazy" src="' + thumbUrl(it.id, it.ck, 'sm') + '" alt=""' +
+            (it.w && it.h ? ' style="aspect-ratio:' + it.w + '/' + it.h + '"' : '') + '>' +
+            (it.video ? '<span class="gal-play">&#9654;</span>' : '') + '</button>';
+        }).join('') + '</div>';
+      }
+      body.innerHTML = html || '<p class="gal-status">Aucune photo dans cet album.</p>';
       body.querySelectorAll('.gal-thumb').forEach(function (btn) {
         btn.addEventListener('click', function () { openLb(parseInt(btn.dataset.i, 10)); });
       });
