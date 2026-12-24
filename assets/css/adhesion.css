@@ -133,6 +133,7 @@
 }
 .adh-card-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: .8rem;
@@ -153,6 +154,19 @@
   text-transform: uppercase;
 }
 .adh-participant-summary { font-weight: 700; color: var(--bleu-marine); }
+.adh-card-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .4rem; }
+.adh-copy {
+  border: 1px solid #b7daee;
+  background: #eef8fe;
+  color: var(--bleu-marine);
+  border-radius: 8px;
+  padding: .35rem .65rem;
+  font-size: .78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+.adh-copy:hover { background: #dff1fc; }
 .adh-remove {
   border: 1px solid #e2b3ad;
   background: #fff5f3;
@@ -277,6 +291,8 @@
 .adh-upload input[type="file"] { margin-top: .35rem; font-weight: 400; width: 100%; }
 .adh-upload.is-invalid { border-color: #c0392b; background: #fff8f7; }
 .adh-file-name { font-size: .8rem; color: var(--bleu); font-weight: 600; min-height: 1em; overflow-wrap: anywhere; }
+.adh-doc-modele { margin: -.2rem 0 .8rem; font-size: .86rem; }
+.adh-doc-modele a { color: var(--bleu); font-weight: 600; }
 .adh-image-rights { margin: .8rem 0; }
 
 .adh-signature { margin-top: .7rem; }

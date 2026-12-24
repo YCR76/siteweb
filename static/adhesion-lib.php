@@ -147,13 +147,23 @@ function ycr_adhesion_est_jeune(string $dateNaissance, int $annee): bool
     return $dateNaissance > $limite;
 }
 
+function ycr_adhesion_date_naissance_iso(string $date): string
+{
+    $date = trim($date);
+    if (preg_match('/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/', $date, $m)) {
+        $iso = sprintf('%04d-%02d-%02d', (int) $m[3], (int) $m[2], (int) $m[1]);
+        return ycr_adhesion_date_valide($iso) ? $iso : '';
+    }
+    return ycr_adhesion_date_valide($date) ? $date : '';
+}
+
 function ycr_adhesion_libelle_licencie(string $valeur): string
 {
     if ($valeur === 'oui') {
         return 'Oui (déjà licencié)';
     }
     if ($valeur === 'primo') {
-        return 'Non (primo)';
+        return 'Primo (première licence)';
     }
     return 'Non';
 }
@@ -162,8 +172,9 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
 {
     $nom = ycr_adhesion_texte($brut['last_name'] ?? '', 100);
     $prenom = ycr_adhesion_texte($brut['first_name'] ?? '', 100);
-    $naissance = ycr_adhesion_texte($brut['birthdate'] ?? '', 10);
+    $naissance = ycr_adhesion_date_naissance_iso(ycr_adhesion_texte($brut['birthdate'] ?? '', 10));
     $licencie = strtolower(ycr_adhesion_texte($brut['licencie'] ?? '', 10));
+    $numeroLicence = ycr_adhesion_texte($brut['numero_licence'] ?? '', 30);
     $navigue = ycr_adhesion_bool($brut['navigue'] ?? false);
     $ecole = $navigue && ycr_adhesion_bool($brut['ecole_voile'] ?? false);
     $senior1 = $navigue && ycr_adhesion_bool($brut['senior_semestre_1'] ?? false);
@@ -172,6 +183,7 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
     $cp = ycr_adhesion_texte($brut['code_postal'] ?? '', 12);
     $ville = ycr_adhesion_texte($brut['ville'] ?? '', 100);
     $telephone = ycr_adhesion_texte($brut['telephone'] ?? '', 30);
+    $email = ycr_adhesion_texte($brut['email'] ?? '', 190);
     $urgenceNom = ycr_adhesion_texte($brut['urgence_nom'] ?? '', 100);
     $urgencePrenom = ycr_adhesion_texte($brut['urgence_prenom'] ?? '', 100);
     $urgenceTel = ycr_adhesion_texte($brut['urgence_tel'] ?? '', 30);
@@ -186,11 +198,13 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
     if ($prenom === '') {
         $erreurs[] = $prefixe . 'prénom obligatoire.';
     }
-    if (!ycr_adhesion_date_valide($naissance)) {
-        $erreurs[] = $prefixe . 'date de naissance invalide.';
+    $dateValide = $naissance !== '';
+    if (!$dateValide) {
+        $erreurs[] = $prefixe . 'date de naissance invalide (format JJ/MM/YYYY).';
     } else {
         $ts = strtotime($naissance . ' 00:00:00');
         if ($ts === false || $naissance > date('Y-m-d') || (int) substr($naissance, 0, 4) < 1900) {
+            $dateValide = false;
             $erreurs[] = $prefixe . 'date de naissance invalide.';
         }
     }
@@ -206,19 +220,28 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
     if ($ville === '') {
         $erreurs[] = $prefixe . 'ville obligatoire.';
     }
-    if ($telephone === '') {
-        $erreurs[] = $prefixe . 'téléphone obligatoire.';
-    }
-    if ($urgenceNom === '' || $urgencePrenom === '') {
-        $erreurs[] = $prefixe . 'personne à contacter en cas d\'urgence obligatoire.';
-    }
-    if ($urgenceTel === '') {
-        $erreurs[] = $prefixe . 'téléphone de la personne à contacter en cas d\'urgence obligatoire.';
+    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $erreurs[] = $prefixe . 'adresse e-mail invalide.';
     }
 
-    $mineur = ycr_adhesion_date_valide($naissance) && ycr_adhesion_est_jeune($naissance, $annee);
-    if ($mineur && ($respNom === '' || $respPrenom === '')) {
-        $erreurs[] = $prefixe . 'nom et prénom du responsable légal obligatoires pour un mineur.';
+    $mineur = $dateValide && ycr_adhesion_est_jeune($naissance, $annee);
+    $majeur = $dateValide && !$mineur;
+    if ($majeur && $telephone === '') {
+        $erreurs[] = $prefixe . 'téléphone obligatoire.';
+    }
+    if ($majeur && $email === '') {
+        $erreurs[] = $prefixe . 'adresse e-mail obligatoire.';
+    }
+    if ($mineur) {
+        if ($urgenceNom === '' || $urgencePrenom === '') {
+            $erreurs[] = $prefixe . 'personne à contacter en cas d\'urgence obligatoire pour un mineur.';
+        }
+        if ($urgenceTel === '') {
+            $erreurs[] = $prefixe . 'téléphone de la personne à contacter en cas d\'urgence obligatoire pour un mineur.';
+        }
+        if ($respNom === '' || $respPrenom === '') {
+            $erreurs[] = $prefixe . 'nom et prénom du responsable légal obligatoires pour un mineur.';
+        }
     }
 
     return [
@@ -226,6 +249,7 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
         'last_name' => $nom,
         'birthdate' => $naissance,
         'licencie' => $licencie,
+        'numero_licence' => $numeroLicence,
         'navigue' => $navigue,
         'ecole_voile' => $ecole,
         'senior_semestre_1' => $senior1,
@@ -234,6 +258,7 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
         'code_postal' => $cp,
         'ville' => $ville,
         'telephone' => $telephone,
+        'email' => $email,
         'urgence_nom' => $urgenceNom,
         'urgence_prenom' => $urgencePrenom,
         'urgence_tel' => $urgenceTel,
@@ -293,7 +318,7 @@ function ycr_adhesion_calculer_panier(array $participants, int $annee): array
         $nomComplet = trim(($p['first_name'] ?? '') . ' ' . ($p['last_name'] ?? ''));
         $jeune = ycr_adhesion_est_jeune((string) ($p['birthdate'] ?? ''), $annee);
 
-        if (($p['licencie'] ?? '') !== 'oui') {
+        if (($p['licencie'] ?? '') === 'non') {
             $lignes[] = [
                 'type' => 'licence',
                 'participant' => $i,
@@ -873,19 +898,27 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
         };
 
         $statutAge = !empty($p['mineur'])
-            ? 'Mineur au 1er janvier ' . $annee . ' (licence jeune)'
+            ? 'Mineur au 1er janvier ' . $annee . ' (tarif jeune)'
             : 'Majeur au 1er janvier ' . $annee;
         $ligne('Nom et prénom', $p['first_name'] . ' ' . $p['last_name']);
         $ligne('Date de naissance', ycr_adhesion_date_fr($p['birthdate']) . ' - ' . $statutAge);
-        $ligne('Déjà licencié', ycr_adhesion_libelle_licencie($p['licencie']));
+        $ligne('Statut licence', ycr_adhesion_libelle_licencie((string) $p['licencie']));
+        $numeroLicence = trim((string) ($p['numero_licence'] ?? ''));
+        $ligne('N° de licence', $numeroLicence !== '' ? $numeroLicence : 'Non renseigné');
         $ligne('Souhaite naviguer', !empty($p['navigue']) ? 'Oui' : 'Non');
         $ligne('Adresse', $p['adresse']);
         $ligne('Code postal / ville', $p['code_postal'] . ' ' . $p['ville']);
-        $ligne('Téléphone', $p['telephone']);
-        $ligne('Contact d\'urgence', $p['urgence_prenom'] . ' ' . $p['urgence_nom'] . ' - ' . $p['urgence_tel']);
+        $telephone = trim((string) ($p['telephone'] ?? ''));
+        $ligne('Téléphone', $telephone !== '' ? $telephone : 'Non renseigné');
+        $email = trim((string) ($p['email'] ?? ''));
+        $ligne('E-mail', $email !== '' ? $email : 'Non renseigné');
         if (!empty($p['mineur'])) {
-            $ligne('Responsable légal', $p['responsable_prenom'] . ' ' . $p['responsable_nom']);
+            $ligne('Responsable légal', trim((string) $p['responsable_prenom'] . ' ' . (string) $p['responsable_nom']));
         }
+        $urgenceNomComplet = trim((string) ($p['urgence_prenom'] ?? '') . ' ' . (string) ($p['urgence_nom'] ?? ''));
+        $urgenceTel = trim((string) ($p['urgence_tel'] ?? ''));
+        $urgenceValeur = trim($urgenceNomComplet . ($urgenceTel !== '' ? ' - ' . $urgenceTel : ''));
+        $ligne('Contact d\'urgence', $urgenceValeur !== '' ? $urgenceValeur : 'Non renseigné');
 
         if (!empty($p['navigue'])) {
             $options = [];
@@ -999,11 +1032,17 @@ function ycr_adhesion_envoyer_email(array $order, string $cheminPdf): bool
 
     $lignesTexte = [];
     foreach ($order['participants'] as $i => $p) {
+        $emailParticipant = trim((string) ($p['email'] ?? ''));
+        $telParticipant = trim((string) ($p['telephone'] ?? ''));
+        $numLicence = trim((string) ($p['numero_licence'] ?? ''));
         $lignesTexte[] = 'Participant ' . ($i + 1) . ' : ' . $p['first_name'] . ' ' . $p['last_name']
             . ' - né(e) le ' . ycr_adhesion_date_fr($p['birthdate'])
             . ' - ' . (!empty($p['mineur']) ? 'mineur' : 'majeur')
-            . ' - déjà licencié : ' . ycr_adhesion_libelle_licencie($p['licencie'])
-            . ' - navigue : ' . (!empty($p['navigue']) ? 'oui' : 'non');
+            . ' - statut licence : ' . ycr_adhesion_libelle_licencie((string) $p['licencie'])
+            . ($numLicence !== '' ? ' (n° ' . $numLicence . ')' : '')
+            . ' - navigue : ' . (!empty($p['navigue']) ? 'oui' : 'non')
+            . ' - e-mail : ' . ($emailParticipant !== '' ? $emailParticipant : 'non renseigné')
+            . ' - téléphone : ' . ($telParticipant !== '' ? $telParticipant : 'non renseigné');
     }
     $liensDocs = '';
     foreach ($order['participants'] as $i => $p) {

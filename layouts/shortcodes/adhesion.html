@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 <script type="application/json" id="adh-tarifs">{{ $tarifs | jsonify | safeJS }}</script>
 
-<div id="adh-app" class="adh-app" data-annee="{{ $annee }}" data-endpoint="/adhesion.php" data-recaptcha-key="{{ site.Params.recaptchaSiteKey }}">
+<div id="adh-app" class="adh-app" data-annee="{{ $annee }}" data-endpoint="/adhesion.php" data-recaptcha-key="{{ site.Params.recaptchaSiteKey }}" data-doc-mineur-url="https://www.ffvoile.fr/ffv/web/services/medical/documents/Questionnaire_Sante_FFVoile_mineur.pdf" data-doc-majeur-url="https://www.ffvoile.fr/ffv/web/services/medical/documents/Questionnaire_Sante_FFVoile.pdf">
   <form id="adh-form" novalidate>
     <p class="sr-only"><label>Ne pas remplir si vous êtes humain : <input type="text" name="bot-champ" tabindex="-1" autocomplete="off"></label></p>
 
@@ -121,7 +121,10 @@
           <span class="adh-participant-num">Participant <span data-num>1</span></span>
           <span class="adh-participant-summary" data-summary>À compléter</span>
         </div>
-        <button type="button" class="adh-remove" data-remove hidden>Retirer</button>
+        <div class="adh-card-actions">
+          <button type="button" class="adh-copy" data-copy-first hidden>Recopier adresse, responsable légal et contact d'urgence (participant 1)</button>
+          <button type="button" class="adh-remove" data-remove hidden>Retirer</button>
+        </div>
       </header>
 
       <fieldset class="adh-fieldset">
@@ -134,7 +137,7 @@
             <input type="text" data-field="last_name" autocomplete="family-name" required>
           </label>
           <label>Date de naissance *
-            <input type="date" data-field="birthdate" autocomplete="bday" required>
+            <input type="text" data-field="birthdate" inputmode="numeric" maxlength="10" placeholder="JJ/MM/YYYY" autocomplete="bday" required>
           </label>
           <div class="adh-badge-slot" data-age-badge></div>
         </div>
@@ -149,6 +152,9 @@
           <label><input type="radio" data-field="licencie" name="__LIC__" value="primo"> Primo (première licence)</label>
         </div>
         <p class="adh-note" data-licence-note></p>
+        <label>Numéro de licence (facultatif)
+          <input type="text" data-field="numero_licence" maxlength="30" autocomplete="off">
+        </label>
       </fieldset>
 
       <fieldset class="adh-fieldset">
@@ -184,23 +190,11 @@
           <label>Ville *
             <input type="text" data-field="ville" autocomplete="address-level2" required>
           </label>
-          <label>Téléphone *
-            <input type="tel" data-field="telephone" autocomplete="tel" required>
+          <label>Téléphone <span data-tel-requis> *</span>
+            <input type="tel" data-field="telephone" autocomplete="tel">
           </label>
-        </div>
-      </fieldset>
-
-      <fieldset class="adh-fieldset">
-        <legend>Personne à contacter en cas d'urgence</legend>
-        <div class="adh-grid adh-grid-3">
-          <label>Nom *
-            <input type="text" data-field="urgence_nom" required>
-          </label>
-          <label>Prénom *
-            <input type="text" data-field="urgence_prenom" required>
-          </label>
-          <label>Téléphone *
-            <input type="tel" data-field="urgence_tel" required>
+          <label>E-mail <span data-email-requis> *</span>
+            <input type="email" data-field="email" autocomplete="email">
           </label>
         </div>
       </fieldset>
@@ -218,6 +212,22 @@
       </fieldset>
 
       <fieldset class="adh-fieldset">
+        <legend>Personne à contacter en cas d'urgence</legend>
+        <p class="adh-note">Obligatoire pour un participant mineur, facultatif pour un participant majeur.</p>
+        <div class="adh-grid adh-grid-3">
+          <label>Nom
+            <input type="text" data-field="urgence_nom">
+          </label>
+          <label>Prénom
+            <input type="text" data-field="urgence_prenom">
+          </label>
+          <label>Téléphone
+            <input type="tel" data-field="urgence_tel">
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="adh-fieldset">
         <legend>Document et signature</legend>
         <label class="adh-upload">
           <span>Certificat médical ou questionnaire santé *</span>
@@ -225,6 +235,9 @@
           <input type="file" data-field="document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required>
           <span class="adh-file-name" data-file-name></span>
         </label>
+        <p class="adh-doc-modele">
+          <a data-doc-modele href="https://www.ffvoile.fr/ffv/web/services/medical/documents/Questionnaire_Sante_FFVoile.pdf" target="_blank" rel="noopener">Télécharger le questionnaire de santé — modèle majeur (PDF)</a>
+        </p>
 
         <label class="adh-check adh-image-rights">
           <input type="checkbox" data-field="droit_image">

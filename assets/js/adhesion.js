@@ -81,17 +81,43 @@
     return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
   }
 
+  function dateFrEnIso(date) {
+    var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(date || '').trim());
+    if (!m) {
+      return '';
+    }
+    var iso = m[3] + '-' + m[2] + '-' + m[1];
+    return validDate(iso) ? iso : '';
+  }
+
+  function formaterDateFr(valeur) {
+    var chiffres = String(valeur || '').replace(/\D/g, '').slice(0, 8);
+    var resultat = chiffres.slice(0, 2);
+    if (chiffres.length > 2) {
+      resultat += '/' + chiffres.slice(2, 4);
+    }
+    if (chiffres.length > 4) {
+      resultat += '/' + chiffres.slice(4, 8);
+    }
+    return resultat;
+  }
+
   function dateFuture(date) {
+    var iso = dateFrEnIso(date);
+    if (!iso) {
+      return false;
+    }
     var now = new Date();
     var aujourdhui = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
-    return date > aujourdhui;
+    return iso > aujourdhui;
   }
 
   function estJeune(date) {
-    if (!validDate(date)) {
+    var iso = dateFrEnIso(date);
+    if (!iso) {
       return false;
     }
-    return date > (annee - 18) + '-01-01';
+    return iso > (annee - 18) + '-01-01';
   }
 
   function champ(card, nom) {
@@ -158,7 +184,7 @@
       var nom = (p.first_name + ' ' + p.last_name).trim();
       var suffixe = nom ? ' — ' + nom : '';
       var jeune = estJeune(p.birthdate);
-      if (p.licencie === 'non' || p.licencie === 'primo') {
+      if (p.licencie === 'non') {
         ajouter('licence', i, (jeune ? 'Licence annuelle jeune' : 'Licence annuelle adulte') + suffixe, jeune ? T.licence_jeune : T.licence_adulte);
       }
       if (p.navigue) {
@@ -363,17 +389,17 @@
       resume.textContent = nom || 'À compléter';
     }
 
-    var jeune = estJeune(p.birthdate);
-    var mineur = jeune;
+    var dateNaissanceValide = !!p.birthdate && !!dateFrEnIso(p.birthdate) && !dateFuture(p.birthdate);
+    var jeune = dateNaissanceValide && estJeune(p.birthdate);
+    var mineur = dateNaissanceValide && jeune;
+    var majeur = dateNaissanceValide && !mineur;
     var badge = card.querySelector('[data-age-badge]');
     if (badge) {
-      if (!p.birthdate || !validDate(p.birthdate)) {
-        badge.innerHTML = '';
-      } else if (dateFuture(p.birthdate)) {
+      if (!dateNaissanceValide) {
         badge.innerHTML = '';
       } else {
         badge.innerHTML = '<span class="adh-badge ' + (jeune ? 'adh-badge-jeune' : 'adh-badge-adulte') + '">' +
-          (jeune ? 'Moins de 18 ans au 1er janvier ' + annee + ' : licence jeune' : 'Majeur au 1er janvier ' + annee + ' : licence adulte') + '</span>';
+          (jeune ? 'Moins de 18 ans au 1er janvier ' + annee + ' : tarif jeune' : 'Majeur au 1er janvier ' + annee + ' : tarif adulte') + '</span>';
       }
     }
 
@@ -383,6 +409,31 @@
       Array.prototype.slice.call(guardian.querySelectorAll('input')).forEach(function (input) {
         input.required = mineur;
       });
+    }
+    Array.prototype.slice.call(card.querySelectorAll('[data-field="telephone"], [data-field="email"]')).forEach(function (input) {
+      input.required = majeur;
+    });
+    var telRequis = card.querySelector('[data-tel-requis]');
+    if (telRequis) {
+      telRequis.textContent = majeur ? ' *' : ' (facultatif pour un mineur)';
+    }
+    var emailRequis = card.querySelector('[data-email-requis]');
+    if (emailRequis) {
+      emailRequis.textContent = majeur ? ' *' : ' (facultatif pour un mineur)';
+    }
+    Array.prototype.slice.call(card.querySelectorAll('[data-field="urgence_nom"], [data-field="urgence_prenom"], [data-field="urgence_tel"]')).forEach(function (input) {
+      input.required = mineur;
+    });
+
+    var modeleDoc = card.querySelector('[data-doc-modele]');
+    if (modeleDoc) {
+      var modeleUrl = mineur ? app.getAttribute('data-doc-mineur-url') : app.getAttribute('data-doc-majeur-url');
+      if (modeleUrl) {
+        modeleDoc.href = modeleUrl;
+      }
+      modeleDoc.textContent = mineur
+        ? 'Télécharger le questionnaire de santé — modèle mineur (PDF)'
+        : 'Télécharger le questionnaire de santé — modèle majeur (PDF)';
     }
     var signatureLabel = card.querySelector('[data-signature-label]');
     if (signatureLabel) {
@@ -397,8 +448,10 @@
     if (licenceNote) {
       if (p.licencie === 'oui') {
         licenceNote.textContent = 'Déjà licencié(e) : aucune licence ne sera ajoutée au panier.';
-      } else if (p.licencie === 'non' || p.licencie === 'primo') {
-        if (p.birthdate && validDate(p.birthdate) && !dateFuture(p.birthdate)) {
+      } else if (p.licencie === 'primo') {
+        licenceNote.textContent = 'Primo (première licence) : pas de licence à ajouter au panier.';
+      } else if (p.licencie === 'non') {
+        if (p.birthdate && dateFrEnIso(p.birthdate) && !dateFuture(p.birthdate)) {
           licenceNote.textContent = (jeune ? 'Licence annuelle jeune' : 'Licence annuelle adulte') + ' comprise : ' + eur(jeune ? T.licence_jeune : T.licence_adulte) + '.';
         } else {
           licenceNote.textContent = 'Renseignez la date de naissance pour connaître le tarif de la licence.';
@@ -435,6 +488,10 @@
     var remove = card.querySelector('[data-remove]');
     if (remove) {
       remove.hidden = cards().length <= 1;
+    }
+    var copier = card.querySelector('[data-copy-first]');
+    if (copier) {
+      copier.hidden = index === 0;
     }
   }
 
@@ -522,6 +579,26 @@
     rafraichir();
   }
 
+  function recopierCoordonneesPremier(card) {
+    var premier = cards()[0];
+    if (!premier || premier === card) {
+      return;
+    }
+    [
+      'adresse', 'code_postal', 'ville',
+      'responsable_prenom', 'responsable_nom',
+      'urgence_nom', 'urgence_prenom', 'urgence_tel'
+    ].forEach(function (nom) {
+      var source = champ(premier, nom);
+      var cible = champ(card, nom);
+      if (source && cible) {
+        cible.value = source.value;
+        cible.classList.remove('is-invalid');
+      }
+    });
+    rafraichir();
+  }
+
   function validerParticipants() {
     var ok = true;
     var premierInvalide = null;
@@ -534,11 +611,7 @@
         ['last_name', 'Nom'],
         ['adresse', 'Adresse'],
         ['code_postal', 'Code postal'],
-        ['ville', 'Ville'],
-        ['telephone', 'Téléphone'],
-        ['urgence_nom', 'Nom du contact d\'urgence'],
-        ['urgence_prenom', 'Prénom du contact d\'urgence'],
-        ['urgence_tel', 'Téléphone du contact d\'urgence']
+        ['ville', 'Ville']
       ];
       champsObligatoires.forEach(function (paire) {
         var el = champ(card, paire[0]);
@@ -550,13 +623,17 @@
 
       var naissanceEl = champ(card, 'birthdate');
       var naissance = valeurTexte(card, 'birthdate');
+      var naissanceIso = dateFrEnIso(naissance);
+      var dateValide = !!naissanceIso && !dateFuture(naissance) && parseInt(naissanceIso.substring(0, 4), 10) >= 1900;
       if (!naissance) {
         erreurs.push('Date de naissance obligatoire.');
         marquerInvalide(naissanceEl);
-      } else if (!validDate(naissance) || dateFuture(naissance) || parseInt(naissance.substring(0, 4), 10) < 1900) {
-        erreurs.push('Date de naissance invalide.');
+      } else if (!dateValide) {
+        erreurs.push('Date de naissance invalide (format JJ/MM/YYYY).');
         marquerInvalide(naissanceEl);
       }
+      var mineur = dateValide && estJeune(naissance);
+      var majeur = dateValide && !mineur;
 
       var licencie = valeurRadio(card, 'licencie');
       if (!licencie) {
@@ -569,7 +646,35 @@
         champsRadio(card, 'navigue').forEach(function (r) { marquerInvalide(r); });
       }
 
-      if (estJeune(naissance)) {
+      var emailEl = champ(card, 'email');
+      var email = valeurTexte(card, 'email');
+      var emailValide = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      if (majeur && !email) {
+        erreurs.push('E-mail obligatoire.');
+        marquerInvalide(emailEl);
+      } else if (email && !emailValide) {
+        erreurs.push('E-mail invalide.');
+        marquerInvalide(emailEl);
+      }
+      var telEl = champ(card, 'telephone');
+      if (majeur && !valeurTexte(card, 'telephone')) {
+        erreurs.push('Téléphone obligatoire.');
+        marquerInvalide(telEl);
+      }
+
+      if (mineur) {
+        var champsUrgence = [
+          ['urgence_nom', 'Nom du contact d\'urgence'],
+          ['urgence_prenom', 'Prénom du contact d\'urgence'],
+          ['urgence_tel', 'Téléphone du contact d\'urgence']
+        ];
+        champsUrgence.forEach(function (paire) {
+          var el = champ(card, paire[0]);
+          if (!el || !String(el.value || '').trim()) {
+            erreurs.push(paire[1] + ' obligatoire pour un mineur.');
+            marquerInvalide(el);
+          }
+        });
         var respNomEl = champ(card, 'responsable_nom');
         var respPrenomEl = champ(card, 'responsable_prenom');
         if (!String(respNomEl.value || '').trim()) {
@@ -672,6 +777,9 @@
       p.code_postal = valeurTexte(card, 'code_postal');
       p.ville = valeurTexte(card, 'ville');
       p.telephone = valeurTexte(card, 'telephone');
+      p.email = valeurTexte(card, 'email');
+      p.numero_licence = valeurTexte(card, 'numero_licence');
+      p.birthdate = dateFrEnIso(p.birthdate) || p.birthdate;
       p.urgence_nom = valeurTexte(card, 'urgence_nom');
       p.urgence_prenom = valeurTexte(card, 'urgence_prenom');
       p.urgence_tel = valeurTexte(card, 'urgence_tel');
@@ -931,6 +1039,12 @@
     if (!card) {
       return;
     }
+    if (e.target.getAttribute && e.target.getAttribute('data-field') === 'birthdate') {
+      var dateFormatee = formaterDateFr(e.target.value);
+      if (e.target.value !== dateFormatee) {
+        e.target.value = dateFormatee;
+      }
+    }
     if (e.target.classList) {
       e.target.classList.remove('is-invalid');
       if (e.target.type === 'radio') {
@@ -961,6 +1075,14 @@
   });
 
   participantsEl.addEventListener('click', function (e) {
+    var copier = e.target.closest('[data-copy-first]');
+    if (copier) {
+      var cardCopie = copier.closest('[data-participant]');
+      if (cardCopie) {
+        recopierCoordonneesPremier(cardCopie);
+      }
+      return;
+    }
     var retirer = e.target.closest('[data-remove]');
     if (retirer) {
       var card = retirer.closest('[data-participant]');
