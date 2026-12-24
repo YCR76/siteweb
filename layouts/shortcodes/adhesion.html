@@ -1,0 +1,250 @@
+{{- $annee := now.Year -}}
+{{- $data := hugo.Data.tarifs -}}
+{{- $adulte := index $data "licence-annuelle-adulte" -}}
+{{- $jeune := index $data "licence-annuelle-jeune" -}}
+{{- $cotInd := index $data "cotisation-individuelle-voile" -}}
+{{- $cotFam := index $data "cotisation-familiale-voile" -}}
+{{- $ecoleInd := index $data "prestation-annuelle-individuelle-ecole-de-voile-de-sport-et-ou-competition" -}}
+{{- $ecoleFam := index $data "prestation-annuelle-familiale-ecole-de-voile-de-sport-et-ou-competition" -}}
+{{- $senior := index $data "prestation-forfait-semestriel-seances-senior" -}}
+{{- $tarifs := dict
+  "licence_adulte" $adulte.montant
+  "licence_jeune" $jeune.montant
+  "cotisation_individuelle" $cotInd.montant
+  "cotisation_familiale" $cotFam.montant
+  "ecole_individuelle" $ecoleInd.montant
+  "ecole_familiale" $ecoleFam.montant
+  "senior_semestre" $senior.montant
+-}}
+{{- $css := resources.Get "css/adhesion.css" | minify | fingerprint -}}
+{{- $js := resources.Get "js/adhesion.js" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<script type="application/json" id="adh-tarifs">{{ $tarifs | jsonify | safeJS }}</script>
+
+<div id="adh-app" class="adh-app" data-annee="{{ $annee }}" data-endpoint="/adhesion.php" data-recaptcha-key="{{ site.Params.recaptchaSiteKey }}">
+  <form id="adh-form" novalidate>
+    <p class="sr-only"><label>Ne pas remplir si vous êtes humain : <input type="text" name="bot-champ" tabindex="-1" autocomplete="off"></label></p>
+
+    <header class="adh-hero">
+      <div class="adh-hero-texte">
+        <p class="adh-kicker">Adhésion en ligne {{ $annee }}</p>
+        <h2>Prêt(e) à embarquer ?</h2>
+        <p>Composez votre équipage, choisissez vos options, signez sur l'écran et réglez en toute sécurité sur HelloAsso. Un seul paiement pour tout le groupe.</p>
+      </div>
+      <div class="adh-progress" id="adh-progress">
+        <div class="adh-progress-track">
+          <div class="adh-progress-fill"></div>
+          <span class="adh-boat" id="adh-boat" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M3 15l2 4h14l2-4H3zm9-3V3L5 12h7zm2 0h5l-5-6v6z"/></svg>
+          </span>
+        </div>
+        <ol class="adh-steps">
+          <li data-step-label="0">1. L'équipage</li>
+          <li data-step-label="1">2. Le payeur</li>
+          <li data-step-label="2">3. Récapitulatif</li>
+        </ol>
+      </div>
+    </header>
+
+    <div id="adh-alert" class="adh-alert" role="alert" hidden></div>
+
+    <section class="adh-step" data-step="0" aria-labelledby="adh-titre-etape-0">
+      <h3 id="adh-titre-etape-0"><span class="adh-step-num">1</span> Qui embarque ?</h3>
+      <p class="adh-intro">Remplissez une fiche par participant. Chaque participant signe sa propre fiche ; pour un mineur, c'est le responsable légal qui signe. Vous pouvez ajouter plusieurs personnes et régler l'ensemble en une seule fois.</p>
+
+      <div id="adh-participants" class="adh-participants"></div>
+
+      <button type="button" id="adh-add-participant" class="btn btn-outline adh-add">+ Ajouter un participant</button>
+
+      <div class="adh-actions">
+        <button type="button" class="btn" data-next="1">Continuer vers le payeur</button>
+      </div>
+    </section>
+
+    <section class="adh-step" data-step="1" hidden aria-labelledby="adh-titre-etape-1">
+      <h3 id="adh-titre-etape-1"><span class="adh-step-num">2</span> Le capitaine (payeur)</h3>
+      <p class="adh-intro">Le payeur doit être majeur (le responsable légal pour un mineur). Il recevra la confirmation HelloAsso et portera la commande.</p>
+      <p class="adh-note" id="adh-payer-note" hidden>Les coordonnées du participant 1 ont été reprises automatiquement. Vous pouvez les modifier.</p>
+      <div class="adh-grid adh-grid-2 adh-payer-grid">
+        <label>Prénom du payeur *
+          <input type="text" id="adh-payer-first" name="payer_first_name" autocomplete="given-name" required>
+        </label>
+        <label>Nom du payeur *
+          <input type="text" id="adh-payer-last" name="payer_last_name" autocomplete="family-name" required>
+        </label>
+        <label>E-mail du payeur *
+          <input type="email" id="adh-payer-email" name="payer_email" autocomplete="email" required>
+        </label>
+        <label>Téléphone du payeur
+          <input type="tel" id="adh-payer-phone" name="payer_phone" autocomplete="tel">
+        </label>
+      </div>
+      <div class="adh-actions">
+        <button type="button" class="btn btn-outline" data-prev="0">Précédent</button>
+        <button type="button" class="btn" data-next="2">Voir le récapitulatif</button>
+      </div>
+    </section>
+
+    <section class="adh-step" data-step="2" hidden aria-labelledby="adh-titre-etape-2">
+      <h3 id="adh-titre-etape-2"><span class="adh-step-num">3</span> Récapitulatif &amp; règlement</h3>
+      <p class="adh-intro">Vérifiez votre commande. Le détail des tarifs est calculé automatiquement selon l'âge au 1er janvier {{ $annee }}, les options choisies et les tarifs famille (3 personnes ou plus).</p>
+      <div id="adh-recap" class="adh-recap"></div>
+
+      <label class="adh-check adh-rgpd">
+        <input type="checkbox" id="adh-rgpd" required>
+        <span>J'accepte que les informations et documents transmis soient utilisés pour la gestion de mon adhésion et des licences FFVoile, conformément à la <a href="/politique-confidentialite/" target="_blank" rel="noopener">politique de confidentialité</a>. Les certificats et questionnaires sont conservés dans un espace privé.</span>
+      </label>
+
+      <div class="adh-captcha">
+        <div id="adh-recaptcha"></div>
+        <noscript><p class="adh-note">Activez JavaScript pour valider le contrôle anti-robot et accéder au paiement.</p></noscript>
+      </div>
+
+      <p class="adh-note">En validant, vous serez redirigé(e) vers HelloAsso pour régler <strong>la totalité de la commande</strong> par carte bancaire. Aucune donnée bancaire ne transite par le site du club.</p>
+
+      <div class="adh-actions">
+        <button type="button" class="btn btn-outline" data-prev="1">Précédent</button>
+        <button type="submit" id="adh-submit" class="btn adh-pay-btn">Régler sur HelloAsso</button>
+      </div>
+
+      <div id="adh-loading" class="adh-loading" hidden>
+        <span class="adh-spinner" aria-hidden="true"></span>
+        Préparation de votre paiement sécurisé… Vous allez être redirigé(e) vers HelloAsso.
+      </div>
+    </section>
+  </form>
+
+  <template id="adh-participant-template">
+    <article class="adh-card" data-participant>
+      <header class="adh-card-head">
+        <div class="adh-card-title">
+          <span class="adh-participant-num">Participant <span data-num>1</span></span>
+          <span class="adh-participant-summary" data-summary>À compléter</span>
+        </div>
+        <button type="button" class="adh-remove" data-remove hidden>Retirer</button>
+      </header>
+
+      <fieldset class="adh-fieldset">
+        <legend>Identité</legend>
+        <div class="adh-grid adh-grid-2">
+          <label>Prénom *
+            <input type="text" data-field="first_name" autocomplete="given-name" required>
+          </label>
+          <label>Nom *
+            <input type="text" data-field="last_name" autocomplete="family-name" required>
+          </label>
+          <label>Date de naissance *
+            <input type="date" data-field="birthdate" autocomplete="bday" required>
+          </label>
+          <div class="adh-badge-slot" data-age-badge></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="adh-fieldset">
+        <legend>Licence</legend>
+        <p class="adh-q">Êtes-vous déjà licencié(e) au club ? *</p>
+        <div class="adh-radio-row">
+          <label><input type="radio" data-field="licencie" name="__LIC__" value="oui"> Oui, déjà licencié(e)</label>
+          <label><input type="radio" data-field="licencie" name="__LIC__" value="non"> Non</label>
+          <label><input type="radio" data-field="licencie" name="__LIC__" value="primo"> Primo (première licence)</label>
+        </div>
+        <p class="adh-note" data-licence-note></p>
+      </fieldset>
+
+      <fieldset class="adh-fieldset">
+        <legend>Activité</legend>
+        <p class="adh-q">Je souhaite naviguer au club ? *</p>
+        <div class="adh-radio-row">
+          <label><input type="radio" data-field="navigue" name="__NAV__" value="1"> Oui</label>
+          <label><input type="radio" data-field="navigue" name="__NAV__" value="0"> Non</label>
+        </div>
+        <p class="adh-note">Si vous naviguez, la cotisation annuelle est obligatoire et ajoutée automatiquement au panier. Sinon, vous pouvez ajouter d'autres personnes ou régler.</p>
+        <div class="adh-nav-options" data-nav-options hidden>
+          <label class="adh-check">
+            <input type="checkbox" data-field="ecole_voile">
+            <span>École de voile — prestation annuelle <span class="adh-price" data-price-ecole></span></span>
+          </label>
+          <fieldset class="adh-senior">
+            <legend>Voile sénior — forfait semestriel <span class="adh-price" data-price-senior></span> par semestre</legend>
+            <label class="adh-check"><input type="checkbox" data-field="senior_semestre_1"> 1er semestre</label>
+            <label class="adh-check"><input type="checkbox" data-field="senior_semestre_2"> 2nd semestre</label>
+          </fieldset>
+        </div>
+      </fieldset>
+
+      <fieldset class="adh-fieldset">
+        <legend>Coordonnées</legend>
+        <div class="adh-grid adh-grid-2">
+          <label class="adh-span-2">Adresse *
+            <input type="text" data-field="adresse" autocomplete="street-address" required>
+          </label>
+          <label>Code postal *
+            <input type="text" data-field="code_postal" inputmode="numeric" autocomplete="postal-code" required>
+          </label>
+          <label>Ville *
+            <input type="text" data-field="ville" autocomplete="address-level2" required>
+          </label>
+          <label>Téléphone *
+            <input type="tel" data-field="telephone" autocomplete="tel" required>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="adh-fieldset">
+        <legend>Personne à contacter en cas d'urgence</legend>
+        <div class="adh-grid adh-grid-3">
+          <label>Nom *
+            <input type="text" data-field="urgence_nom" required>
+          </label>
+          <label>Prénom *
+            <input type="text" data-field="urgence_prenom" required>
+          </label>
+          <label>Téléphone *
+            <input type="tel" data-field="urgence_tel" required>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="adh-fieldset adh-guardian" data-guardian hidden>
+        <legend>Responsable légal (participant mineur)</legend>
+        <div class="adh-grid adh-grid-2">
+          <label>Prénom du responsable légal *
+            <input type="text" data-field="responsable_prenom">
+          </label>
+          <label>Nom du responsable légal *
+            <input type="text" data-field="responsable_nom">
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="adh-fieldset">
+        <legend>Document et signature</legend>
+        <label class="adh-upload">
+          <span>Certificat médical ou questionnaire santé *</span>
+          <span class="adh-hint">PDF, JPG ou PNG — 5 Mo maximum. Ce document ne sera pas envoyé en pièce jointe par e-mail : un lien privé sera transmis au secrétariat.</span>
+          <input type="file" data-field="document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required>
+          <span class="adh-file-name" data-file-name></span>
+        </label>
+
+        <label class="adh-check adh-image-rights">
+          <input type="checkbox" data-field="droit_image">
+          <span><strong>Droit à l'image</strong> — J'autorise la prise et la diffusion de photographies sur le site internet et les réseaux sociaux de l'association dans le cadre de son activité. (Laissez décoché pour refuser.)</span>
+        </label>
+
+        <div class="adh-signature">
+          <div class="adh-signature-head">
+            <span data-signature-label>Signature du participant *</span>
+            <button type="button" class="adh-clear-signature" data-clear-signature hidden>Effacer</button>
+          </div>
+          <canvas width="600" height="160" class="adh-canvas" data-signature aria-label="Zone de signature manuscrite"></canvas>
+          <p class="adh-hint">Signez avec la souris ou le doigt. <span data-guardian-note hidden>Pour un mineur, le responsable légal signe.</span></p>
+        </div>
+      </fieldset>
+
+      <div class="adh-card-error" data-card-error hidden></div>
+      <p class="adh-card-total" data-card-total></p>
+    </article>
+  </template>
+</div>
+
+<script src="{{ $js.RelPermalink }}" defer></script>

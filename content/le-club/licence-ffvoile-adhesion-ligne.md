@@ -17,6 +17,8 @@ L'adhésion est obligatoire : elle est un droit d'entrée et permet d'accéder a
 
 Pour les adhérents majeurs, l'adhésion en ligne se fait via [HelloAsso — Adhésion en ligne, licence FFVoile 2026 comprise](https://www.helloasso.com/associations/ycr76-yacht-club-rouen-76/adhesions/adhesion-en-ligne-licence-ffvoile-2026-comprise). Ce formulaire est réservé aux adultes : les mineurs utilisent le bordereau d'adhésion décrit ci-dessous.
 
+Pour renouveler plusieurs adhésions, inscrire un mineur ou ajouter l'école de voile ou la voile sénior, utilisez le [formulaire d'adhésion et de renouvellement en ligne](/le-club/renouvellement-adhesion/) : il gère tout le groupe avec un paiement unique HelloAsso.
+
 ### Adulte
 
 Adhésion individuelle adulte au YCRouen76 : {{< tarif ref="licence-annuelle-adulte" />}}, licence Club FFVoile adulte comprise.

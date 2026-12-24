@@ -90,6 +90,12 @@ pageRef = "/le-club/tarifs"
 weight = 14
 
 [[menus.main]]
+name = "Adhésion et renouvellement"
+parent = "Le club"
+pageRef = "/le-club/renouvellement-adhesion"
+weight = 15
+
+[[menus.main]]
 name = "Galerie"
 parent = "Le club"
 pageRef = "/galerie"
