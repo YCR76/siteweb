@@ -81,8 +81,12 @@
     return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
   }
 
-  function dateFrEnIso(date) {
-    var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(date || '').trim());
+  function dateEnIso(date) {
+    var valeur = String(date || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(valeur)) {
+      return validDate(valeur) ? valeur : '';
+    }
+    var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valeur);
     if (!m) {
       return '';
     }
@@ -90,20 +94,8 @@
     return validDate(iso) ? iso : '';
   }
 
-  function formaterDateFr(valeur) {
-    var chiffres = String(valeur || '').replace(/\D/g, '').slice(0, 8);
-    var resultat = chiffres.slice(0, 2);
-    if (chiffres.length > 2) {
-      resultat += '/' + chiffres.slice(2, 4);
-    }
-    if (chiffres.length > 4) {
-      resultat += '/' + chiffres.slice(4, 8);
-    }
-    return resultat;
-  }
-
   function dateFuture(date) {
-    var iso = dateFrEnIso(date);
+    var iso = dateEnIso(date);
     if (!iso) {
       return false;
     }
@@ -113,7 +105,7 @@
   }
 
   function estJeune(date) {
-    var iso = dateFrEnIso(date);
+    var iso = dateEnIso(date);
     if (!iso) {
       return false;
     }
@@ -162,7 +154,33 @@
     };
   }
 
-  function calculerPanier(liste) {
+  function lireDon() {
+    var input = document.getElementById('adh-donation');
+    if (!input) {
+      return { cents: 0, valide: true };
+    }
+    var brut = String(input.value || '').replace(/\s/g, '').replace(',', '.');
+    if (brut === '') {
+      return { cents: 0, valide: true };
+    }
+    var montant = Number(brut);
+    if (!isFinite(montant) || montant < 0 || montant > 5000) {
+      return { cents: 0, valide: false };
+    }
+    return { cents: Math.round(montant * 100), valide: true };
+  }
+
+  function mettreAJourBoutonsDon(cents) {
+    Array.prototype.slice.call(document.querySelectorAll('[data-donation]')).forEach(function (bouton) {
+      var valeur = parseInt(bouton.getAttribute('data-donation'), 10);
+      bouton.classList.toggle('is-active', !isNaN(valeur) && valeur * 100 === cents && cents > 0);
+      if (valeur === 0) {
+        bouton.classList.toggle('is-active', cents === 0);
+      }
+    });
+  }
+
+  function calculerPanier(liste, donCents) {
     var navigants = 0;
     var ecoliens = 0;
     liste.forEach(function (p) {
@@ -212,6 +230,9 @@
     }
     if (familleEcole) {
       ajouter('ecole_familiale', null, 'École de voile — prestation familiale (3 personnes ou plus)', T.ecole_familiale);
+    }
+    if (donCents > 0) {
+      ajouter('don', null, 'Don supplémentaire au club', donCents);
     }
 
     var total = 0;
@@ -389,7 +410,7 @@
       resume.textContent = nom || 'À compléter';
     }
 
-    var dateNaissanceValide = !!p.birthdate && !!dateFrEnIso(p.birthdate) && !dateFuture(p.birthdate);
+    var dateNaissanceValide = !!p.birthdate && !!dateEnIso(p.birthdate) && !dateFuture(p.birthdate);
     var jeune = dateNaissanceValide && estJeune(p.birthdate);
     var mineur = dateNaissanceValide && jeune;
     var majeur = dateNaissanceValide && !mineur;
@@ -451,8 +472,8 @@
       } else if (p.licencie === 'primo') {
         licenceNote.textContent = 'Primo (première licence) : pas de licence à ajouter au panier.';
       } else if (p.licencie === 'non') {
-        if (p.birthdate && dateFrEnIso(p.birthdate) && !dateFuture(p.birthdate)) {
-          licenceNote.textContent = (jeune ? 'Licence annuelle jeune' : 'Licence annuelle adulte') + ' comprise.';
+        if (p.birthdate && dateEnIso(p.birthdate) && !dateFuture(p.birthdate)) {
+          licenceNote.textContent = (jeune ? 'Licence annuelle jeune' : 'Licence annuelle adulte') + ' ajoutée au pannier.';
         } else {
           licenceNote.textContent = 'Renseignez la date de naissance pour déterminer la licence applicable.';
         }
@@ -484,6 +505,35 @@
     if (copier) {
       copier.hidden = index === 0;
     }
+  }
+
+  function modePaiementChoisi() {
+    var radios = Array.prototype.slice.call(document.querySelectorAll('input[name="adh_payment_mode"]'));
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked) {
+        return radios[i].value;
+      }
+    }
+    return 'full';
+  }
+
+  function appliquerModePaiement(totalCents) {
+    var option3x = document.querySelector('[data-payment-3x]');
+    if (option3x) {
+      var disponible = totalCents >= 3000;
+      option3x.hidden = !disponible;
+      var radio3x = option3x.querySelector('input[name="adh_payment_mode"]');
+      if (!disponible && radio3x && radio3x.checked) {
+        var radioFull = document.querySelector('input[name="adh_payment_mode"][value="full"]');
+        if (radioFull) {
+          radioFull.checked = true;
+        }
+      }
+    }
+    var mode = modePaiementChoisi();
+    Array.prototype.slice.call(document.querySelectorAll('[data-payment-note]')).forEach(function (note) {
+      note.hidden = note.getAttribute('data-payment-note') !== mode;
+    });
   }
 
   function construireRecapitulatif(panier, liste) {
@@ -519,13 +569,16 @@
   function rafraichir() {
     var liste = cards();
     var donnees = liste.map(donneesLegères);
-    var panier = calculerPanier(donnees);
+    var don = lireDon();
+    var panier = calculerPanier(donnees, don.valide ? don.cents : 0);
 
     liste.forEach(function (card) {
       mettreAJourCarte(card);
     });
 
     construireRecapitulatif(panier, donnees);
+    appliquerModePaiement(panier.total);
+    mettreAJourBoutonsDon(don.valide ? don.cents : 0);
     return panier;
   }
 
@@ -545,6 +598,11 @@
       var field = radio.getAttribute('data-field');
       radio.name = field + '_' + pid;
     });
+    var naissance = champ(card, 'birthdate');
+    if (naissance && naissance.type === 'date') {
+      var aujourdhui = new Date();
+      naissance.max = aujourdhui.getFullYear() + '-' + ('0' + (aujourdhui.getMonth() + 1)).slice(-2) + '-' + ('0' + aujourdhui.getDate()).slice(-2);
+    }
     participantsEl.appendChild(card);
     initialiserSignature(card);
     mettreAJourCarte(card);
@@ -604,13 +662,13 @@
 
       var naissanceEl = champ(card, 'birthdate');
       var naissance = valeurTexte(card, 'birthdate');
-      var naissanceIso = dateFrEnIso(naissance);
+      var naissanceIso = dateEnIso(naissance);
       var dateValide = !!naissanceIso && !dateFuture(naissance) && parseInt(naissanceIso.substring(0, 4), 10) >= 1900;
       if (!naissance) {
         erreurs.push('Date de naissance obligatoire.');
         marquerInvalide(naissanceEl);
       } else if (!dateValide) {
-        erreurs.push('Date de naissance invalide (format JJ/MM/YYYY).');
+        erreurs.push('Date de naissance invalide.');
         marquerInvalide(naissanceEl);
       }
       var mineur = dateValide && estJeune(naissance);
@@ -760,7 +818,7 @@
       p.telephone = valeurTexte(card, 'telephone');
       p.email = valeurTexte(card, 'email');
       p.numero_licence = valeurTexte(card, 'numero_licence');
-      p.birthdate = dateFrEnIso(p.birthdate) || p.birthdate;
+      p.birthdate = dateEnIso(p.birthdate) || p.birthdate;
       p.urgence_nom = valeurTexte(card, 'urgence_nom');
       p.urgence_prenom = valeurTexte(card, 'urgence_prenom');
       p.urgence_tel = valeurTexte(card, 'urgence_tel');
@@ -916,8 +974,19 @@
       okRgpd = false;
       marquerInvalide(rgpdEl);
     }
+    var don = lireDon();
+    var inputDon = document.getElementById('adh-donation');
+    if (!don.valide) {
+      if (inputDon) {
+        marquerInvalide(inputDon);
+      }
+      definirAlerte('Le don doit être un montant compris entre 0 et 5 000 €.');
+    }
     var panier = rafraichir();
-    var okPanier = panier.total > 0;
+    var aAdhesion = panier.lignes.some(function (ligne) {
+      return ligne.type !== 'don';
+    });
+    var okPanier = panier.total > 0 && aAdhesion;
     if (!okPanier) {
       definirAlerte('Votre panier est vide : ajoutez au moins une licence, une cotisation ou une prestation.');
     }
@@ -927,7 +996,7 @@
       afficherEtape(2);
       window.setTimeout(afficherRecaptcha, 50);
     }
-    if (!okParticipants || !okPayeur || !okRgpd || !okPanier) {
+    if (!okParticipants || !okPayeur || !okRgpd || !okPanier || !don.valide) {
       if (!alertEl || alertEl.hidden) {
         definirAlerte('Merci de compléter les champs signalés avant de régler.');
       }
@@ -940,7 +1009,9 @@
 
     var donnees = {
       payer: collecterPayeur(),
-      participants: collecterParties()
+      participants: collecterParties(),
+      payment_mode: modePaiementChoisi(),
+      donation_cents: don.cents
     };
     var formData = new FormData();
     formData.append('donnees', JSON.stringify(donnees));
@@ -1020,12 +1091,7 @@
     if (!card) {
       return;
     }
-    if (e.target.getAttribute && e.target.getAttribute('data-field') === 'birthdate') {
-      var dateFormatee = formaterDateFr(e.target.value);
-      if (e.target.value !== dateFormatee) {
-        e.target.value = dateFormatee;
-      }
-    }
+
     if (e.target.classList) {
       e.target.classList.remove('is-invalid');
       if (e.target.type === 'radio') {
@@ -1080,8 +1146,33 @@
         rafraichir();
       }
     }
+    if (e.target && e.target.id === 'adh-donation') {
+      e.target.classList.remove('is-invalid');
+      rafraichir();
+    }
     if (e.target === rgpdEl) {
       rgpdEl.classList.remove('is-invalid');
+    }
+  });
+
+  form.addEventListener('click', function (e) {
+    var bouton = e.target.closest('[data-donation]');
+    if (!bouton) {
+      return;
+    }
+    var input = document.getElementById('adh-donation');
+    if (!input) {
+      return;
+    }
+    var valeur = String(bouton.getAttribute('data-donation') || '').trim();
+    input.value = valeur === '0' ? '' : valeur;
+    input.classList.remove('is-invalid');
+    rafraichir();
+  });
+
+  form.addEventListener('change', function (e) {
+    if (e.target && e.target.name === 'adh_payment_mode') {
+      rafraichir();
     }
   });
 

@@ -29,7 +29,7 @@
       <div class="adh-hero-texte">
         <p class="adh-kicker">Adhésion en ligne {{ $annee }}</p>
         <h2>Prêt(e) à embarquer ?</h2>
-        <p>Composez votre équipage, choisissez vos options, signez sur l'écran et réglez en toute sécurité sur HelloAsso. Un seul paiement pour tout le groupe.</p>
+        <p>Composez votre équipage, choisissez vos options, signez sur l'écran et réglez en toute sécurité sur HelloAsso. Un seul paiement — ou en 3 fois — pour tout le groupe, avec un don facultatif pour soutenir le club.</p>
       </div>
       <div class="adh-progress" id="adh-progress">
         <div class="adh-progress-track">
@@ -50,7 +50,7 @@
 
     <section class="adh-step" data-step="0" aria-labelledby="adh-titre-etape-0">
       <h3 id="adh-titre-etape-0"><span class="adh-step-num">1</span> Qui embarque ?</h3>
-      <p class="adh-intro">Remplissez une fiche par participant. Chaque participant signe sa propre fiche ; pour un mineur, c'est le responsable légal qui signe. Vous pouvez ajouter plusieurs personnes et régler l'ensemble en une seule fois.</p>
+      <p class="adh-intro">Remplissez une fiche par participant. Chaque participant signe sa propre fiche ; pour un mineur, c'est le responsable légal qui signe. Vous pouvez ajouter plusieurs personnes et régler l'ensemble en une seule fois ou en 3 fois.</p>
 
       <div id="adh-participants" class="adh-participants"></div>
 
@@ -90,6 +90,34 @@
       <p class="adh-intro">Vérifiez votre commande. Le détail des tarifs est calculé automatiquement selon l'âge au 1er janvier {{ $annee }}, les options choisies et les tarifs famille (3 personnes ou plus).</p>
       <div id="adh-recap" class="adh-recap"></div>
 
+      <fieldset class="adh-fieldset adh-donation">
+        <legend>Faire un don au club (facultatif)</legend>
+        <p class="adh-note" id="adh-donation-aide">Vous pouvez ajouter un don libre pour soutenir les activités du YCRouen76. Il sera ajouté au montant total réglé sur HelloAsso. HelloAsso ne délivre pas automatiquement de reçu fiscal pour ce paiement.</p>
+        <div class="adh-donation-row">
+          <label for="adh-donation">Montant du don</label>
+          <div class="adh-donation-input">
+            <input type="text" id="adh-donation" name="donation" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-describedby="adh-donation-aide">
+            <span aria-hidden="true">€</span>
+          </div>
+          <div class="adh-donation-quick" role="group" aria-label="Montants de don rapides">
+            <button type="button" class="adh-donation-btn" data-donation="10">10 €</button>
+            <button type="button" class="adh-donation-btn" data-donation="20">20 €</button>
+            <button type="button" class="adh-donation-btn" data-donation="50">50 €</button>
+            <button type="button" class="adh-donation-btn" data-donation="0">Aucun</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="adh-fieldset adh-payment-choice">
+        <legend>Modalités de règlement</legend>
+        <div class="adh-radio-row">
+          <label><input type="radio" name="adh_payment_mode" value="full" checked> En une fois</label>
+          <label data-payment-3x><input type="radio" name="adh_payment_mode" value="3x"> En 3 fois</label>
+        </div>
+        <p class="adh-note" data-payment-note="full">En validant, vous serez redirigé(e) vers HelloAsso pour régler <strong>la totalité de la commande</strong> (don éventuel inclus) par carte bancaire. Aucune donnée bancaire ne transite par le site du club.</p>
+        <p class="adh-note" data-payment-note="3x" hidden>Le montant total (adhésion et don éventuel) est divisé en 3 : un premier tiers est réglé aujourd'hui sur HelloAsso, puis deux prélèvements automatiques sont programmés à 1 mois d'intervalle. Les dates exactes sont confirmées par HelloAsso. Aucune donnée bancaire ne transite par le site du club.</p>
+      </fieldset>
+
       <label class="adh-check adh-rgpd">
         <input type="checkbox" id="adh-rgpd" required>
         <span>J'accepte que les informations et documents transmis soient utilisés pour la gestion de mon adhésion et des licences FFVoile, conformément à la <a href="/politique-confidentialite/" target="_blank" rel="noopener">politique de confidentialité</a>. Les certificats et questionnaires sont conservés dans un espace privé.</span>
@@ -99,8 +127,6 @@
         <div id="adh-recaptcha"></div>
         <noscript><p class="adh-note">Activez JavaScript pour valider le contrôle anti-robot et accéder au paiement.</p></noscript>
       </div>
-
-      <p class="adh-note">En validant, vous serez redirigé(e) vers HelloAsso pour régler <strong>la totalité de la commande</strong> par carte bancaire. Aucune donnée bancaire ne transite par le site du club.</p>
 
       <div class="adh-actions">
         <button type="button" class="btn btn-outline" data-prev="1">Précédent</button>
@@ -137,7 +163,7 @@
             <input type="text" data-field="last_name" autocomplete="family-name" required>
           </label>
           <label>Date de naissance *
-            <input type="text" data-field="birthdate" inputmode="numeric" maxlength="10" placeholder="JJ/MM/YYYY" autocomplete="bday" required>
+            <input type="date" data-field="birthdate" min="1900-01-01" autocomplete="bday" required>
           </label>
           <div class="adh-badge-slot" data-age-badge></div>
         </div>

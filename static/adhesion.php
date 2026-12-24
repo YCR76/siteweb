@@ -40,6 +40,7 @@ $annee = ycr_adhesion_annee();
 $erreurs = [];
 
 $payeur = ycr_adhesion_normaliser_payeur(is_array($donnees['payer'] ?? null) ? $donnees['payer'] : [], $erreurs);
+$donCents = ycr_adhesion_normaliser_don($donnees['donation_cents'] ?? 0, $erreurs);
 
 $participantsBruts = $donnees['participants'] ?? null;
 if (!is_array($participantsBruts) || count($participantsBruts) < 1 || count($participantsBruts) > 12) {
@@ -67,9 +68,16 @@ if ($erreurs) {
     ycr_adhesion_reponse(400, ['ok' => false, 'message' => $erreurs[0], 'erreurs' => $erreurs]);
 }
 
-$pricing = ycr_adhesion_calculer_panier($participants, $annee);
-if ((int) $pricing['total_cents'] <= 0) {
+$pricing = ycr_adhesion_calculer_panier($participants, $annee, $donCents);
+if ((int) $pricing['total_cents'] - (int) $pricing['don_cents'] <= 0) {
     ycr_adhesion_reponse(400, ['ok' => false, 'message' => 'Votre panier est vide : ajoutez au moins une licence, une cotisation ou une prestation.']);
+}
+
+$modePaiement = strtolower(trim((string) ($donnees['payment_mode'] ?? 'full')));
+try {
+    $planPaiement = ycr_adhesion_plan_paiement((int) $pricing['total_cents'], $modePaiement);
+} catch (YcrAdhesionErreur $e) {
+    ycr_adhesion_reponse(400, ['ok' => false, 'message' => $e->getMessage()]);
 }
 
 $orderId = bin2hex(random_bytes(16));
@@ -102,6 +110,8 @@ try {
         'payer' => $payeur,
         'participants' => array_values($participants),
         'pricing' => $pricing,
+        'payment_mode' => $planPaiement['mode'],
+        'payment_plan' => $planPaiement,
         'helloasso' => [],
     ];
     ycr_adhesion_order_sauver($order);

@@ -200,7 +200,7 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
     }
     $dateValide = $naissance !== '';
     if (!$dateValide) {
-        $erreurs[] = $prefixe . 'date de naissance invalide (format JJ/MM/YYYY).';
+        $erreurs[] = $prefixe . 'date de naissance invalide.';
     } else {
         $ts = strtotime($naissance . ' 00:00:00');
         if ($ts === false || $naissance > date('Y-m-d') || (int) substr($naissance, 0, 4) < 1900) {
@@ -295,9 +295,29 @@ function ycr_adhesion_normaliser_payeur(array $brut, array &$erreurs): array
 }
 
 /**
+ * Valide et convertit un don facultatif exprimé en centimes.
+ */
+function ycr_adhesion_normaliser_don($valeur, array &$erreurs): int
+{
+    if ($valeur === null || $valeur === '' || $valeur === 0 || $valeur === '0') {
+        return 0;
+    }
+    if (!is_numeric($valeur)) {
+        $erreurs[] = 'Montant du don invalide.';
+        return 0;
+    }
+    $flottant = (float) $valeur;
+    if ($flottant < 0 || $flottant > 500000 || floor($flottant) !== $flottant) {
+        $erreurs[] = 'Le don doit être un montant compris entre 0 et 5 000 €.';
+        return 0;
+    }
+    return (int) $flottant;
+}
+
+/**
  * Calcule le panier complet (montants en centimes) à partir des participants normalisés.
  */
-function ycr_adhesion_calculer_panier(array $participants, int $annee): array
+function ycr_adhesion_calculer_panier(array $participants, int $annee, int $donCents = 0): array
 {
     $t = ycr_adhesion_tarifs_cents();
     $navigants = 0;
@@ -378,6 +398,14 @@ function ycr_adhesion_calculer_panier(array $participants, int $annee): array
             'montant_cents' => $t['ecole_familiale'],
         ];
     }
+    if ($donCents > 0) {
+        $lignes[] = [
+            'type' => 'don',
+            'participant' => null,
+            'libelle' => 'Don supplémentaire au club',
+            'montant_cents' => $donCents,
+        ];
+    }
 
     $total = 0;
     $sousTotaux = [];
@@ -397,8 +425,68 @@ function ycr_adhesion_calculer_panier(array $participants, int $annee): array
         'famille_ecole' => $familleEcole,
         'navigants' => $navigants,
         'ecoliens' => $ecoliens,
+        'don_cents' => $donCents > 0 ? $donCents : 0,
         'sous_totaux' => $sousTotaux,
     ];
+}
+
+function ycr_adhesion_date_echeance(DateTimeImmutable $depart, int $mois): string
+{
+    $fuseau = new DateTimeZone('Europe/Paris');
+    $depart = $depart->setTimezone($fuseau);
+    $cible = $depart->modify('first day of this month')->modify('+' . max(1, $mois) . ' months');
+    $jour = min((int) $depart->format('j'), 27);
+    return $cible->setDate((int) $cible->format('Y'), (int) $cible->format('n'), $jour)->format('Y-m-d');
+}
+
+function ycr_adhesion_plan_paiement(int $totalCents, string $mode = 'full', ?DateTimeImmutable $date = null): array
+{
+    $mode = strtolower(trim($mode));
+    if (!in_array($mode, ['full', '3x'], true)) {
+        throw new YcrAdhesionErreur('Modalité de règlement invalide.');
+    }
+    if ($totalCents <= 0) {
+        throw new YcrAdhesionErreur('Le montant à régler doit être supérieur à zéro.');
+    }
+    $fuseau = new DateTimeZone('Europe/Paris');
+    $depart = $date !== null ? $date->setTimezone($fuseau) : new DateTimeImmutable('now', $fuseau);
+    if ($mode === 'full') {
+        return [
+            'mode' => 'full',
+            'initial_cents' => $totalCents,
+            'initial_date' => $depart->format('Y-m-d'),
+            'terms' => [],
+        ];
+    }
+    if ($totalCents < 3000) {
+        throw new YcrAdhesionErreur('Le paiement en 3 fois est disponible à partir de 30 €.');
+    }
+
+    $base = intdiv($totalCents, 3);
+    $reste = $totalCents - ($base * 3);
+    $montants = [$base, $base, $base];
+    for ($i = 0; $i < $reste; $i++) {
+        $montants[$i]++;
+    }
+
+    return [
+        'mode' => '3x',
+        'initial_cents' => $montants[0],
+        'initial_date' => $depart->format('Y-m-d'),
+        'terms' => [
+            ['amount_cents' => $montants[1], 'date' => ycr_adhesion_date_echeance($depart, 1)],
+            ['amount_cents' => $montants[2], 'date' => ycr_adhesion_date_echeance($depart, 2)],
+        ],
+    ];
+}
+
+function ycr_adhesion_plan_commande(array $order): array
+{
+    $total = (int) ($order['pricing']['total_cents'] ?? 0);
+    if (isset($order['payment_plan']) && is_array($order['payment_plan'])) {
+        return $order['payment_plan'];
+    }
+    return ycr_adhesion_plan_paiement($total, (string) ($order['payment_mode'] ?? 'full'));
 }
 
 function ycr_adhesion_order_dir(string $orderId): string
@@ -728,7 +816,10 @@ function ycr_adhesion_helloasso_creer_checkout(array $order, array $pricing): ar
     $base = ycr_adhesion_site_url();
     $participant = $order['participants'][0] ?? [];
     $total = (int) $pricing['total_cents'];
-    $itemName = 'Adhésion YCRouen76 ' . (int) $order['year'] . ' - ' . (string) $order['ref'];
+    $don = (int) ($pricing['don_cents'] ?? 0);
+    $plan = ycr_adhesion_plan_commande($order);
+    $initial = (int) ($plan['initial_cents'] ?? $total);
+    $itemName = 'Adhésion YCRouen76 ' . (int) $order['year'] . ' - ' . (string) $order['ref'] . ($don > 0 ? ' + don' : '');
     if (function_exists('mb_substr')) {
         $itemName = mb_substr($itemName, 0, 250, 'UTF-8');
     } else {
@@ -736,12 +827,12 @@ function ycr_adhesion_helloasso_creer_checkout(array $order, array $pricing): ar
     }
     $payload = [
         'totalAmount' => $total,
-        'initialAmount' => $total,
+        'initialAmount' => $initial,
         'itemName' => $itemName,
         'backUrl' => $base . '/le-club/renouvellement-adhesion/',
         'errorUrl' => $base . '/adhesion-retour.php?erreur=1',
         'returnUrl' => $base . '/adhesion-retour.php',
-        'containsDonation' => false,
+        'containsDonation' => $don > 0,
         'payer' => [
             'firstName' => (string) $order['payer']['first_name'],
             'lastName' => (string) $order['payer']['last_name'],
@@ -755,8 +846,22 @@ function ycr_adhesion_helloasso_creer_checkout(array $order, array $pricing): ar
             'orderId' => (string) $order['id'],
             'ref' => (string) $order['ref'],
             'totalCents' => $total,
+            'paymentMode' => (string) ($plan['mode'] ?? 'full'),
+            'donationCents' => $don,
         ],
     ];
+    $terms = [];
+    foreach (($plan['terms'] ?? []) as $term) {
+        if (!empty($term['date']) && !empty($term['amount_cents'])) {
+            $terms[] = [
+                'amount' => (int) $term['amount_cents'],
+                'date' => (string) $term['date'],
+            ];
+        }
+    }
+    if ($terms) {
+        $payload['terms'] = $terms;
+    }
     $chemin = '/v5/organizations/' . rawurlencode($id['slug']) . '/checkout-intents';
     $reponse = ycr_adhesion_helloasso_requete('POST', $chemin, $payload);
     $json = is_array($reponse['json']) ? $reponse['json'] : [];
@@ -863,6 +968,7 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
     $pricing = $order['pricing'];
     $annee = (int) $order['year'];
     $nb = count($participants);
+    $planPaiement = ycr_adhesion_plan_commande($order);
 
     $pdf = new FPDF('P', 'mm', 'A4');
     $pdf->SetMargins(15, 18, 15);
@@ -973,6 +1079,17 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
         $pdf->Cell(30, 5, ycr_adhesion_pdf_texte(ycr_adhesion_eur($totalParticipant)), 0, 1, 'R');
         $pdf->Cell(150, 5, ycr_adhesion_pdf_texte('Total de la commande'), 0, 0);
         $pdf->Cell(30, 5, ycr_adhesion_pdf_texte(ycr_adhesion_eur((int) $pricing['total_cents'])), 0, 1, 'R');
+        if ($i === 0 && ($planPaiement['mode'] ?? 'full') === '3x') {
+            $echeances = [];
+            $echeances[] = '1er règlement de ' . ycr_adhesion_eur((int) ($planPaiement['initial_cents'] ?? 0))
+                . ' le ' . ycr_adhesion_date_fr((string) ($planPaiement['initial_date'] ?? ''));
+            foreach (($planPaiement['terms'] ?? []) as $terme) {
+                $echeances[] = ycr_adhesion_eur((int) ($terme['amount_cents'] ?? 0))
+                    . ' le ' . ycr_adhesion_date_fr((string) ($terme['date'] ?? ''));
+            }
+            $pdf->SetFont('Helvetica', '', 8);
+            $pdf->MultiCell(0, 4, ycr_adhesion_pdf_texte('Règlement en 3 fois : ' . implode(', puis ', $echeances) . ' (prélèvements automatiques HelloAsso).'), 0, 'L');
+        }
 
         $pdf->Ln(4);
         $ySignature = max($pdf->GetY(), 225);
@@ -1028,7 +1145,20 @@ function ycr_adhesion_envoyer_email(array $order, string $cheminPdf): bool
     $annee = (int) $order['year'];
     $ref = (string) $order['ref'];
     $total = ycr_adhesion_eur((int) $order['pricing']['total_cents']);
+    $don = (int) ($order['pricing']['don_cents'] ?? 0);
     $ttl = (int) ($config['adhesion_doc_ttl_days'] ?? 90);
+    $planPaiement = ycr_adhesion_plan_commande($order);
+    $modePaiement = (string) ($planPaiement['mode'] ?? 'full');
+    if ($modePaiement === '3x') {
+        $detailsPaiement = "Paiement en 3 fois (premier règlement encaissé, prochaines échéances programmées) :\n"
+            . '- 1er règlement le ' . ycr_adhesion_date_fr((string) ($planPaiement['initial_date'] ?? '')) . ' : ' . ycr_adhesion_eur((int) ($planPaiement['initial_cents'] ?? 0)) . "\n";
+        foreach (($planPaiement['terms'] ?? []) as $echeance) {
+            $detailsPaiement .= '- prélèvement prévu le ' . ycr_adhesion_date_fr((string) ($echeance['date'] ?? ''))
+                . ' : ' . ycr_adhesion_eur((int) ($echeance['amount_cents'] ?? 0)) . "\n";
+        }
+    } else {
+        $detailsPaiement = "Paiement comptant : " . $total . "\n";
+    }
 
     $lignesTexte = [];
     foreach ($order['participants'] as $i => $p) {
@@ -1053,11 +1183,16 @@ function ycr_adhesion_envoyer_email(array $order, string $cheminPdf): bool
         }
     }
 
+    $introduction = $modePaiement === '3x'
+        ? 'Une adhésion en ligne a été validée sur HelloAsso avec un paiement en 3 fois.'
+        : 'Une adhésion en ligne a été réglée sur HelloAsso.';
     $texte = "Bonjour,\n\n"
-        . "Une adhésion en ligne a été réglée sur HelloAsso.\n\n"
+        . $introduction . "\n\n"
         . "Référence : " . $ref . "\n"
         . "Année : " . $annee . "\n"
         . "Montant total : " . $total . "\n"
+        . ($don > 0 ? "Dont don supplémentaire au club : " . ycr_adhesion_eur($don) . "\n" : '')
+        . $detailsPaiement
         . "Payeur : " . $payer['first_name'] . ' ' . $payer['last_name'] . ' <' . $payer['email'] . ">\n"
         . "Commande HelloAsso : " . (string) ($order['helloasso']['order_id'] ?? '-') . "\n"
         . "Paiement HelloAsso : " . (string) ($order['helloasso']['payment_id'] ?? '-') . "\n\n"
@@ -1113,6 +1248,10 @@ function ycr_adhesion_finaliser(string $orderId, $intent = null): array
         throw new YcrAdhesionErreur('Commande introuvable.');
     }
     $total = (int) $order['pricing']['total_cents'];
+    $planPaiement = ycr_adhesion_plan_commande($order);
+    $attendu = (($planPaiement['mode'] ?? 'full') === '3x')
+        ? (int) ($planPaiement['initial_cents'] ?? $total)
+        : $total;
     if ($intent === null) {
         $intentId = (string) ($order['helloasso']['checkout_intent_id'] ?? '');
         if ($intentId === '') {
@@ -1120,7 +1259,7 @@ function ycr_adhesion_finaliser(string $orderId, $intent = null): array
         }
         $intent = ycr_adhesion_helloasso_intent($intentId);
     }
-    $analyse = ycr_adhesion_helloasso_analyser_paiement($intent, $total);
+    $analyse = ycr_adhesion_helloasso_analyser_paiement($intent, $attendu);
     if (empty($analyse['paye'])) {
         return ['paye' => false, 'order' => $order];
     }

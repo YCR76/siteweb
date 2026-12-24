@@ -138,7 +138,7 @@ def main():
         dur = time.time() - started
         print(f'\n{uploaded} fichier(s) envoye(s) ({total / 1048576:.1f} Mo), '
               f'{skipped} inchange(s), {deleted} supprime(s) en {dur:.0f} s')
-        print(f'-> https://dev.ycr76.fr/')
+        print(f'-> https://www.ycr76.fr/')
     finally:
         sftp.close()
         client.close()

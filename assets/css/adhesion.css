@@ -190,6 +190,24 @@
 .adh-q { margin: .2rem 0 .35rem; font-weight: 600; }
 .adh-hint { display: block; color: #64747f; font-size: .8rem; line-height: 1.35; font-weight: 400; margin-top: .15rem; }
 .adh-note { color: #526470; font-size: .86rem; line-height: 1.4; margin: .35rem 0 .5rem; }
+.adh-donation-row { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .9rem; padding-bottom: .35rem; }
+.adh-donation-row > label { font-size: .88rem; font-weight: 600; color: #2b3b46; }
+.adh-donation-input { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; color: var(--bleu-marine); }
+.adh-donation-input input { width: 7.5rem; }
+.adh-donation-quick { display: flex; flex-wrap: wrap; gap: .35rem; }
+.adh-donation-btn {
+  border: 1px solid #c8d4dc;
+  background: #fff;
+  color: var(--bleu-marine);
+  border-radius: 999px;
+  padding: .32rem .7rem;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.adh-donation-btn:hover, .adh-donation-btn:focus-visible { border-color: var(--bleu-marine); }
+.adh-donation-btn.is-active { background: var(--bleu-marine); border-color: var(--bleu-marine); color: #fff; }
 
 .adh-grid { display: grid; gap: .7rem .9rem; }
 .adh-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -206,6 +224,7 @@
 .adh-app input[type="text"],
 .adh-app input[type="email"],
 .adh-app input[type="tel"],
+.adh-app input[type="number"],
 .adh-app input[type="date"] {
   width: 100%;
   border: 1px solid #c8d4dc;
@@ -220,6 +239,7 @@
 .adh-app input[type="text"]:focus,
 .adh-app input[type="email"]:focus,
 .adh-app input[type="tel"]:focus,
+.adh-app input[type="number"]:focus,
 .adh-app input[type="date"]:focus {
   outline: none;
   border-color: var(--bleu-clair);

@@ -3,7 +3,7 @@
 return [
     'superadmin_email' => 'directeur@ycr76.fr',
     'superadmin_password_hash' => '$2y$12$REMPLACER_PAR_LE_HASH_GENERE',
-    'site_url' => 'https://dev.ycr76.fr',
+    'site_url' => 'https://www.ycr76.fr',
     'github_owner' => 'OWNER',
     'github_repo' => 'REPO',
     'github_branch' => 'main',

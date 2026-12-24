@@ -208,7 +208,7 @@ function ycr_lien_invitation(string $jeton): string
         $base = rtrim($config['site_url'], '/');
     } else {
         $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-        $host = $_SERVER['HTTP_HOST'] ?? 'dev.ycr76.fr';
+        $host = $_SERVER['HTTP_HOST'] ?? 'www.ycr76.fr';
         $base = ($https ? 'https' : 'http') . '://' . $host;
     }
     return $base . '/admin/?action=setup&token=' . rawurlencode($jeton);
