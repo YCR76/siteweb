@@ -452,22 +452,13 @@
         licenceNote.textContent = 'Primo (première licence) : pas de licence à ajouter au panier.';
       } else if (p.licencie === 'non') {
         if (p.birthdate && dateFrEnIso(p.birthdate) && !dateFuture(p.birthdate)) {
-          licenceNote.textContent = (jeune ? 'Licence annuelle jeune' : 'Licence annuelle adulte') + ' comprise : ' + eur(jeune ? T.licence_jeune : T.licence_adulte) + '.';
+          licenceNote.textContent = (jeune ? 'Licence annuelle jeune' : 'Licence annuelle adulte') + ' comprise.';
         } else {
-          licenceNote.textContent = 'Renseignez la date de naissance pour connaître le tarif de la licence.';
+          licenceNote.textContent = 'Renseignez la date de naissance pour déterminer la licence applicable.';
         }
       } else {
         licenceNote.textContent = '';
       }
-    }
-
-    var prixEcole = card.querySelector('[data-price-ecole]');
-    if (prixEcole) {
-      prixEcole.textContent = '(' + eur(T.ecole_individuelle) + ')';
-    }
-    var prixSenior = card.querySelector('[data-price-senior]');
-    if (prixSenior) {
-      prixSenior.textContent = eur(T.senior_semestre);
     }
 
     var navOptions = card.querySelector('[data-nav-options]');
@@ -530,18 +521,8 @@
     var donnees = liste.map(donneesLegères);
     var panier = calculerPanier(donnees);
 
-    liste.forEach(function (card, i) {
+    liste.forEach(function (card) {
       mettreAJourCarte(card);
-      var totalEl = card.querySelector('[data-card-total]');
-      if (totalEl) {
-        var montant = 0;
-        panier.lignes.forEach(function (ligne) {
-          if (ligne.participant === i) {
-            montant += ligne.montant_cents;
-          }
-        });
-        totalEl.textContent = montant > 0 ? 'Part de ce participant : ' + eur(montant) : 'Aucun frais pour ce participant';
-      }
     });
 
     construireRecapitulatif(panier, donnees);

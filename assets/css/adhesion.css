@@ -190,7 +190,6 @@
 .adh-q { margin: .2rem 0 .35rem; font-weight: 600; }
 .adh-hint { display: block; color: #64747f; font-size: .8rem; line-height: 1.35; font-weight: 400; margin-top: .15rem; }
 .adh-note { color: #526470; font-size: .86rem; line-height: 1.4; margin: .35rem 0 .5rem; }
-.adh-price { color: var(--bleu); font-weight: 700; white-space: nowrap; }
 
 .adh-grid { display: grid; gap: .7rem .9rem; }
 .adh-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -312,7 +311,6 @@
 .adh-signature.is-invalid .adh-canvas { border-color: #c0392b; }
 
 .adh-card-error { margin-top: .7rem; padding: .65rem .8rem; border-radius: 8px; background: #fdecea; border: 1px solid #f3b8b0; color: #8e2418; font-size: .86rem; font-weight: 600; line-height: 1.4; }
-.adh-card-total { margin: .6rem 0 0; font-weight: 700; color: var(--bleu-marine); text-align: right; }
 
 .adh-add { margin: .2rem 0 .4rem; }
 .adh-actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; margin-top: 1rem; }
