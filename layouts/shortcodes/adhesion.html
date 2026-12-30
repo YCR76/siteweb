@@ -1,5 +1,6 @@
 {{- $annee := now.Year -}}
 {{- $anneeSuivante := add $annee 1 -}}
+{{- $pays := os.ReadFile "static/adhesion-pays.json" | transform.Unmarshal -}}
 {{- $data := hugo.Data.tarifs -}}
 {{- $adulte := index $data "licence-annuelle-adulte" -}}
 {{- $jeune := index $data "licence-annuelle-jeune" -}}
@@ -193,7 +194,7 @@
 
       <div class="adh-actions">
         <button type="button" class="btn btn-outline" data-prev="2">Précédent</button>
-        <button type="submit" id="adh-submit" class="btn adh-pay-btn">Régler sur HelloAsso</button>
+        <button type="submit" id="adh-submit" class="btn adh-pay-btn" disabled>Régler sur HelloAsso</button>
       </div>
 
       <div id="adh-loading" class="adh-loading" hidden>
@@ -259,15 +260,35 @@
       <fieldset class="adh-fieldset">
         <legend>Coordonnées</legend>
         <div class="adh-grid adh-grid-2">
-          <label class="adh-span-2">Adresse *
-            <input type="text" data-field="adresse" autocomplete="street-address" required>
-          </label>
-          <label>Code postal *
-            <input type="text" data-field="code_postal" inputmode="numeric" autocomplete="postal-code" required>
-          </label>
-          <label>Ville *
-            <input type="text" data-field="ville" autocomplete="address-level2" required>
-          </label>
+          <p class="adh-address-title adh-span-2">Adresse postale</p>
+          <p class="adh-address-hint adh-span-2">Renseignez le numéro et le libellé de la voie. La ligne BP - lieu-dit est facultative.</p>
+          <div class="adh-address-grid adh-span-2">
+            <label class="adh-span-2">N° appartement ou boîte aux lettres - étage - couloir - escalier
+              <input type="text" data-field="adresse_complement_1" maxlength="100" autocomplete="off">
+            </label>
+            <label class="adh-span-2">Entrée - bâtiment - immeuble - résidence
+              <input type="text" data-field="adresse_complement_2" maxlength="100" autocomplete="off">
+            </label>
+            <label class="adh-span-2">Numéro + libellé de la voie (rue, avenue…) *
+              <input type="text" data-field="adresse_voie" maxlength="200" autocomplete="address-line1" required>
+            </label>
+            <label class="adh-span-2">BP - lieu-dit
+              <input type="text" data-field="adresse_bp_lieu_dit" maxlength="100" autocomplete="off">
+            </label>
+            <label>Code postal *
+              <input type="text" data-field="code_postal" maxlength="12" inputmode="numeric" autocomplete="postal-code" required>
+            </label>
+            <label>Localité *
+              <input type="text" data-field="ville" maxlength="100" autocomplete="address-level2" required>
+            </label>
+            <label class="adh-span-2">Pays *
+              <select data-field="pays" autocomplete="country" required>
+                {{- range $pays }}
+                <option value="{{ .code }}"{{ if eq .code "FR" }} selected{{ end }}>{{ .nom }}</option>
+                {{- end }}
+              </select>
+            </label>
+          </div>
           <label>Téléphone <span data-tel-requis> *</span>
             <input type="tel" data-field="telephone" autocomplete="tel">
           </label>
@@ -402,15 +423,38 @@
           <label>Nom du responsable légal *
             <input type="text" data-field="responsable_nom" autocomplete="family-name">
           </label>
-          <label class="adh-span-2">Adresse du responsable légal *
-            <input type="text" data-field="responsable_adresse" autocomplete="street-address">
-          </label>
-          <label>Code postal du responsable légal *
-            <input type="text" data-field="responsable_code_postal" inputmode="numeric" autocomplete="postal-code">
-          </label>
-          <label>Ville du responsable légal *
-            <input type="text" data-field="responsable_ville" autocomplete="address-level2">
-          </label>
+          <p class="adh-address-title adh-address-title-row adh-span-2">
+            <span>Adresse du responsable légal</span>
+            <button type="button" class="adh-copy" data-copy-adresse-participant>Recopier l'adresse du participant</button>
+          </p>
+          <p class="adh-address-hint adh-span-2">Renseignez le numéro et le libellé de la voie. La ligne BP - lieu-dit est facultative.</p>
+          <div class="adh-address-grid adh-span-2">
+            <label class="adh-span-2">N° appartement ou boîte aux lettres - étage - couloir - escalier
+              <input type="text" data-field="responsable_adresse_complement_1" maxlength="100" autocomplete="off" data-guardian-optionnel>
+            </label>
+            <label class="adh-span-2">Entrée - bâtiment - immeuble - résidence
+              <input type="text" data-field="responsable_adresse_complement_2" maxlength="100" autocomplete="off" data-guardian-optionnel>
+            </label>
+            <label class="adh-span-2">Numéro + libellé de la voie (rue, avenue…) *
+              <input type="text" data-field="responsable_adresse_voie" maxlength="200" autocomplete="address-line1">
+            </label>
+            <label class="adh-span-2">BP - lieu-dit
+              <input type="text" data-field="responsable_adresse_bp_lieu_dit" maxlength="100" autocomplete="off" data-guardian-optionnel>
+            </label>
+            <label>Code postal du responsable légal *
+              <input type="text" data-field="responsable_code_postal" maxlength="12" inputmode="numeric" autocomplete="postal-code">
+            </label>
+            <label>Localité du responsable légal *
+              <input type="text" data-field="responsable_ville" maxlength="100" autocomplete="address-level2">
+            </label>
+            <label class="adh-span-2">Pays du responsable légal *
+              <select data-field="responsable_pays" autocomplete="country">
+                {{- range $pays }}
+                <option value="{{ .code }}"{{ if eq .code "FR" }} selected{{ end }}>{{ .nom }}</option>
+                {{- end }}
+              </select>
+            </label>
+          </div>
           <label>Téléphone du responsable légal *
             <input type="tel" data-field="responsable_telephone" autocomplete="tel">
           </label>

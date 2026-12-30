@@ -213,7 +213,11 @@
 .adh-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .adh-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .adh-span-2 { grid-column: 1 / -1; }
-.adh-grid label, .adh-payer-grid label, .adh-upload {
+.adh-address-title { margin: 0; font-size: .88rem; font-weight: 700; color: var(--bleu-marine); }
+.adh-address-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem; }
+.adh-address-hint { margin: -.4rem 0 0; color: #64747f; font-size: .8rem; line-height: 1.35; }
+.adh-address-grid { display: grid; gap: .7rem .9rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.adh-grid label, .adh-address-grid label, .adh-payer-grid label, .adh-upload {
   display: flex;
   flex-direction: column;
   gap: .22rem;
@@ -225,7 +229,8 @@
 .adh-app input[type="email"],
 .adh-app input[type="tel"],
 .adh-app input[type="number"],
-.adh-app input[type="date"] {
+.adh-app input[type="date"],
+.adh-app select {
   width: 100%;
   border: 1px solid #c8d4dc;
   border-radius: 8px;
@@ -236,16 +241,19 @@
   background: #fff;
   transition: border-color .15s, box-shadow .15s;
 }
+.adh-app select { min-height: 2.55rem; }
 .adh-app input[type="text"]:focus,
 .adh-app input[type="email"]:focus,
 .adh-app input[type="tel"]:focus,
 .adh-app input[type="number"]:focus,
-.adh-app input[type="date"]:focus {
+.adh-app input[type="date"]:focus,
+.adh-app select:focus {
   outline: none;
   border-color: var(--bleu-clair);
   box-shadow: 0 0 0 3px rgba(63, 160, 216, .18);
 }
 .adh-app input.is-invalid,
+.adh-app select.is-invalid,
 .adh-app input[type="file"].is-invalid {
   border-color: #c0392b !important;
   background: #fff8f7;
@@ -481,7 +489,7 @@
   .adh-hero { padding: 1.15rem 1.1rem 1rem; }
   .adh-hero h2 { font-size: 1.3rem; }
   .adh-step { padding: 1rem .85rem; }
-  .adh-grid-2, .adh-grid-3 { grid-template-columns: 1fr; }
+  .adh-grid-2, .adh-grid-3, .adh-address-grid { grid-template-columns: 1fr; }
   .adh-span-2 { grid-column: auto; }
   .adh-steps { font-size: clamp(.58rem, 2.3vw, .72rem); gap: .15rem; }
   .adh-actions { justify-content: stretch; }

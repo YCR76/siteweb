@@ -422,6 +422,26 @@
     return el ? String(el.value || '').trim() : '';
   }
 
+  function lireAdresse(card, prefixe) {
+    prefixe = prefixe || '';
+    var complement1 = valeurTexte(card, prefixe + 'adresse_complement_1');
+    var complement2 = valeurTexte(card, prefixe + 'adresse_complement_2');
+    var voie = valeurTexte(card, prefixe + 'adresse_voie');
+    var bpLieuDit = valeurTexte(card, prefixe + 'adresse_bp_lieu_dit');
+    return {
+      complement_1: complement1,
+      complement_2: complement2,
+      voie: voie,
+      bp_lieu_dit: bpLieuDit,
+      adresse: [complement1, complement2, voie, bpLieuDit].filter(function (ligne) {
+        return ligne !== '';
+      }).join('\n'),
+      code_postal: valeurTexte(card, prefixe + 'code_postal'),
+      ville: valeurTexte(card, prefixe + 'ville'),
+      pays: valeurTexte(card, prefixe + 'pays') || 'FR'
+    };
+  }
+
   function valeurRadio(card, nom) {
     var liste = champsRadio(card, nom);
     for (var i = 0; i < liste.length; i++) {
@@ -457,7 +477,7 @@
       assurance_notice: valeurCase(card, 'assurance_notice'),
       accepte_reglement: navigue && valeurCase(card, 'accepte_reglement'),
       droit_image: navigue && valeurCase(card, 'droit_image'),
-      mineur_autorise_soins_urgence: estMineur && valeurCase(card, 'mineur_autorise_soins_urgence'),
+      mineur_autorise_soins_urgence: estMineur && navigue && valeurCase(card, 'mineur_autorise_soins_urgence'),
       mineur_autorise_sortie_seul: estMineur && navigue && valeurCase(card, 'mineur_autorise_sortie_seul')
     };
   }
@@ -1005,18 +1025,19 @@
       }
     }
 
+    var responsableRequis = mineur && p.navigue === true;
     var guardian = card.querySelector('[data-guardian]');
     if (guardian) {
-      guardian.hidden = !mineur;
-      Array.prototype.slice.call(guardian.querySelectorAll('input')).forEach(function (input) {
-        input.required = mineur;
+      guardian.hidden = !responsableRequis;
+      Array.prototype.slice.call(guardian.querySelectorAll('input, select')).forEach(function (champGuardian) {
+        champGuardian.required = responsableRequis && !champGuardian.hasAttribute('data-guardian-optionnel');
       });
     }
     var consentementsMineur = card.querySelector('[data-mineur-consentements]');
     if (consentementsMineur) {
-      consentementsMineur.hidden = !mineur;
+      consentementsMineur.hidden = !responsableRequis;
       Array.prototype.slice.call(consentementsMineur.querySelectorAll('[data-mineur-requis]')).forEach(function (input) {
-        input.required = mineur;
+        input.required = responsableRequis;
       });
     }
     Array.prototype.slice.call(card.querySelectorAll('[data-field="telephone"], [data-field="email"]')).forEach(function (input) {
@@ -1325,9 +1346,12 @@
       return;
     }
     [
-      'adresse', 'code_postal', 'ville',
+      'adresse_complement_1', 'adresse_complement_2', 'adresse_voie', 'adresse_bp_lieu_dit',
+      'code_postal', 'ville', 'pays',
       'responsable_prenom', 'responsable_nom',
-      'responsable_adresse', 'responsable_code_postal', 'responsable_ville',
+      'responsable_adresse_complement_1', 'responsable_adresse_complement_2',
+      'responsable_adresse_voie', 'responsable_adresse_bp_lieu_dit',
+      'responsable_code_postal', 'responsable_ville', 'responsable_pays',
       'responsable_email', 'responsable_telephone',
       'urgence_nom', 'urgence_prenom', 'urgence_tel'
     ].forEach(function (nom) {
@@ -1346,6 +1370,21 @@
     rafraichir();
   }
 
+  function recopierAdresseParticipant(card) {
+    [
+      'adresse_complement_1', 'adresse_complement_2', 'adresse_voie', 'adresse_bp_lieu_dit',
+      'code_postal', 'ville', 'pays'
+    ].forEach(function (nom) {
+      var source = champ(card, nom);
+      var cible = champ(card, 'responsable_' + nom);
+      if (source && cible) {
+        cible.value = source.value;
+        cible.classList.remove('is-invalid');
+      }
+    });
+    rafraichir();
+  }
+
   function validerParticipants() {
     var ok = true;
     var premierInvalide = null;
@@ -1356,9 +1395,9 @@
       var champsObligatoires = [
         ['first_name', 'Prénom'],
         ['last_name', 'Nom'],
-        ['adresse', 'Adresse'],
         ['code_postal', 'Code postal'],
-        ['ville', 'Ville']
+        ['ville', 'Localité'],
+        ['pays', 'Pays']
       ];
       champsObligatoires.forEach(function (paire) {
         var el = champ(card, paire[0]);
@@ -1367,6 +1406,10 @@
           marquerInvalide(el);
         }
       });
+      if (!valeurTexte(card, 'adresse_voie')) {
+        erreurs.push('Numéro et libellé de la voie obligatoire.');
+        marquerInvalide(champ(card, 'adresse_voie'));
+      }
 
       var naissanceEl = champ(card, 'birthdate');
       var naissance = valeurTexte(card, 'birthdate');
@@ -1440,7 +1483,7 @@
         });
       }
 
-      if (mineur) {
+      if (mineur && navigue === '1') {
         var respNomEl = champ(card, 'responsable_nom');
         var respPrenomEl = champ(card, 'responsable_prenom');
         if (!String(respNomEl.value || '').trim()) {
@@ -1451,10 +1494,14 @@
           erreurs.push('Prénom du responsable légal obligatoire pour un mineur.');
           marquerInvalide(respPrenomEl);
         }
+        if (!valeurTexte(card, 'responsable_adresse_voie')) {
+          erreurs.push('Numéro et libellé de la voie du responsable légal obligatoire pour un mineur.');
+          marquerInvalide(champ(card, 'responsable_adresse_voie'));
+        }
         [
-          ['responsable_adresse', 'Adresse du responsable légal'],
           ['responsable_code_postal', 'Code postal du responsable légal'],
-          ['responsable_ville', 'Ville du responsable légal'],
+          ['responsable_ville', 'Localité du responsable légal'],
+          ['responsable_pays', 'Pays du responsable légal'],
           ['responsable_telephone', 'Téléphone du responsable légal']
         ].forEach(function (paire) {
           var el = champ(card, paire[0]);
@@ -1605,9 +1652,15 @@
   function collecterParties() {
     var donnees = cards().map(function (card) {
       var p = donneesLegères(card);
-      p.adresse = valeurTexte(card, 'adresse');
-      p.code_postal = valeurTexte(card, 'code_postal');
-      p.ville = valeurTexte(card, 'ville');
+      var adresse = lireAdresse(card, '');
+      p.adresse_complement_1 = adresse.complement_1;
+      p.adresse_complement_2 = adresse.complement_2;
+      p.adresse_voie = adresse.voie;
+      p.adresse_bp_lieu_dit = adresse.bp_lieu_dit;
+      p.adresse = adresse.adresse;
+      p.code_postal = adresse.code_postal;
+      p.ville = adresse.ville;
+      p.pays = adresse.pays;
       p.telephone = valeurTexte(card, 'telephone');
       p.email = valeurTexte(card, 'email');
       p.numero_licence = valeurTexte(card, 'numero_licence');
@@ -1616,16 +1669,36 @@
       p.urgence_prenom = valeurTexte(card, 'urgence_prenom');
       p.urgence_tel = valeurTexte(card, 'urgence_tel');
       p.urgence_lien_familial = valeurTexte(card, 'urgence_lien_familial');
-      p.responsable_nom = valeurTexte(card, 'responsable_nom');
-      p.responsable_prenom = valeurTexte(card, 'responsable_prenom');
-      p.responsable_adresse = valeurTexte(card, 'responsable_adresse');
-      p.responsable_code_postal = valeurTexte(card, 'responsable_code_postal');
-      p.responsable_ville = valeurTexte(card, 'responsable_ville');
-      p.responsable_email = valeurTexte(card, 'responsable_email');
-      p.responsable_telephone = valeurTexte(card, 'responsable_telephone');
+      var naissanceIsoPartie = dateEnIso(p.birthdate);
+      var mineurPartie = !!naissanceIsoPartie && !dateFuture(naissanceIsoPartie) && estJeune(naissanceIsoPartie, p.annee);
+      var responsableRequis = mineurPartie && p.navigue === true;
+      p.responsable_nom = responsableRequis ? valeurTexte(card, 'responsable_nom') : '';
+      p.responsable_prenom = responsableRequis ? valeurTexte(card, 'responsable_prenom') : '';
+      if (responsableRequis) {
+        var responsableAdresse = lireAdresse(card, 'responsable_');
+        p.responsable_adresse_complement_1 = responsableAdresse.complement_1;
+        p.responsable_adresse_complement_2 = responsableAdresse.complement_2;
+        p.responsable_adresse_voie = responsableAdresse.voie;
+        p.responsable_adresse_bp_lieu_dit = responsableAdresse.bp_lieu_dit;
+        p.responsable_adresse = responsableAdresse.adresse;
+        p.responsable_code_postal = responsableAdresse.code_postal;
+        p.responsable_ville = responsableAdresse.ville;
+        p.responsable_pays = responsableAdresse.pays;
+        p.responsable_email = valeurTexte(card, 'responsable_email');
+        p.responsable_telephone = valeurTexte(card, 'responsable_telephone');
+      } else {
+        p.responsable_adresse_complement_1 = '';
+        p.responsable_adresse_complement_2 = '';
+        p.responsable_adresse_voie = '';
+        p.responsable_adresse_bp_lieu_dit = '';
+        p.responsable_adresse = '';
+        p.responsable_code_postal = '';
+        p.responsable_ville = '';
+        p.responsable_pays = '';
+        p.responsable_email = '';
+        p.responsable_telephone = '';
+      }
       if (p.navigue && p.regate) {
-        var naissanceIsoPartie = dateEnIso(p.birthdate);
-        var mineurPartie = !!naissanceIsoPartie && !dateFuture(naissanceIsoPartie) && estJeune(naissanceIsoPartie, p.annee);
         p.centre_secu = valeurTexte(card, 'centre_secu');
         p.numero_secu = valeurTexte(card, 'numero_secu');
         p.mutuelle_nom = valeurTexte(card, 'mutuelle_nom');
@@ -1957,6 +2030,14 @@
   });
 
   participantsEl.addEventListener('click', function (e) {
+    var copierAdresse = e.target.closest('[data-copy-adresse-participant]');
+    if (copierAdresse) {
+      var cardAdresse = copierAdresse.closest('[data-participant]');
+      if (cardAdresse) {
+        recopierAdresseParticipant(cardAdresse);
+      }
+      return;
+    }
     var copier = e.target.closest('[data-copy-first]');
     if (copier) {
       var cardCopie = copier.closest('[data-participant]');
