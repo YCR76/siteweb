@@ -732,7 +732,7 @@
           ajouter('cotisation', i, 'Cotisation individuelle voile ' + anneeParticipant + suffixe, T.cotisation_individuelle, anneeParticipant, true);
         }
         if (p.ecole_voile && !familleEcoleAnnee) {
-          ajouter('ecole', i, 'École de voile (samedi ou mercredi) — prestation annuelle ' + anneeParticipant + suffixe, T.ecole_individuelle, anneeParticipant, true);
+          ajouter('ecole', i, 'École de voile / École de sport et compétition (samedi ou mercredi) — prestation annuelle ' + anneeParticipant + suffixe, T.ecole_individuelle, anneeParticipant, true);
         }
         var semestres = [];
         if (p.senior_semestre_1) {

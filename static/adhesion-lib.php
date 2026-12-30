@@ -673,7 +673,7 @@ function ycr_adhesion_calculer_panier(array $participants, int $annee, int $donC
                 $ajouter('cotisation', $i, 'Cotisation individuelle voile ' . $anneeParticipant . $suffixe, $t['cotisation_individuelle'], $anneeParticipant);
             }
             if (!empty($p['ecole_voile']) && !$familleEcoleAnnee) {
-                $ajouter('ecole', $i, 'École de voile (samedi ou mercredi) — prestation annuelle ' . $anneeParticipant . $suffixe, $t['ecole_individuelle'], $anneeParticipant);
+                $ajouter('ecole', $i, 'École de voile / École de sport et compétition (samedi ou mercredi) — prestation annuelle ' . $anneeParticipant . $suffixe, $t['ecole_individuelle'], $anneeParticipant);
             }
             $semestres = [];
             if (!empty($p['senior_semestre_1'])) {
