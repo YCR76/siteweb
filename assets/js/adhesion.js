@@ -18,7 +18,8 @@
   var recaptchaBox = document.getElementById('adh-recaptcha');
   var rgpdEl = document.getElementById('adh-rgpd');
 
-  var annee = parseInt(app.getAttribute('data-annee'), 10) || new Date().getFullYear();
+  var anneeHtml = parseInt(app.getAttribute('data-annee'), 10) || new Date().getFullYear();
+  var anneeBase = Math.max(anneeHtml, new Date().getFullYear());
   var endpoint = app.getAttribute('data-endpoint') || '/adhesion.php';
   var recaptchaKey = app.getAttribute('data-recaptcha-key') || '';
 
@@ -104,12 +105,308 @@
     return iso > aujourdhui;
   }
 
-  function estJeune(date) {
+  function estJeune(date, anneeTarif) {
     var iso = dateEnIso(date);
     if (!iso) {
       return false;
     }
-    return iso > (annee - 18) + '-01-01';
+    return iso > (anneeTarif - 18) + '-01-01';
+  }
+
+  function choixAnneeSuivantePossible() {
+    var seuil = new Date(anneeBase, 10, 1, 0, 0, 0, 0);
+    return new Date().getTime() >= seuil.getTime();
+  }
+
+  function initialiserAnneeCarte(card) {
+    var fieldset = card.querySelector('[data-year-choice]');
+    var current = card.querySelector('[data-year-option="current"]');
+    var next = card.querySelector('[data-year-option="next"]');
+    var labelCurrent = card.querySelector('[data-year-label="current"]');
+    var labelNext = card.querySelector('[data-year-label="next"]');
+    if (current) {
+      current.value = String(anneeBase);
+    }
+    if (next) {
+      next.value = String(anneeBase + 1);
+    }
+    if (labelCurrent) {
+      labelCurrent.textContent = 'Année en cours (' + anneeBase + ')';
+    }
+    if (labelNext) {
+      labelNext.textContent = 'Année suivante (' + (anneeBase + 1) + ')';
+    }
+    var possible = choixAnneeSuivantePossible();
+    if (fieldset) {
+      fieldset.hidden = !possible;
+    }
+    if (possible && next) {
+      if (current) {
+        current.checked = false;
+      }
+      next.checked = true;
+    } else if (current) {
+      current.checked = true;
+    }
+    appliquerAnneeCarte(card, anneeCarte(card));
+  }
+
+  function anneeCarte(card) {
+    if (!choixAnneeSuivantePossible()) {
+      return anneeBase;
+    }
+    var valeur = parseInt(valeurRadio(card, 'annee'), 10);
+    if (valeur === anneeBase || valeur === anneeBase + 1) {
+      return valeur;
+    }
+    return anneeBase;
+  }
+
+  function appliquerAnneeCarte(card, anneeChoisie) {
+    Array.prototype.slice.call(card.querySelectorAll('[data-annee-carte]')).forEach(function (el) {
+      el.textContent = String(anneeChoisie);
+    });
+  }
+
+  function tauxReduction(anneeTarif) {
+    var maintenant = new Date().getTime();
+    var seuilNovembre = new Date(anneeTarif, 10, 1, 0, 0, 0, 0).getTime();
+    var seuilSeptembre = new Date(anneeTarif, 8, 1, 0, 0, 0, 0).getTime();
+    if (maintenant >= seuilNovembre) {
+      return 80;
+    }
+    if (maintenant >= seuilSeptembre) {
+      return 50;
+    }
+    return 0;
+  }
+
+  var MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  var DATE_ANNEE_MIN = 1900;
+
+  function dateIsoVersFr(iso) {
+    if (!validDate(iso)) {
+      return '';
+    }
+    var p = iso.split('-');
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+
+  function dateAujourdhuiIso() {
+    var now = new Date();
+    return now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+  }
+
+  function fermerDatepickers(sauf) {
+    Array.prototype.slice.call(app.querySelectorAll('[data-datepicker].est-ouvert')).forEach(function (field) {
+      if (field === sauf) {
+        return;
+      }
+      field.classList.remove('est-ouvert');
+      var panel = field.querySelector('[data-datepicker-panel]');
+      if (panel) {
+        panel.hidden = true;
+      }
+      var toggle = field.querySelector('[data-datepicker-toggle]');
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  function initialiserDateNaissance(card) {
+    var field = card.querySelector('[data-datepicker]');
+    var input = champ(card, 'birthdate');
+    if (!field || !input) {
+      return;
+    }
+    var toggle = field.querySelector('[data-datepicker-toggle]');
+    var panel = field.querySelector('[data-datepicker-panel]');
+    var monthSelect = field.querySelector('[data-datepicker-month]');
+    var yearSelect = field.querySelector('[data-datepicker-year]');
+    var grid = field.querySelector('[data-datepicker-grid]');
+    var prev = field.querySelector('[data-datepicker-prev]');
+    var next = field.querySelector('[data-datepicker-next]');
+    if (!toggle || !panel || !monthSelect || !yearSelect || !grid || !prev || !next) {
+      return;
+    }
+
+    var maintenant = new Date();
+    var anneeActuelle = maintenant.getFullYear();
+    var moisActuel = maintenant.getMonth();
+    var aujourdhuiIso = dateAujourdhuiIso();
+    var vue = { annee: anneeActuelle, mois: moisActuel };
+
+    if (monthSelect.options.length === 0) {
+      var optionsMois = '';
+      for (var m = 0; m < 12; m++) {
+        optionsMois += '<option value="' + m + '">' + MOIS_FR[m] + '</option>';
+      }
+      monthSelect.innerHTML = optionsMois;
+      var optionsAnnees = '';
+      for (var a = anneeActuelle; a >= DATE_ANNEE_MIN; a--) {
+        optionsAnnees += '<option value="' + a + '">' + a + '</option>';
+      }
+      yearSelect.innerHTML = optionsAnnees;
+    }
+
+    function bornerVue() {
+      if (!isFinite(vue.annee) || vue.annee < DATE_ANNEE_MIN) {
+        vue.annee = DATE_ANNEE_MIN;
+      }
+      if (vue.annee > anneeActuelle) {
+        vue.annee = anneeActuelle;
+      }
+      if (!isFinite(vue.mois) || vue.mois < 0) {
+        vue.mois = 0;
+      }
+      if (vue.mois > 11) {
+        vue.mois = 11;
+      }
+      if (vue.annee === anneeActuelle && vue.mois > moisActuel) {
+        vue.mois = moisActuel;
+      }
+    }
+
+    function rendre() {
+      monthSelect.value = String(vue.mois);
+      yearSelect.value = String(vue.annee);
+      prev.disabled = vue.annee === DATE_ANNEE_MIN && vue.mois === 0;
+      next.disabled = vue.annee === anneeActuelle && vue.mois === moisActuel;
+
+      var decalage = (new Date(vue.annee, vue.mois, 1).getDay() + 6) % 7;
+      var nbJours = new Date(vue.annee, vue.mois + 1, 0).getDate();
+      var selectionIso = dateEnIso(input.value);
+      var html = '';
+      for (var i = 0; i < decalage; i++) {
+        html += '<span class="adh-date-vide" aria-hidden="true"></span>';
+      }
+      for (var jour = 1; jour <= nbJours; jour++) {
+        var iso = vue.annee + '-' + ('0' + (vue.mois + 1)).slice(-2) + '-' + ('0' + jour).slice(-2);
+        var futur = iso > aujourdhuiIso;
+        var classes = 'adh-date-jour';
+        if (iso === selectionIso) {
+          classes += ' est-selectionne';
+        }
+        if (iso === aujourdhuiIso) {
+          classes += ' est-aujourdhui';
+        }
+        html += '<button type="button" class="' + classes + '" data-date="' + iso + '"'
+          + ' aria-label="' + jour + ' ' + MOIS_FR[vue.mois] + ' ' + vue.annee + '"'
+          + (iso === selectionIso ? ' aria-pressed="true"' : ' aria-pressed="false"')
+          + (futur ? ' disabled' : '') + '>' + jour + '</button>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function ouvrir() {
+      fermerDatepickers(field);
+      var iso = dateEnIso(input.value);
+      if (iso) {
+        var p = iso.split('-');
+        vue.annee = parseInt(p[0], 10);
+        vue.mois = parseInt(p[1], 10) - 1;
+      }
+      bornerVue();
+      panel.hidden = false;
+      field.classList.add('est-ouvert');
+      toggle.setAttribute('aria-expanded', 'true');
+      rendre();
+    }
+
+    function fermer() {
+      panel.hidden = true;
+      field.classList.remove('est-ouvert');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    monthSelect.addEventListener('change', function () {
+      vue.mois = parseInt(monthSelect.value, 10);
+      bornerVue();
+      rendre();
+    });
+    yearSelect.addEventListener('change', function () {
+      vue.annee = parseInt(yearSelect.value, 10);
+      bornerVue();
+      rendre();
+    });
+    prev.addEventListener('click', function () {
+      var d = new Date(vue.annee, vue.mois - 1, 1);
+      vue.annee = d.getFullYear();
+      vue.mois = d.getMonth();
+      bornerVue();
+      rendre();
+    });
+    next.addEventListener('click', function () {
+      var d = new Date(vue.annee, vue.mois + 1, 1);
+      vue.annee = d.getFullYear();
+      vue.mois = d.getMonth();
+      bornerVue();
+      rendre();
+    });
+    grid.addEventListener('click', function (e) {
+      var bouton = e.target && e.target.closest ? e.target.closest('button[data-date]') : null;
+      if (!bouton || bouton.disabled) {
+        return;
+      }
+      var iso = bouton.getAttribute('data-date') || '';
+      if (!validDate(iso)) {
+        return;
+      }
+      input.value = dateIsoVersFr(iso);
+      input.classList.remove('is-invalid');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      fermer();
+      if (toggle) {
+        toggle.focus();
+      }
+    });
+    toggle.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (panel.hidden) {
+        ouvrir();
+      } else {
+        fermer();
+      }
+    });
+    input.addEventListener('focus', function () {
+      if (panel.hidden) {
+        ouvrir();
+      }
+    });
+    input.addEventListener('click', function () {
+      if (panel.hidden) {
+        ouvrir();
+      }
+    });
+    input.addEventListener('input', function () {
+      var iso = dateEnIso(input.value);
+      if (iso) {
+        var p = iso.split('-');
+        vue.annee = parseInt(p[0], 10);
+        vue.mois = parseInt(p[1], 10) - 1;
+        bornerVue();
+      }
+      if (!panel.hidden) {
+        rendre();
+      }
+    });
+    input.addEventListener('change', function () {
+      var iso = dateEnIso(input.value);
+      if (iso) {
+        input.value = dateIsoVersFr(iso);
+        if (!panel.hidden) {
+          rendre();
+        }
+      }
+    });
+    field.addEventListener('focusout', function (e) {
+      if (!panel.hidden && e.relatedTarget && !field.contains(e.relatedTarget)) {
+        fermer();
+      }
+    });
   }
 
   function champ(card, nom) {
@@ -141,16 +438,27 @@
   }
 
   function donneesLegères(card) {
+    var anneeTarif = anneeCarte(card);
+    var naissance = valeurTexte(card, 'birthdate');
+    var naissanceIso = dateEnIso(naissance);
+    var estMineur = !!naissanceIso && !dateFuture(naissanceIso) && estJeune(naissanceIso, anneeTarif);
+    var navigue = valeurRadio(card, 'navigue') === '1';
     return {
+      annee: anneeTarif,
       first_name: valeurTexte(card, 'first_name'),
       last_name: valeurTexte(card, 'last_name'),
-      birthdate: valeurTexte(card, 'birthdate'),
+      birthdate: naissance,
       licencie: valeurRadio(card, 'licencie'),
-      navigue: valeurRadio(card, 'navigue') === '1',
+      navigue: navigue,
       ecole_voile: valeurCase(card, 'ecole_voile'),
       senior_semestre_1: valeurCase(card, 'senior_semestre_1'),
       senior_semestre_2: valeurCase(card, 'senior_semestre_2'),
-      droit_image: valeurCase(card, 'droit_image')
+      regate: estMineur && navigue && valeurCase(card, 'regate'),
+      assurance_notice: valeurCase(card, 'assurance_notice'),
+      accepte_reglement: navigue && valeurCase(card, 'accepte_reglement'),
+      droit_image: navigue && valeurCase(card, 'droit_image'),
+      mineur_autorise_soins_urgence: estMineur && valeurCase(card, 'mineur_autorise_soins_urgence'),
+      mineur_autorise_sortie_seul: estMineur && navigue && valeurCase(card, 'mineur_autorise_sortie_seul')
     };
   }
 
@@ -180,37 +488,251 @@
     });
   }
 
-  function calculerPanier(liste, donCents) {
+  var AIDES_CATALOGUE = {
+    atouts_normandie: {
+      libelle: 'Aide Atouts Normandie',
+      montant_cents: 3000,
+      regexNumero: /^[A-Z]{2}[0-9]{5}[A-Z]{3}$/,
+      regexCode: /^[0-9]{4}$/
+    },
+    pass_sport: {
+      libelle: 'Aide Pass Sport',
+      montant_cents: 5000,
+      regexNumero: /^(?:[0-9]{2}|YY)-[A-Z]{4}-[A-Z]{4}$/
+    }
+  };
+
+  function aideEstActive(type) {
+    var id = type === 'atouts_normandie' ? 'adh-atouts-active' : 'adh-pass-sport-active';
+    var toggle = document.getElementById(id);
+    return !toggle || toggle.checked;
+  }
+
+  function mettreAJourChampsAides() {
+    var atoutsActif = aideEstActive('atouts_normandie');
+    var passActif = aideEstActive('pass_sport');
+    var atoutsChamps = document.querySelector('[data-aide-champs="atouts_normandie"]');
+    var passChamps = document.querySelector('[data-aide-champs="pass_sport"]');
+    if (atoutsChamps) {
+      atoutsChamps.hidden = !atoutsActif;
+    }
+    if (passChamps) {
+      passChamps.hidden = !passActif;
+    }
+    if (!atoutsActif) {
+      ['adh-atouts-numero', 'adh-atouts-code'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.value = '';
+          el.classList.remove('is-invalid');
+        }
+      });
+      var atoutsErrorEl = document.getElementById('adh-atouts-error');
+      if (atoutsErrorEl) {
+        atoutsErrorEl.hidden = true;
+        atoutsErrorEl.textContent = '';
+      }
+    }
+    if (!passActif) {
+      var passEl = document.getElementById('adh-pass-sport-numero');
+      if (passEl) {
+        passEl.value = '';
+        passEl.classList.remove('is-invalid');
+      }
+      var passErrorEl = document.getElementById('adh-pass-sport-error');
+      if (passErrorEl) {
+        passErrorEl.hidden = true;
+        passErrorEl.textContent = '';
+      }
+    }
+  }
+
+  function analyserAides() {
+    var resultat = {
+      atouts_normandie: null,
+      pass_sport: null,
+      erreurs: [],
+      atoutsErreurs: [],
+      passErreurs: [],
+      champsInvalides: [],
+      premierInvalide: null
+    };
+    var atoutsActif = aideEstActive('atouts_normandie');
+    var passActif = aideEstActive('pass_sport');
+    var atoutsNumeroEl = document.getElementById('adh-atouts-numero');
+    var atoutsCodeEl = document.getElementById('adh-atouts-code');
+    var passNumeroEl = document.getElementById('adh-pass-sport-numero');
+    var atoutsNumero = atoutsNumeroEl ? String(atoutsNumeroEl.value || '').trim().toUpperCase() : '';
+    var atoutsCode = atoutsCodeEl ? String(atoutsCodeEl.value || '').trim() : '';
+    var passNumero = passNumeroEl ? String(passNumeroEl.value || '').trim().toUpperCase() : '';
+
+    if (atoutsActif) {
+      var atoutsValide = true;
+      if (atoutsNumero === '') {
+        resultat.atoutsErreurs.push('Atouts Normandie : numéro obligatoire.');
+        resultat.champsInvalides.push(atoutsNumeroEl);
+        atoutsValide = false;
+      } else if (!AIDES_CATALOGUE.atouts_normandie.regexNumero.test(atoutsNumero)) {
+        resultat.atoutsErreurs.push('Atouts Normandie : numéro invalide (2 lettres, 5 chiffres, 3 lettres).');
+        resultat.champsInvalides.push(atoutsNumeroEl);
+        atoutsValide = false;
+      }
+      if (atoutsCode === '') {
+        resultat.atoutsErreurs.push('Atouts Normandie : code à 4 chiffres obligatoire.');
+        resultat.champsInvalides.push(atoutsCodeEl);
+        atoutsValide = false;
+      } else if (!AIDES_CATALOGUE.atouts_normandie.regexCode.test(atoutsCode)) {
+        resultat.atoutsErreurs.push('Atouts Normandie : code à 4 chiffres invalide.');
+        resultat.champsInvalides.push(atoutsCodeEl);
+        atoutsValide = false;
+      }
+      if (atoutsValide) {
+        resultat.atouts_normandie = { numero: atoutsNumero, code: atoutsCode };
+      }
+    }
+
+    if (passActif) {
+      if (passNumero === '') {
+        resultat.passErreurs.push('Pass Sport : numéro obligatoire.');
+        resultat.champsInvalides.push(passNumeroEl);
+      } else if (!AIDES_CATALOGUE.pass_sport.regexNumero.test(passNumero)) {
+        resultat.passErreurs.push('Pass Sport : numéro invalide (format attendu : YY-XXXX-XXXX, par exemple 26-ABCD-EFGH).');
+        resultat.champsInvalides.push(passNumeroEl);
+      } else {
+        resultat.pass_sport = { numero: passNumero };
+      }
+    }
+
+    resultat.champsInvalides = resultat.champsInvalides.filter(function (el, i, liste) {
+      return !!el && liste.indexOf(el) === i;
+    });
+    resultat.premierInvalide = resultat.champsInvalides[0] || null;
+    resultat.erreurs = resultat.atoutsErreurs.concat(resultat.passErreurs);
+    return resultat;
+  }
+
+  function aidesPourPanier() {
+    var analyse = analyserAides();
+    return {
+      atouts_normandie: analyse.atouts_normandie,
+      pass_sport: analyse.pass_sport
+    };
+  }
+
+  function validerAides() {
+    ['adh-atouts-numero', 'adh-atouts-code', 'adh-pass-sport-numero'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('is-invalid');
+      }
+    });
+    var analyse = analyserAides();
+    analyse.champsInvalides.forEach(function (el) {
+      el.classList.add('is-invalid');
+    });
+    var atoutsErrorEl = document.getElementById('adh-atouts-error');
+    if (atoutsErrorEl) {
+      atoutsErrorEl.hidden = analyse.atoutsErreurs.length === 0;
+      atoutsErrorEl.textContent = analyse.atoutsErreurs.join(' ');
+    }
+    var passErrorEl = document.getElementById('adh-pass-sport-error');
+    if (passErrorEl) {
+      passErrorEl.hidden = analyse.passErreurs.length === 0;
+      passErrorEl.textContent = analyse.passErreurs.join(' ');
+    }
+    if (analyse.erreurs.length) {
+      definirAlerte(analyse.erreurs[0]);
+      if (analyse.premierInvalide) {
+        analyse.premierInvalide.focus();
+      }
+      return false;
+    }
+    return true;
+  }
+
+  function calculerPanier(liste, donCents, aides) {
     var navigants = 0;
     var ecoliens = 0;
+    var groupes = {};
     liste.forEach(function (p) {
+      var anneeParticipant = parseInt(p.annee, 10) || anneeBase;
       if (p.navigue) {
         navigants++;
+        if (!groupes[anneeParticipant]) {
+          groupes[anneeParticipant] = { navigants: 0, ecoliens: 0 };
+        }
+        groupes[anneeParticipant].navigants++;
         if (p.ecole_voile) {
           ecoliens++;
+          groupes[anneeParticipant].ecoliens++;
         }
       }
     });
-    var familleCotisation = navigants >= 3;
-    var familleEcole = ecoliens >= 3;
+    var anneesGroupes = Object.keys(groupes).map(function (a) {
+      return parseInt(a, 10);
+    }).sort(function (a, b) {
+      return a - b;
+    });
+    var familleCotisation = false;
+    var familleEcole = false;
+    anneesGroupes.forEach(function (anneeGroupe) {
+      if (groupes[anneeGroupe].navigants >= 3) {
+        familleCotisation = true;
+      }
+      if (groupes[anneeGroupe].ecoliens >= 3) {
+        familleEcole = true;
+      }
+    });
     var lignes = [];
-    var ajouter = function (type, participant, libelle, montant) {
-      lignes.push({ type: type, participant: participant, libelle: libelle, montant_cents: montant });
+    var reductions = {};
+    var typesReduits = ['cotisation', 'cotisation_familiale', 'ecole', 'ecole_familiale', 'senior'];
+    var ajouter = function (type, participant, libelle, montant, anneeLigne, eligible) {
+      var montantPlein = montant;
+      var reduction = 0;
+      if (eligible !== false && typesReduits.indexOf(type) !== -1) {
+        reduction = tauxReduction(anneeLigne);
+      }
+      var tauxDuTarif = 100 - reduction;
+      if (reduction > 0) {
+        montant = Math.round(montant * tauxDuTarif / 100);
+        libelle += ' — tarif réduit ' + tauxDuTarif + ' %';
+        if (!reductions[anneeLigne]) {
+          reductions[anneeLigne] = {
+            annee: anneeLigne,
+            pourcentage: reduction,
+            tauxDuTarif: tauxDuTarif,
+            libelle: 'Réduction fin de saison ' + anneeLigne + ' : vous réglez ' + tauxDuTarif + ' % du tarif de la cotisation et des prestations.'
+          };
+        }
+      }
+      lignes.push({
+        type: type,
+        participant: participant,
+        annee: anneeLigne,
+        libelle: libelle,
+        montant_cents: montant,
+        montant_plein_cents: montantPlein,
+        reduction_pourcentage: reduction
+      });
     };
 
     liste.forEach(function (p, i) {
+      var anneeParticipant = parseInt(p.annee, 10) || anneeBase;
+      var groupe = groupes[anneeParticipant] || { navigants: 0, ecoliens: 0 };
+      var familleCotisationAnnee = groupe.navigants >= 3;
+      var familleEcoleAnnee = groupe.ecoliens >= 3;
       var nom = (p.first_name + ' ' + p.last_name).trim();
       var suffixe = nom ? ' — ' + nom : '';
-      var jeune = estJeune(p.birthdate);
+      var jeune = estJeune(p.birthdate, anneeParticipant);
       if (p.licencie === 'non') {
-        ajouter('licence', i, (jeune ? 'Licence annuelle jeune' : 'Licence annuelle adulte') + suffixe, jeune ? T.licence_jeune : T.licence_adulte);
+        ajouter('licence', i, (jeune ? 'Licence annuelle jeune' : 'Licence annuelle adulte') + ' ' + anneeParticipant + suffixe, jeune ? T.licence_jeune : T.licence_adulte, anneeParticipant, false);
       }
       if (p.navigue) {
-        if (!familleCotisation) {
-          ajouter('cotisation', i, 'Cotisation individuelle voile' + suffixe, T.cotisation_individuelle);
+        if (!familleCotisationAnnee) {
+          ajouter('cotisation', i, 'Cotisation individuelle voile ' + anneeParticipant + suffixe, T.cotisation_individuelle, anneeParticipant, true);
         }
-        if (p.ecole_voile && !familleEcole) {
-          ajouter('ecole', i, 'École de voile — prestation annuelle' + suffixe, T.ecole_individuelle);
+        if (p.ecole_voile && !familleEcoleAnnee) {
+          ajouter('ecole', i, 'École de voile (samedi ou mercredi) — prestation annuelle ' + anneeParticipant + suffixe, T.ecole_individuelle, anneeParticipant, true);
         }
         var semestres = [];
         if (p.senior_semestre_1) {
@@ -220,26 +742,84 @@
           semestres.push('2nd semestre');
         }
         if (semestres.length) {
-          ajouter('senior', i, 'Voile sénior — ' + semestres.join(' et ') + suffixe, T.senior_semestre * semestres.length);
+          ajouter('senior', i, 'Voile sénior ' + anneeParticipant + ' — ' + semestres.join(' et ') + suffixe, T.senior_semestre * semestres.length, anneeParticipant, true);
         }
       }
     });
 
-    if (familleCotisation) {
-      ajouter('cotisation_familiale', null, 'Cotisation familiale voile (3 personnes ou plus)', T.cotisation_familiale);
-    }
-    if (familleEcole) {
-      ajouter('ecole_familiale', null, 'École de voile — prestation familiale (3 personnes ou plus)', T.ecole_familiale);
-    }
+    anneesGroupes.forEach(function (anneeGroupe) {
+      var groupe = groupes[anneeGroupe];
+      if (groupe.navigants >= 3) {
+        ajouter('cotisation_familiale', null, 'Cotisation familiale voile ' + anneeGroupe + ' (3 personnes ou plus)', T.cotisation_familiale, anneeGroupe, true);
+      }
+      if (groupe.ecoliens >= 3) {
+        ajouter('ecole_familiale', null, 'École de voile ' + anneeGroupe + ' — prestation familiale (3 personnes ou plus)', T.ecole_familiale, anneeGroupe, true);
+      }
+    });
     if (donCents > 0) {
-      ajouter('don', null, 'Don supplémentaire au club', donCents);
+      ajouter('don', null, 'Don supplémentaire au club', donCents, anneeBase, false);
     }
 
-    var total = 0;
+    var totalAvantAides = 0;
     lignes.forEach(function (l) {
-      total += l.montant_cents;
+      totalAvantAides += l.montant_cents;
     });
-    return { lignes: lignes, total: total, familleCotisation: familleCotisation, familleEcole: familleEcole, navigants: navigants, ecoliens: ecoliens };
+
+    var aidesAppliquees = {
+      atouts_normandie: null,
+      pass_sport: null,
+      montant_nominal_cents: 0,
+      montant_cents: 0
+    };
+    var resteEligible = Math.max(0, totalAvantAides - (donCents > 0 ? donCents : 0));
+    ['atouts_normandie', 'pass_sport'].forEach(function (cleAide) {
+      if (!aides || !aides[cleAide]) {
+        return;
+      }
+      var catalogue = AIDES_CATALOGUE[cleAide];
+      var nominal = catalogue.montant_cents;
+      var applique = Math.min(nominal, resteEligible);
+      var detail = {
+        montant_nominal_cents: nominal,
+        montant_cents: applique
+      };
+      Object.keys(aides[cleAide]).forEach(function (cle) {
+        detail[cle] = aides[cleAide][cle];
+      });
+      aidesAppliquees[cleAide] = detail;
+      aidesAppliquees.montant_nominal_cents += nominal;
+      aidesAppliquees.montant_cents += applique;
+      if (applique > 0) {
+        lignes.push({
+          type: 'aide_' + cleAide,
+          participant: null,
+          annee: null,
+          libelle: catalogue.libelle + (applique < nominal ? ' (plafonnée au panier)' : ''),
+          montant_cents: -applique,
+          montant_plein_cents: -applique,
+          reduction_pourcentage: 0
+        });
+      }
+      resteEligible -= applique;
+    });
+
+    var total = totalAvantAides - aidesAppliquees.montant_cents;
+    var reductionsListe = Object.keys(reductions).map(function (a) {
+      return reductions[a];
+    }).sort(function (a, b) {
+      return a.annee - b.annee;
+    });
+    return {
+      lignes: lignes,
+      total: total,
+      total_avant_aides: totalAvantAides,
+      aides: aidesAppliquees,
+      familleCotisation: familleCotisation,
+      familleEcole: familleEcole,
+      navigants: navigants,
+      ecoliens: ecoliens,
+      reductions: reductionsListe
+    };
   }
 
   function definirAlerte(message) {
@@ -404,6 +984,7 @@
       num.textContent = String(index + 1);
     }
     var p = donneesLegères(card);
+    appliquerAnneeCarte(card, p.annee);
     var nom = (p.first_name + ' ' + p.last_name).trim();
     var resume = card.querySelector('[data-summary]');
     if (resume) {
@@ -411,7 +992,7 @@
     }
 
     var dateNaissanceValide = !!p.birthdate && !!dateEnIso(p.birthdate) && !dateFuture(p.birthdate);
-    var jeune = dateNaissanceValide && estJeune(p.birthdate);
+    var jeune = dateNaissanceValide && estJeune(p.birthdate, p.annee);
     var mineur = dateNaissanceValide && jeune;
     var majeur = dateNaissanceValide && !mineur;
     var badge = card.querySelector('[data-age-badge]');
@@ -420,7 +1001,7 @@
         badge.innerHTML = '';
       } else {
         badge.innerHTML = '<span class="adh-badge ' + (jeune ? 'adh-badge-jeune' : 'adh-badge-adulte') + '">' +
-          (jeune ? 'Moins de 18 ans au 1er janvier ' + annee + ' : tarif jeune' : 'Majeur au 1er janvier ' + annee + ' : tarif adulte') + '</span>';
+          (jeune ? 'Moins de 18 ans au 1er janvier ' + p.annee + ' : tarif jeune' : 'Majeur au 1er janvier ' + p.annee + ' : tarif adulte') + '</span>';
       }
     }
 
@@ -428,6 +1009,13 @@
     if (guardian) {
       guardian.hidden = !mineur;
       Array.prototype.slice.call(guardian.querySelectorAll('input')).forEach(function (input) {
+        input.required = mineur;
+      });
+    }
+    var consentementsMineur = card.querySelector('[data-mineur-consentements]');
+    if (consentementsMineur) {
+      consentementsMineur.hidden = !mineur;
+      Array.prototype.slice.call(consentementsMineur.querySelectorAll('[data-mineur-requis]')).forEach(function (input) {
         input.required = mineur;
       });
     }
@@ -442,20 +1030,19 @@
     if (emailRequis) {
       emailRequis.textContent = majeur ? ' *' : ' (facultatif pour un mineur)';
     }
+    var regateToggle = card.querySelector('[data-regate-toggle]');
+    if (regateToggle) {
+      regateToggle.hidden = !mineur;
+    }
+    var regateEl = champ(card, 'regate');
+    if (regateEl && (!mineur || p.navigue !== true)) {
+      regateEl.checked = false;
+    }
+    var regateActif = mineur && p.navigue === true && p.regate === true;
     Array.prototype.slice.call(card.querySelectorAll('[data-field="urgence_nom"], [data-field="urgence_prenom"], [data-field="urgence_tel"]')).forEach(function (input) {
-      input.required = mineur;
+      input.required = mineur || regateActif;
     });
 
-    var modeleDoc = card.querySelector('[data-doc-modele]');
-    if (modeleDoc) {
-      var modeleUrl = mineur ? app.getAttribute('data-doc-mineur-url') : app.getAttribute('data-doc-majeur-url');
-      if (modeleUrl) {
-        modeleDoc.href = modeleUrl;
-      }
-      modeleDoc.textContent = mineur
-        ? 'Télécharger le questionnaire de santé — modèle mineur (PDF)'
-        : 'Télécharger le questionnaire de santé — modèle majeur (PDF)';
-    }
     var signatureLabel = card.querySelector('[data-signature-label]');
     if (signatureLabel) {
       signatureLabel.textContent = mineur ? 'Signature du responsable légal *' : 'Signature du participant *';
@@ -486,11 +1073,55 @@
     if (navOptions) {
       navOptions.hidden = p.navigue !== true;
     }
+    Array.prototype.slice.call(card.querySelectorAll('[data-nav-attestations]')).forEach(function (bloc) {
+      bloc.hidden = p.navigue !== true;
+    });
+    var reglementEl = champ(card, 'accepte_reglement');
+    if (reglementEl) {
+      reglementEl.required = p.navigue === true;
+    }
 
-    var fileName = card.querySelector('[data-file-name]');
-    var fileInput = champ(card, 'document');
-    if (fileName && fileInput) {
-      fileName.textContent = (fileInput.files && fileInput.files.length) ? fileInput.files[0].name : '';
+    var regateOptions = card.querySelector('[data-regate-options]');
+    if (regateOptions) {
+      regateOptions.hidden = !regateActif;
+      [
+        'centre_secu',
+        'numero_secu',
+        'mutuelle_nom',
+        'mutuelle_numero',
+        'fiche_sanitaire'
+      ].forEach(function (nom) {
+        var el = champ(card, nom);
+        if (el) {
+          el.required = regateActif;
+        }
+      });
+      [
+        'regate_autorise_navigation',
+        'regate_autorise_medical',
+        'regate_autorise_transport',
+        'regate_certifie_epi',
+        'cni_responsable'
+      ].forEach(function (nom) {
+        var el = champ(card, nom);
+        if (el) {
+          el.required = regateActif;
+        }
+      });
+    }
+    Array.prototype.slice.call(card.querySelectorAll('[data-regate-mineur]')).forEach(function (bloc) {
+      bloc.hidden = !regateActif;
+    });
+
+    var ficheName = card.querySelector('[data-fiche-sanitaire-name]');
+    var ficheInput = champ(card, 'fiche_sanitaire');
+    if (ficheName && ficheInput) {
+      ficheName.textContent = (ficheInput.files && ficheInput.files.length) ? ficheInput.files[0].name : '';
+    }
+    var cniName = card.querySelector('[data-cni-name]');
+    var cniInput = champ(card, 'cni_responsable');
+    if (cniName && cniInput) {
+      cniName.textContent = (cniInput.files && cniInput.files.length) ? cniInput.files[0].name : '';
     }
 
     Array.prototype.slice.call(card.querySelectorAll('[data-clear-signature]')).forEach(function (b) {
@@ -517,6 +1148,34 @@
     return 'full';
   }
 
+  function dateEcheance3x(depart, mois) {
+    var cible = new Date(depart.getFullYear(), depart.getMonth() + mois, 1);
+    var jour = Math.min(depart.getDate(), 27);
+    return new Date(cible.getFullYear(), cible.getMonth(), jour);
+  }
+
+  function formaterDateFrObjet(date) {
+    return ('0' + date.getDate()).slice(-2) + '/' + ('0' + (date.getMonth() + 1)).slice(-2) + '/' + date.getFullYear();
+  }
+
+  function planPaiement3x(totalCents) {
+    if (!isFinite(totalCents) || totalCents < 3000) {
+      return null;
+    }
+    var base = Math.floor(totalCents / 3);
+    var reste = totalCents - base * 3;
+    var montants = [base, base, base];
+    for (var i = 0; i < reste; i++) {
+      montants[i] += 1;
+    }
+    var depart = new Date();
+    var aujourdHui = new Date(depart.getFullYear(), depart.getMonth(), depart.getDate());
+    return {
+      montants: montants,
+      dates: [aujourdHui, dateEcheance3x(depart, 1), dateEcheance3x(depart, 2)]
+    };
+  }
+
   function appliquerModePaiement(totalCents) {
     var option3x = document.querySelector('[data-payment-3x]');
     if (option3x) {
@@ -534,6 +1193,23 @@
     Array.prototype.slice.call(document.querySelectorAll('[data-payment-note]')).forEach(function (note) {
       note.hidden = note.getAttribute('data-payment-note') !== mode;
     });
+    var schedule = document.querySelector('[data-payment-schedule]');
+    var plan = mode === '3x' ? planPaiement3x(totalCents) : null;
+    if (schedule) {
+      schedule.hidden = !plan;
+      if (plan) {
+        [0, 1, 2].forEach(function (index) {
+          var dateEl = schedule.querySelector('[data-echeance-date="' + index + '"]');
+          var montantEl = schedule.querySelector('[data-echeance-montant="' + index + '"]');
+          if (dateEl) {
+            dateEl.textContent = formaterDateFrObjet(plan.dates[index]);
+          }
+          if (montantEl) {
+            montantEl.textContent = eur(plan.montants[index]);
+          }
+        });
+      }
+    }
   }
 
   function construireRecapitulatif(panier, liste) {
@@ -550,6 +1226,9 @@
     }
     html += '</div>';
     html += '<div class="adh-recap-total"><span>Total à régler pour le groupe</span><strong>' + eur(panier.total) + '</strong></div>';
+    panier.reductions.forEach(function (reduction) {
+      html += '<p class="adh-note">' + esc(reduction.libelle) + '</p>';
+    });
     if (panier.familleCotisation || panier.familleEcole) {
       html += '<p class="adh-note">Tarif famille appliqué automatiquement (3 personnes ou plus' +
         (panier.familleCotisation ? ' pour la cotisation' : '') +
@@ -566,15 +1245,40 @@
     recapEl.innerHTML = html;
   }
 
+  function unParticipantNavigue() {
+    return cards().some(function (card) {
+      return valeurRadio(card, 'navigue') === '1';
+    });
+  }
+
+  function mettreAJourRgpd() {
+    if (!rgpdEl) {
+      return;
+    }
+    var requis = unParticipantNavigue();
+    var wrap = rgpdEl.closest('[data-rgpd-wrap]');
+    if (wrap) {
+      wrap.hidden = !requis;
+    }
+    rgpdEl.required = requis;
+    if (!requis) {
+      var label = rgpdEl.closest('.adh-check');
+      if (label) {
+        label.classList.remove('is-invalid');
+      }
+    }
+  }
+
   function rafraichir() {
     var liste = cards();
     var donnees = liste.map(donneesLegères);
     var don = lireDon();
-    var panier = calculerPanier(donnees, don.valide ? don.cents : 0);
+    var panier = calculerPanier(donnees, don.valide ? don.cents : 0, aidesPourPanier());
 
     liste.forEach(function (card) {
       mettreAJourCarte(card);
     });
+    mettreAJourRgpd();
 
     construireRecapitulatif(panier, donnees);
     appliquerModePaiement(panier.total);
@@ -598,13 +1302,10 @@
       var field = radio.getAttribute('data-field');
       radio.name = field + '_' + pid;
     });
-    var naissance = champ(card, 'birthdate');
-    if (naissance && naissance.type === 'date') {
-      var aujourdhui = new Date();
-      naissance.max = aujourdhui.getFullYear() + '-' + ('0' + (aujourdhui.getMonth() + 1)).slice(-2) + '-' + ('0' + aujourdhui.getDate()).slice(-2);
-    }
     participantsEl.appendChild(card);
+    initialiserDateNaissance(card);
     initialiserSignature(card);
+    initialiserAnneeCarte(card);
     mettreAJourCarte(card);
     rafraichir();
     return card;
@@ -626,6 +1327,8 @@
     [
       'adresse', 'code_postal', 'ville',
       'responsable_prenom', 'responsable_nom',
+      'responsable_adresse', 'responsable_code_postal', 'responsable_ville',
+      'responsable_email', 'responsable_telephone',
       'urgence_nom', 'urgence_prenom', 'urgence_tel'
     ].forEach(function (nom) {
       var source = champ(premier, nom);
@@ -635,6 +1338,11 @@
         cible.classList.remove('is-invalid');
       }
     });
+    var sourceLien = champ(premier, 'urgence_lien_familial');
+    var cibleLien = champ(card, 'urgence_lien_familial');
+    if (sourceLien && cibleLien) {
+      cibleLien.value = sourceLien.value;
+    }
     rafraichir();
   }
 
@@ -671,7 +1379,8 @@
         erreurs.push('Date de naissance invalide.');
         marquerInvalide(naissanceEl);
       }
-      var mineur = dateValide && estJeune(naissance);
+      var anneeTarif = anneeCarte(card);
+      var mineur = dateValide && estJeune(naissance, anneeTarif);
       var majeur = dateValide && !mineur;
 
       var licencie = valeurRadio(card, 'licencie');
@@ -701,19 +1410,37 @@
         marquerInvalide(telEl);
       }
 
-      if (mineur) {
+      var assuranceEl = champ(card, 'assurance_notice');
+      if (!assuranceEl || !assuranceEl.checked) {
+        erreurs.push('Attestation de prise de connaissance de la notice d\'assurance obligatoire.');
+        marquerInvalide(assuranceEl);
+      }
+      if (navigue === '1') {
+        var reglementEl = champ(card, 'accepte_reglement');
+        if (!reglementEl || !reglementEl.checked) {
+          erreurs.push('Acceptation du règlement intérieur obligatoire.');
+          marquerInvalide(reglementEl);
+        }
+      }
+
+      var regateActif = navigue === '1' && mineur && valeurCase(card, 'regate');
+      if (mineur || regateActif) {
         var champsUrgence = [
           ['urgence_nom', 'Nom du contact d\'urgence'],
           ['urgence_prenom', 'Prénom du contact d\'urgence'],
           ['urgence_tel', 'Téléphone du contact d\'urgence']
         ];
+        var suffixeUrgence = mineur ? ' pour un mineur.' : ' pour la régate.';
         champsUrgence.forEach(function (paire) {
           var el = champ(card, paire[0]);
           if (!el || !String(el.value || '').trim()) {
-            erreurs.push(paire[1] + ' obligatoire pour un mineur.');
+            erreurs.push(paire[1] + ' obligatoire' + suffixeUrgence);
             marquerInvalide(el);
           }
         });
+      }
+
+      if (mineur) {
         var respNomEl = champ(card, 'responsable_nom');
         var respPrenomEl = champ(card, 'responsable_prenom');
         if (!String(respNomEl.value || '').trim()) {
@@ -724,19 +1451,85 @@
           erreurs.push('Prénom du responsable légal obligatoire pour un mineur.');
           marquerInvalide(respPrenomEl);
         }
+        [
+          ['responsable_adresse', 'Adresse du responsable légal'],
+          ['responsable_code_postal', 'Code postal du responsable légal'],
+          ['responsable_ville', 'Ville du responsable légal'],
+          ['responsable_telephone', 'Téléphone du responsable légal']
+        ].forEach(function (paire) {
+          var el = champ(card, paire[0]);
+          if (!el || !String(el.value || '').trim()) {
+            erreurs.push(paire[1] + ' obligatoire pour un mineur.');
+            marquerInvalide(el);
+          }
+        });
+        var respEmailEl = champ(card, 'responsable_email');
+        var respEmail = valeurTexte(card, 'responsable_email');
+        if (!respEmail) {
+          erreurs.push('E-mail du responsable légal obligatoire pour un mineur.');
+          marquerInvalide(respEmailEl);
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(respEmail)) {
+          erreurs.push('E-mail du responsable légal invalide.');
+          marquerInvalide(respEmailEl);
+        }
+        var soinsEl = champ(card, 'mineur_autorise_soins_urgence');
+        if (!soinsEl || !soinsEl.checked) {
+          erreurs.push('Autorisation d\'interventions et de soins médicaux d\'urgence obligatoire pour un mineur.');
+          marquerInvalide(soinsEl);
+        }
       }
 
-      var fileInput = champ(card, 'document');
-      var fichier = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
-      if (!fichier) {
-        erreurs.push('Certificat médical ou questionnaire santé obligatoire.');
-        marquerInvalide(fileInput);
-      } else if (fichier.size > 5 * 1024 * 1024) {
-        erreurs.push('Le document dépasse 5 Mo.');
-        marquerInvalide(fileInput);
-      } else if (!/\.(pdf|jpe?g|png)$/i.test(fichier.name || '')) {
-        erreurs.push('Format de document non accepté (PDF, JPG ou PNG).');
-        marquerInvalide(fileInput);
+      if (regateActif) {
+        [
+          ['centre_secu', 'Centre de sécurité sociale'],
+          ['numero_secu', 'Numéro de sécurité sociale'],
+          ['mutuelle_nom', 'Nom de la mutuelle'],
+          ['mutuelle_numero', 'Numéro de contrat de mutuelle']
+        ].forEach(function (paire) {
+          var el = champ(card, paire[0]);
+          if (!el || !String(el.value || '').trim()) {
+            erreurs.push(paire[1] + ' obligatoire pour la régate.');
+            marquerInvalide(el);
+          }
+        });
+
+        [
+          ['fiche_sanitaire', 'Fiche sanitaire de liaison'],
+          ['cni_responsable', 'Photocopie de la carte d\'identité du responsable légal']
+        ].forEach(function (paire) {
+          if (paire[0] === 'cni_responsable' && !mineur) {
+            return;
+          }
+          var el = champ(card, paire[0]);
+          var f = el && el.files && el.files[0] ? el.files[0] : null;
+          if (!f) {
+            erreurs.push(paire[1] + ' obligatoire pour la régate.');
+            marquerInvalide(el);
+          } else if (f.size > 5 * 1024 * 1024) {
+            erreurs.push(paire[1] + ' dépasse 5 Mo.');
+            marquerInvalide(el);
+          } else if (!/\.(pdf|jpe?g|png)$/i.test(f.name || '')) {
+            erreurs.push(paire[1] + ' : format non accepté (PDF, JPG ou PNG).');
+            marquerInvalide(el);
+          }
+        });
+
+        var casesRegate = [
+          ['regate_autorise_navigation', 'Autorisation d\'entraînement et de régate'],
+          ['regate_autorise_medical', 'Autorisation d\'intervention médicale'],
+          ['regate_autorise_transport', 'Autorisation de transport'],
+          ['regate_certifie_epi', 'Attestation de conformité de l\'E.P.I']
+        ];
+        casesRegate.forEach(function (paire) {
+          if (!mineur) {
+            return;
+          }
+          var el = champ(card, paire[0]);
+          if (!el || !el.checked) {
+            erreurs.push(paire[1] + ' obligatoire pour la régate.');
+            marquerInvalide(el);
+          }
+        });
       }
 
       if (!card._sig || !card._sig.dirty) {
@@ -822,8 +1615,28 @@
       p.urgence_nom = valeurTexte(card, 'urgence_nom');
       p.urgence_prenom = valeurTexte(card, 'urgence_prenom');
       p.urgence_tel = valeurTexte(card, 'urgence_tel');
+      p.urgence_lien_familial = valeurTexte(card, 'urgence_lien_familial');
       p.responsable_nom = valeurTexte(card, 'responsable_nom');
       p.responsable_prenom = valeurTexte(card, 'responsable_prenom');
+      p.responsable_adresse = valeurTexte(card, 'responsable_adresse');
+      p.responsable_code_postal = valeurTexte(card, 'responsable_code_postal');
+      p.responsable_ville = valeurTexte(card, 'responsable_ville');
+      p.responsable_email = valeurTexte(card, 'responsable_email');
+      p.responsable_telephone = valeurTexte(card, 'responsable_telephone');
+      if (p.navigue && p.regate) {
+        var naissanceIsoPartie = dateEnIso(p.birthdate);
+        var mineurPartie = !!naissanceIsoPartie && !dateFuture(naissanceIsoPartie) && estJeune(naissanceIsoPartie, p.annee);
+        p.centre_secu = valeurTexte(card, 'centre_secu');
+        p.numero_secu = valeurTexte(card, 'numero_secu');
+        p.mutuelle_nom = valeurTexte(card, 'mutuelle_nom');
+        p.mutuelle_numero = valeurTexte(card, 'mutuelle_numero');
+        if (mineurPartie) {
+          p.regate_autorise_navigation = valeurCase(card, 'regate_autorise_navigation');
+          p.regate_autorise_medical = valeurCase(card, 'regate_autorise_medical');
+          p.regate_autorise_transport = valeurCase(card, 'regate_autorise_transport');
+          p.regate_certifie_epi = valeurCase(card, 'regate_certifie_epi');
+        }
+      }
       p.signature = exporterSignature(card);
       return p;
     });
@@ -845,7 +1658,7 @@
     }
     window.ycrAdhesionRecaptchaReady = function () {
       recaptchaReady = true;
-      if (state.step === 2) {
+      if (state.step === 3) {
         afficherRecaptcha();
       }
     };
@@ -909,11 +1722,11 @@
       });
     }
     if (boatEl) {
-      var pct = etape === 0 ? 0 : etape === 1 ? 50 : 100;
+      var pct = Math.round(etape * 100 / 3);
       boatEl.style.left = pct + '%';
     }
     definirAlerte('');
-    if (etape === 2) {
+    if (etape === 3) {
       rafraichir();
       window.setTimeout(afficherRecaptcha, 30);
     }
@@ -949,7 +1762,7 @@
     if (!p.first_name && !p.last_name) {
       return;
     }
-    if (p.birthdate && estJeune(p.birthdate)) {
+    if (p.birthdate && estJeune(p.birthdate, p.annee)) {
       return;
     }
     first.value = p.first_name;
@@ -969,8 +1782,9 @@
     definirAlerte('');
     var okParticipants = validerParticipants();
     var okPayeur = validerPayeur();
+    var okAides = validerAides();
     var okRgpd = true;
-    if (rgpdEl && !rgpdEl.checked) {
+    if (unParticipantNavigue() && rgpdEl && !rgpdEl.checked) {
       okRgpd = false;
       marquerInvalide(rgpdEl);
     }
@@ -984,19 +1798,22 @@
     }
     var panier = rafraichir();
     var aAdhesion = panier.lignes.some(function (ligne) {
-      return ligne.type !== 'don';
+      return ligne.type !== 'don' && ligne.type.indexOf('aide_') !== 0;
     });
     var okPanier = panier.total > 0 && aAdhesion;
     if (!okPanier) {
-      definirAlerte('Votre panier est vide : ajoutez au moins une licence, une cotisation ou une prestation.');
+      var messagePanier = panier.aides && panier.aides.montant_cents > 0
+        ? 'Le montant des aides couvre la totalité du panier : contactez le club pour finaliser votre adhésion.'
+        : 'Votre panier est vide : ajoutez au moins une licence, une cotisation ou une prestation.';
+      definirAlerte(messagePanier);
     }
 
     var token = jetonRecaptcha();
     if (recaptchaKey && !token) {
-      afficherEtape(2);
+      afficherEtape(3);
       window.setTimeout(afficherRecaptcha, 50);
     }
-    if (!okParticipants || !okPayeur || !okRgpd || !okPanier || !don.valide) {
+    if (!okParticipants || !okPayeur || !okAides || !okRgpd || !okPanier || !don.valide) {
       if (!alertEl || alertEl.hidden) {
         definirAlerte('Merci de compléter les champs signalés avant de régler.');
       }
@@ -1009,6 +1826,7 @@
 
     var donnees = {
       payer: collecterPayeur(),
+      aides: aidesPourPanier(),
       participants: collecterParties(),
       payment_mode: modePaiementChoisi(),
       donation_cents: don.cents
@@ -1020,9 +1838,21 @@
       formData.append('g-recaptcha-response', token);
     }
     cards().forEach(function (card, i) {
-      var input = champ(card, 'document');
-      if (input && input.files && input.files[0]) {
-        formData.append('document_' + i, input.files[0], input.files[0].name);
+      if (valeurRadio(card, 'navigue') === '1' && valeurCase(card, 'regate')) {
+        var naissanceRegate = valeurTexte(card, 'birthdate');
+        var naissanceRegateIso = dateEnIso(naissanceRegate);
+        var mineurRegate = !!naissanceRegateIso && !dateFuture(naissanceRegateIso) && estJeune(naissanceRegateIso, anneeCarte(card));
+        if (!mineurRegate) {
+          return;
+        }
+        var ficheInput = champ(card, 'fiche_sanitaire');
+        if (ficheInput && ficheInput.files && ficheInput.files[0]) {
+          formData.append('fiche_sanitaire_' + i, ficheInput.files[0], ficheInput.files[0].name);
+        }
+        var cniInput = champ(card, 'cni_responsable');
+        if (cniInput && cniInput.files && cniInput.files[0]) {
+          formData.append('cni_responsable_' + i, cniInput.files[0], cniInput.files[0].name);
+        }
       }
     });
 
@@ -1083,6 +1913,11 @@
         return;
       }
       afficherEtape(2);
+    } else if (etapeActuelle === 2) {
+      if (!validerAides()) {
+        return;
+      }
+      afficherEtape(3);
     }
   }
 
@@ -1142,7 +1977,24 @@
   form.addEventListener('input', function (e) {
     if (e.target && e.target.id && e.target.id.indexOf('adh-payer-') === 0) {
       e.target.classList.remove('is-invalid');
-      if (state.step === 2) {
+      if (state.step === 3) {
+        rafraichir();
+      }
+    }
+    if (e.target && (e.target.id === 'adh-atouts-numero' || e.target.id === 'adh-atouts-code' || e.target.id === 'adh-pass-sport-numero')) {
+      e.target.classList.remove('is-invalid');
+      if (e.target.id === 'adh-atouts-numero' || e.target.id === 'adh-atouts-code') {
+        var atoutsErrorEl = document.getElementById('adh-atouts-error');
+        if (atoutsErrorEl) {
+          atoutsErrorEl.hidden = true;
+        }
+      } else {
+        var passErrorEl = document.getElementById('adh-pass-sport-error');
+        if (passErrorEl) {
+          passErrorEl.hidden = true;
+        }
+      }
+      if (state.step === 3) {
         rafraichir();
       }
     }
@@ -1171,6 +2023,11 @@
   });
 
   form.addEventListener('change', function (e) {
+    if (e.target && (e.target.id === 'adh-atouts-active' || e.target.id === 'adh-pass-sport-active')) {
+      mettreAJourChampsAides();
+      rafraichir();
+      return;
+    }
     if (e.target && e.target.name === 'adh_payment_mode') {
       rafraichir();
     }
@@ -1178,7 +2035,7 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (state.step < 2) {
+    if (state.step < 3) {
       etapeSuivante(state.step);
       return;
     }
@@ -1225,6 +2082,19 @@
     });
   }
 
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest || !e.target.closest('[data-datepicker]')) {
+      fermerDatepickers(null);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      fermerDatepickers(null);
+    }
+  });
+
+  mettreAJourChampsAides();
   ajouterParticipant();
   afficherEtape(0);
   chargerRecaptcha();

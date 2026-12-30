@@ -36,11 +36,69 @@ function ycr_adhesion_storage_dir(): string
     return $dir;
 }
 
-function ycr_adhesion_annee(): int
+function ycr_adhesion_date_reference(?DateTimeImmutable $date = null): DateTimeImmutable
+{
+    $fuseau = new DateTimeZone('Europe/Paris');
+    if ($date !== null) {
+        return $date->setTimezone($fuseau);
+    }
+    $config = ycr_adhesion_config();
+    $reference = trim((string) ($config['adhesion_date_reference'] ?? ''));
+    if ($reference !== '') {
+        try {
+            return (new DateTimeImmutable($reference, $fuseau))->setTimezone($fuseau);
+        } catch (Throwable $e) {
+            // Une date de référence invalide est ignorée.
+        }
+    }
+    return new DateTimeImmutable('now', $fuseau);
+}
+
+function ycr_adhesion_annee(?DateTimeImmutable $date = null): int
 {
     $config = ycr_adhesion_config();
     $annee = (int) ($config['adhesion_annee'] ?? 0);
-    return $annee > 2000 ? $annee : (int) date('Y');
+    return $annee > 2000 ? $annee : (int) ycr_adhesion_date_reference($date)->format('Y');
+}
+
+function ycr_adhesion_annees_disponibles(?DateTimeImmutable $date = null): array
+{
+    $reference = ycr_adhesion_date_reference($date);
+    $anneeBase = ycr_adhesion_annee($reference);
+    $annees = [$anneeBase];
+    if ($reference->format('Y-m-d') >= sprintf('%04d-11-01', $anneeBase)) {
+        $annees[] = $anneeBase + 1;
+    }
+    return $annees;
+}
+
+function ycr_adhesion_annee_choisie($valeur, ?DateTimeImmutable $date = null, ?array &$erreurs = null): int
+{
+    $disponibles = ycr_adhesion_annees_disponibles($date);
+    $parDefaut = $disponibles[count($disponibles) - 1];
+    if ($valeur === null || $valeur === '') {
+        return $parDefaut;
+    }
+    $annee = is_int($valeur) ? $valeur : (is_string($valeur) && ctype_digit(trim($valeur)) ? (int) trim($valeur) : 0);
+    if (!in_array($annee, $disponibles, true)) {
+        if ($erreurs !== null) {
+            $erreurs[] = 'Année de renouvellement invalide.';
+        }
+        return $parDefaut;
+    }
+    return $annee;
+}
+
+function ycr_adhesion_taux_reduction(int $annee, ?DateTimeImmutable $date = null): int
+{
+    $reference = ycr_adhesion_date_reference($date)->format('Y-m-d');
+    if ($reference >= sprintf('%04d-11-01', $annee)) {
+        return 80;
+    }
+    if ($reference >= sprintf('%04d-09-01', $annee)) {
+        return 50;
+    }
+    return 0;
 }
 
 function ycr_adhesion_site_url(): string
@@ -168,7 +226,7 @@ function ycr_adhesion_libelle_licencie(string $valeur): string
     return 'Non';
 }
 
-function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee, array &$erreurs): array
+function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee, array &$erreurs, ?DateTimeImmutable $date = null): array
 {
     $nom = ycr_adhesion_texte($brut['last_name'] ?? '', 100);
     $prenom = ycr_adhesion_texte($brut['first_name'] ?? '', 100);
@@ -187,11 +245,42 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
     $urgenceNom = ycr_adhesion_texte($brut['urgence_nom'] ?? '', 100);
     $urgencePrenom = ycr_adhesion_texte($brut['urgence_prenom'] ?? '', 100);
     $urgenceTel = ycr_adhesion_texte($brut['urgence_tel'] ?? '', 30);
+    $lienBrut = $brut['urgence_lien_familial'] ?? '';
+    if (is_bool($lienBrut)) {
+        $urgenceLienFamilial = $lienBrut ? 'Oui' : '';
+    } else {
+        $urgenceLienFamilial = ycr_adhesion_texte($lienBrut, 100);
+    }
     $respNom = ycr_adhesion_texte($brut['responsable_nom'] ?? '', 100);
     $respPrenom = ycr_adhesion_texte($brut['responsable_prenom'] ?? '', 100);
-    $droitImage = ycr_adhesion_bool($brut['droit_image'] ?? false);
+    $respAdresse = ycr_adhesion_texte($brut['responsable_adresse'] ?? '', 200);
+    $respCodePostal = ycr_adhesion_texte($brut['responsable_code_postal'] ?? '', 12);
+    $respVille = ycr_adhesion_texte($brut['responsable_ville'] ?? '', 100);
+    $respEmail = ycr_adhesion_texte($brut['responsable_email'] ?? '', 190);
+    $respTelephone = ycr_adhesion_texte($brut['responsable_telephone'] ?? '', 30);
+    $droitImage = $navigue && ycr_adhesion_bool($brut['droit_image'] ?? false);
+    $assuranceNotice = ycr_adhesion_bool($brut['assurance_notice'] ?? false);
+    $accepteReglement = $navigue && ycr_adhesion_bool($brut['accepte_reglement'] ?? false);
+    $mineurAutoriseSoinsUrgence = ycr_adhesion_bool($brut['mineur_autorise_soins_urgence'] ?? false);
+    $mineurAutoriseSortieSeul = $navigue && ycr_adhesion_bool($brut['mineur_autorise_sortie_seul'] ?? false);
 
     $prefixe = 'Participant ' . ($index + 1) . ' : ';
+    $anneesDisponibles = ycr_adhesion_annees_disponibles($date);
+    $anneeDemandee = $brut['annee'] ?? null;
+    if ($anneeDemandee === null || $anneeDemandee === '') {
+        $annee = ycr_adhesion_annee_choisie(null, $date);
+    } else {
+        $anneeNormalisee = is_int($anneeDemandee)
+            ? $anneeDemandee
+            : (is_string($anneeDemandee) && ctype_digit(trim($anneeDemandee)) ? (int) trim($anneeDemandee) : 0);
+        if (in_array($anneeNormalisee, $anneesDisponibles, true)) {
+            $annee = $anneeNormalisee;
+        } else {
+            $erreurs[] = $prefixe . 'année de renouvellement invalide.';
+            $annee = ycr_adhesion_annee_choisie(null, $date);
+        }
+    }
+    $dateValidation = ycr_adhesion_date_reference($date)->format('Y-m-d');
     if ($nom === '') {
         $erreurs[] = $prefixe . 'nom obligatoire.';
     }
@@ -203,7 +292,7 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
         $erreurs[] = $prefixe . 'date de naissance invalide.';
     } else {
         $ts = strtotime($naissance . ' 00:00:00');
-        if ($ts === false || $naissance > date('Y-m-d') || (int) substr($naissance, 0, 4) < 1900) {
+        if ($ts === false || $naissance > $dateValidation || (int) substr($naissance, 0, 4) < 1900) {
             $dateValide = false;
             $erreurs[] = $prefixe . 'date de naissance invalide.';
         }
@@ -223,28 +312,94 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
     if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $erreurs[] = $prefixe . 'adresse e-mail invalide.';
     }
+    if (!$assuranceNotice) {
+        $erreurs[] = $prefixe . 'attestation de prise de connaissance de la notice d\'assurance obligatoire.';
+    }
+    if ($navigue && !$accepteReglement) {
+        $erreurs[] = $prefixe . 'acceptation du règlement intérieur obligatoire.';
+    }
 
     $mineur = $dateValide && ycr_adhesion_est_jeune($naissance, $annee);
     $majeur = $dateValide && !$mineur;
+    $regate = $mineur && $navigue && ycr_adhesion_bool($brut['regate'] ?? false);
+    $centreSecu = $regate ? ycr_adhesion_texte($brut['centre_secu'] ?? '', 150) : '';
+    $numeroSecu = $regate ? ycr_adhesion_texte($brut['numero_secu'] ?? '', 30) : '';
+    $mutuelleNom = $regate ? ycr_adhesion_texte($brut['mutuelle_nom'] ?? '', 150) : '';
+    $mutuelleNumero = $regate ? ycr_adhesion_texte($brut['mutuelle_numero'] ?? '', 100) : '';
+    $regateAutoriseNavigation = $regate && ycr_adhesion_bool($brut['regate_autorise_navigation'] ?? false);
+    $regateAutoriseMedical = $regate && ycr_adhesion_bool($brut['regate_autorise_medical'] ?? false);
+    $regateAutoriseTransport = $regate && ycr_adhesion_bool($brut['regate_autorise_transport'] ?? false);
+    $regateCertifieEpi = $regate && ycr_adhesion_bool($brut['regate_certifie_epi'] ?? false);
     if ($majeur && $telephone === '') {
         $erreurs[] = $prefixe . 'téléphone obligatoire.';
     }
     if ($majeur && $email === '') {
         $erreurs[] = $prefixe . 'adresse e-mail obligatoire.';
     }
-    if ($mineur) {
+    if ($mineur || $regate) {
+        $suffixeUrgence = $mineur ? ' pour un mineur.' : ' pour la régate.';
         if ($urgenceNom === '' || $urgencePrenom === '') {
-            $erreurs[] = $prefixe . 'personne à contacter en cas d\'urgence obligatoire pour un mineur.';
+            $erreurs[] = $prefixe . 'personne à contacter en cas d\'urgence obligatoire' . $suffixeUrgence;
         }
         if ($urgenceTel === '') {
-            $erreurs[] = $prefixe . 'téléphone de la personne à contacter en cas d\'urgence obligatoire pour un mineur.';
+            $erreurs[] = $prefixe . 'téléphone de la personne à contacter en cas d\'urgence obligatoire' . $suffixeUrgence;
         }
+    }
+    if ($mineur) {
         if ($respNom === '' || $respPrenom === '') {
             $erreurs[] = $prefixe . 'nom et prénom du responsable légal obligatoires pour un mineur.';
+        }
+        if ($respAdresse === '') {
+            $erreurs[] = $prefixe . 'adresse du responsable légal obligatoire pour un mineur.';
+        }
+        if ($respCodePostal === '') {
+            $erreurs[] = $prefixe . 'code postal du responsable légal obligatoire pour un mineur.';
+        }
+        if ($respVille === '') {
+            $erreurs[] = $prefixe . 'ville du responsable légal obligatoire pour un mineur.';
+        }
+        if ($respEmail === '') {
+            $erreurs[] = $prefixe . 'adresse e-mail du responsable légal obligatoire pour un mineur.';
+        } elseif (!filter_var($respEmail, FILTER_VALIDATE_EMAIL)) {
+            $erreurs[] = $prefixe . 'adresse e-mail du responsable légal invalide.';
+        }
+        if ($respTelephone === '') {
+            $erreurs[] = $prefixe . 'téléphone du responsable légal obligatoire pour un mineur.';
+        }
+        if (!$mineurAutoriseSoinsUrgence) {
+            $erreurs[] = $prefixe . 'autorisation d\'interventions et de soins médicaux d\'urgence obligatoire pour un mineur.';
+        }
+    }
+
+    if ($regate) {
+        if ($centreSecu === '') {
+            $erreurs[] = $prefixe . 'centre de sécurité sociale obligatoire pour la régate.';
+        }
+        if ($numeroSecu === '') {
+            $erreurs[] = $prefixe . 'numéro de sécurité sociale obligatoire pour la régate.';
+        }
+        if ($mutuelleNom === '') {
+            $erreurs[] = $prefixe . 'nom de la mutuelle obligatoire pour la régate.';
+        }
+        if ($mutuelleNumero === '') {
+            $erreurs[] = $prefixe . 'numéro de contrat de mutuelle obligatoire pour la régate.';
+        }
+        if ($mineur && !$regateAutoriseNavigation) {
+            $erreurs[] = $prefixe . 'autorisation d\'entraînement et de régate obligatoire.';
+        }
+        if ($mineur && !$regateAutoriseMedical) {
+            $erreurs[] = $prefixe . 'autorisation d\'intervention médicale obligatoire pour la régate.';
+        }
+        if ($mineur && !$regateAutoriseTransport) {
+            $erreurs[] = $prefixe . 'autorisation de transport obligatoire pour la régate.';
+        }
+        if ($mineur && !$regateCertifieEpi) {
+            $erreurs[] = $prefixe . 'attestation de conformité de l\'E.P.I obligatoire pour la régate.';
         }
     }
 
     return [
+        'annee' => $annee,
         'first_name' => $prenom,
         'last_name' => $nom,
         'birthdate' => $naissance,
@@ -254,6 +409,15 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
         'ecole_voile' => $ecole,
         'senior_semestre_1' => $senior1,
         'senior_semestre_2' => $senior2,
+        'regate' => $regate,
+        'centre_secu' => $centreSecu,
+        'numero_secu' => $numeroSecu,
+        'mutuelle_nom' => $mutuelleNom,
+        'mutuelle_numero' => $mutuelleNumero,
+        'regate_autorise_navigation' => $mineur && $regateAutoriseNavigation,
+        'regate_autorise_medical' => $mineur && $regateAutoriseMedical,
+        'regate_autorise_transport' => $mineur && $regateAutoriseTransport,
+        'regate_certifie_epi' => $mineur && $regateCertifieEpi,
         'adresse' => $adresse,
         'code_postal' => $cp,
         'ville' => $ville,
@@ -262,9 +426,19 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
         'urgence_nom' => $urgenceNom,
         'urgence_prenom' => $urgencePrenom,
         'urgence_tel' => $urgenceTel,
+        'urgence_lien_familial' => $urgenceLienFamilial,
         'responsable_nom' => $mineur ? $respNom : '',
         'responsable_prenom' => $mineur ? $respPrenom : '',
+        'responsable_adresse' => $mineur ? $respAdresse : '',
+        'responsable_code_postal' => $mineur ? $respCodePostal : '',
+        'responsable_ville' => $mineur ? $respVille : '',
+        'responsable_email' => $mineur ? $respEmail : '',
+        'responsable_telephone' => $mineur ? $respTelephone : '',
         'mineur' => $mineur,
+        'assurance_notice' => $assuranceNotice,
+        'accepte_reglement' => $accepteReglement,
+        'mineur_autorise_soins_urgence' => $mineur && $mineurAutoriseSoinsUrgence,
+        'mineur_autorise_sortie_seul' => $mineur && $mineurAutoriseSortieSeul,
         'droit_image' => $droitImage,
     ];
 }
@@ -315,54 +489,191 @@ function ycr_adhesion_normaliser_don($valeur, array &$erreurs): int
 }
 
 /**
+ * Catalogue des aides externes acceptées sur le panier.
+ */
+function ycr_adhesion_aides_catalogue(): array
+{
+    return [
+        'atouts_normandie' => [
+            'libelle' => 'Aide Atouts Normandie',
+            'montant_cents' => 3000,
+            'regex_numero' => '/^[A-Z]{2}[0-9]{5}[A-Z]{3}$/',
+            'regex_code' => '/^[0-9]{4}$/',
+        ],
+        'pass_sport' => [
+            'libelle' => 'Aide Pass Sport',
+            'montant_cents' => 5000,
+            'regex_numero' => '/^(?:[0-9]{2}|YY)-[A-Z]{4}-[A-Z]{4}$/',
+        ],
+    ];
+}
+
+/**
+ * Valide et normalise les aides facultatives saisies sur la commande.
+ */
+function ycr_adhesion_normaliser_aides($brut, array &$erreurs): array
+{
+    $aides = [
+        'atouts_normandie' => null,
+        'pass_sport' => null,
+    ];
+    if ($brut === null || $brut === '') {
+        return $aides;
+    }
+    if (!is_array($brut)) {
+        $erreurs[] = 'Aides : données invalides.';
+        return $aides;
+    }
+
+    $atoutsBrut = $brut['atouts_normandie'] ?? null;
+    if (is_array($atoutsBrut)) {
+        $atoutsNumero = strtoupper(trim((string) ($atoutsBrut['numero'] ?? '')));
+        $atoutsCode = trim((string) ($atoutsBrut['code'] ?? ''));
+        if ($atoutsNumero !== '' || $atoutsCode !== '') {
+            $atoutsValide = true;
+            if ($atoutsNumero === '') {
+                $erreurs[] = 'Atouts Normandie : numéro obligatoire lorsque le code à 4 chiffres est renseigné.';
+                $atoutsValide = false;
+            } elseif (!preg_match(ycr_adhesion_aides_catalogue()['atouts_normandie']['regex_numero'], $atoutsNumero)) {
+                $erreurs[] = 'Atouts Normandie : numéro invalide (2 lettres, 5 chiffres, 3 lettres).';
+                $atoutsValide = false;
+            }
+            if ($atoutsCode === '') {
+                $erreurs[] = 'Atouts Normandie : code à 4 chiffres obligatoire lorsque le numéro est renseigné.';
+                $atoutsValide = false;
+            } elseif (!preg_match(ycr_adhesion_aides_catalogue()['atouts_normandie']['regex_code'], $atoutsCode)) {
+                $erreurs[] = 'Atouts Normandie : code à 4 chiffres invalide.';
+                $atoutsValide = false;
+            }
+            if ($atoutsValide) {
+                $aides['atouts_normandie'] = [
+                    'numero' => $atoutsNumero,
+                    'code' => $atoutsCode,
+                ];
+            }
+        }
+    } elseif ($atoutsBrut !== null && $atoutsBrut !== '') {
+        $erreurs[] = 'Atouts Normandie : données invalides.';
+    }
+
+    $passBrut = $brut['pass_sport'] ?? null;
+    if (is_array($passBrut)) {
+        $passNumero = strtoupper(trim((string) ($passBrut['numero'] ?? '')));
+        if ($passNumero !== '') {
+            if (!preg_match(ycr_adhesion_aides_catalogue()['pass_sport']['regex_numero'], $passNumero)) {
+                $erreurs[] = 'Pass Sport : numéro invalide (format attendu : YY-XXXX-XXXX, par exemple 26-ABCD-EFGH).';
+            } else {
+                $aides['pass_sport'] = ['numero' => $passNumero];
+            }
+        }
+    } elseif ($passBrut !== null && $passBrut !== '') {
+        $erreurs[] = 'Pass Sport : données invalides.';
+    }
+
+    return $aides;
+}
+
+/**
  * Calcule le panier complet (montants en centimes) à partir des participants normalisés.
  */
-function ycr_adhesion_calculer_panier(array $participants, int $annee, int $donCents = 0): array
+function ycr_adhesion_calculer_panier(array $participants, int $annee, int $donCents = 0, ?DateTimeImmutable $date = null, array $aides = []): array
 {
     $t = ycr_adhesion_tarifs_cents();
+    $dateReference = ycr_adhesion_date_reference($date);
+    $typesReduits = [
+        'cotisation' => true,
+        'cotisation_familiale' => true,
+        'ecole' => true,
+        'ecole_familiale' => true,
+        'senior' => true,
+    ];
     $navigants = 0;
     $ecoliens = 0;
+    $groupes = [];
     foreach ($participants as $p) {
         if (!empty($p['navigue'])) {
             $navigants++;
+            $anneeParticipant = (int) ($p['annee'] ?? $annee);
+            if (!isset($groupes[$anneeParticipant])) {
+                $groupes[$anneeParticipant] = ['navigants' => 0, 'ecoliens' => 0];
+            }
+            $groupes[$anneeParticipant]['navigants']++;
             if (!empty($p['ecole_voile'])) {
                 $ecoliens++;
+                $groupes[$anneeParticipant]['ecoliens']++;
             }
         }
     }
-    $familleCotisation = $navigants >= 3;
-    $familleEcole = $ecoliens >= 3;
-    $lignes = [];
-
-    foreach ($participants as $i => $p) {
-        $nomComplet = trim(($p['first_name'] ?? '') . ' ' . ($p['last_name'] ?? ''));
-        $jeune = ycr_adhesion_est_jeune((string) ($p['birthdate'] ?? ''), $annee);
-
-        if (($p['licencie'] ?? '') === 'non') {
-            $lignes[] = [
-                'type' => 'licence',
-                'participant' => $i,
-                'libelle' => ($jeune ? 'Licence annuelle jeune' : 'Licence annuelle adulte') . ($nomComplet !== '' ? ' — ' . $nomComplet : ''),
-                'montant_cents' => $jeune ? $t['licence_jeune'] : $t['licence_adulte'],
-            ];
+    ksort($groupes);
+    $familleCotisation = false;
+    $familleEcole = false;
+    foreach ($groupes as $groupe) {
+        if ($groupe['navigants'] >= 3) {
+            $familleCotisation = true;
         }
-
-        if (!empty($p['navigue'])) {
-            if (!$familleCotisation) {
-                $lignes[] = [
-                    'type' => 'cotisation',
-                    'participant' => $i,
-                    'libelle' => 'Cotisation individuelle voile' . ($nomComplet !== '' ? ' — ' . $nomComplet : ''),
-                    'montant_cents' => $t['cotisation_individuelle'],
+        if ($groupe['ecoliens'] >= 3) {
+            $familleEcole = true;
+        }
+    }
+    $lignes = [];
+    $reductions = [];
+    $ajouter = function (string $type, $participant, string $libelle, int $montantPlein, int $anneeLigne, bool $eligible = true) use (&$lignes, &$reductions, $dateReference, $typesReduits) {
+        $reduction = ($eligible && isset($typesReduits[$type]))
+            ? ycr_adhesion_taux_reduction($anneeLigne, $dateReference)
+            : 0;
+        $tauxDuTarif = 100 - $reduction;
+        $montant = $montantPlein;
+        if ($reduction > 0) {
+            $montant = (int) round($montantPlein * $tauxDuTarif / 100);
+            $libelle .= ' — tarif réduit ' . $tauxDuTarif . ' %';
+            if (!isset($reductions[$anneeLigne])) {
+                $reductions[$anneeLigne] = [
+                    'annee' => $anneeLigne,
+                    'pourcentage' => $reduction,
+                    'taux_du_tarif' => $tauxDuTarif,
+                    'date_reference' => $dateReference->format('Y-m-d'),
+                    'libelle' => 'Réduction fin de saison ' . $anneeLigne . ' : vous réglez ' . $tauxDuTarif . ' % du tarif de la cotisation et des prestations.',
                 ];
             }
-            if (!empty($p['ecole_voile']) && !$familleEcole) {
-                $lignes[] = [
-                    'type' => 'ecole',
-                    'participant' => $i,
-                    'libelle' => 'École de voile — prestation annuelle' . ($nomComplet !== '' ? ' — ' . $nomComplet : ''),
-                    'montant_cents' => $t['ecole_individuelle'],
-                ];
+        }
+        $lignes[] = [
+            'type' => $type,
+            'participant' => $participant,
+            'annee' => $anneeLigne,
+            'libelle' => $libelle,
+            'montant_cents' => $montant,
+            'montant_plein_cents' => $montantPlein,
+            'reduction_pourcentage' => $reduction,
+        ];
+    };
+
+    foreach ($participants as $i => $p) {
+        $anneeParticipant = (int) ($p['annee'] ?? $annee);
+        $groupe = $groupes[$anneeParticipant] ?? ['navigants' => 0, 'ecoliens' => 0];
+        $familleCotisationAnnee = $groupe['navigants'] >= 3;
+        $familleEcoleAnnee = $groupe['ecoliens'] >= 3;
+        $nomComplet = trim(($p['first_name'] ?? '') . ' ' . ($p['last_name'] ?? ''));
+        $suffixe = $nomComplet !== '' ? ' — ' . $nomComplet : '';
+        $jeune = ycr_adhesion_est_jeune((string) ($p['birthdate'] ?? ''), $anneeParticipant);
+        $cotisant = !empty($p['navigue']);
+
+        if (($p['licencie'] ?? '') === 'non') {
+            $ajouter(
+                'licence',
+                $i,
+                ($jeune ? 'Licence annuelle jeune' : 'Licence annuelle adulte') . ' ' . $anneeParticipant . $suffixe,
+                $jeune ? $t['licence_jeune'] : $t['licence_adulte'],
+                $anneeParticipant,
+                false
+            );
+        }
+
+        if ($cotisant) {
+            if (!$familleCotisationAnnee) {
+                $ajouter('cotisation', $i, 'Cotisation individuelle voile ' . $anneeParticipant . $suffixe, $t['cotisation_individuelle'], $anneeParticipant);
+            }
+            if (!empty($p['ecole_voile']) && !$familleEcoleAnnee) {
+                $ajouter('ecole', $i, 'École de voile (samedi ou mercredi) — prestation annuelle ' . $anneeParticipant . $suffixe, $t['ecole_individuelle'], $anneeParticipant);
             }
             $semestres = [];
             if (!empty($p['senior_semestre_1'])) {
@@ -372,45 +683,27 @@ function ycr_adhesion_calculer_panier(array $participants, int $annee, int $donC
                 $semestres[] = '2nd semestre';
             }
             if ($semestres) {
-                $lignes[] = [
-                    'type' => 'senior',
-                    'participant' => $i,
-                    'libelle' => 'Voile sénior — ' . implode(' et ', $semestres) . ($nomComplet !== '' ? ' — ' . $nomComplet : ''),
-                    'montant_cents' => $t['senior_semestre'] * count($semestres),
-                ];
+                $ajouter('senior', $i, 'Voile sénior ' . $anneeParticipant . ' — ' . implode(' et ', $semestres) . $suffixe, $t['senior_semestre'] * count($semestres), $anneeParticipant);
             }
         }
     }
 
-    if ($familleCotisation) {
-        $lignes[] = [
-            'type' => 'cotisation_familiale',
-            'participant' => null,
-            'libelle' => 'Cotisation familiale voile (3 personnes ou plus)',
-            'montant_cents' => $t['cotisation_familiale'],
-        ];
-    }
-    if ($familleEcole) {
-        $lignes[] = [
-            'type' => 'ecole_familiale',
-            'participant' => null,
-            'libelle' => 'École de voile — prestation familiale (3 personnes ou plus)',
-            'montant_cents' => $t['ecole_familiale'],
-        ];
+    foreach ($groupes as $anneeGroupe => $groupe) {
+        if ($groupe['navigants'] >= 3) {
+            $ajouter('cotisation_familiale', null, 'Cotisation familiale voile ' . $anneeGroupe . ' (3 personnes ou plus)', $t['cotisation_familiale'], (int) $anneeGroupe, $groupe['navigants'] > 0);
+        }
+        if ($groupe['ecoliens'] >= 3) {
+            $ajouter('ecole_familiale', null, 'École de voile ' . $anneeGroupe . ' — prestation familiale (3 personnes ou plus)', $t['ecole_familiale'], (int) $anneeGroupe, $groupe['ecoliens'] > 0);
+        }
     }
     if ($donCents > 0) {
-        $lignes[] = [
-            'type' => 'don',
-            'participant' => null,
-            'libelle' => 'Don supplémentaire au club',
-            'montant_cents' => $donCents,
-        ];
+        $ajouter('don', null, 'Don supplémentaire au club', $donCents, $annee, false);
     }
 
-    $total = 0;
+    $totalAvantAides = 0;
     $sousTotaux = [];
     foreach ($lignes as $ligne) {
-        $total += (int) $ligne['montant_cents'];
+        $totalAvantAides += (int) $ligne['montant_cents'];
         $type = $ligne['type'];
         if (!isset($sousTotaux[$type])) {
             $sousTotaux[$type] = 0;
@@ -418,16 +711,95 @@ function ycr_adhesion_calculer_panier(array $participants, int $annee, int $donC
         $sousTotaux[$type] += (int) $ligne['montant_cents'];
     }
 
+    $catalogueAides = ycr_adhesion_aides_catalogue();
+    $aidesAppliquees = [
+        'atouts_normandie' => null,
+        'pass_sport' => null,
+        'montant_nominal_cents' => 0,
+        'montant_cents' => 0,
+    ];
+    $resteEligible = max(0, $totalAvantAides - ($donCents > 0 ? $donCents : 0));
+    foreach (['atouts_normandie', 'pass_sport'] as $cleAide) {
+        if (empty($aides[$cleAide]) || !is_array($aides[$cleAide])) {
+            continue;
+        }
+        $catalogue = $catalogueAides[$cleAide];
+        $nominal = (int) $catalogue['montant_cents'];
+        $applique = min($nominal, $resteEligible);
+        $detail = $aides[$cleAide];
+        $detail['montant_nominal_cents'] = $nominal;
+        $detail['montant_cents'] = $applique;
+        $aidesAppliquees[$cleAide] = $detail;
+        $aidesAppliquees['montant_nominal_cents'] += $nominal;
+        $aidesAppliquees['montant_cents'] += $applique;
+        if ($applique > 0) {
+            $libelleAide = $catalogue['libelle'] . ($applique < $nominal ? ' (plafonnée au panier)' : '');
+            $lignes[] = [
+                'type' => 'aide_' . $cleAide,
+                'participant' => null,
+                'libelle' => $libelleAide,
+                'montant_cents' => -$applique,
+                'montant_plein_cents' => -$applique,
+                'annee' => null,
+                'reduction_pourcentage' => 0,
+            ];
+            $sousTotaux['aide_' . $cleAide] = -$applique;
+        }
+        $resteEligible -= $applique;
+    }
+
+    $total = $totalAvantAides - $aidesAppliquees['montant_cents'];
+    ksort($reductions);
+
     return [
         'lignes' => $lignes,
         'total_cents' => $total,
+        'total_avant_aides_cents' => $totalAvantAides,
         'famille_cotisation' => $familleCotisation,
         'famille_ecole' => $familleEcole,
         'navigants' => $navigants,
         'ecoliens' => $ecoliens,
+        'annees' => array_map('intval', array_keys($groupes)),
         'don_cents' => $donCents > 0 ? $donCents : 0,
         'sous_totaux' => $sousTotaux,
+        'date_reference' => $dateReference->format('Y-m-d'),
+        'reductions' => array_values($reductions),
+        'aides' => $aidesAppliquees,
     ];
+}
+
+function ycr_adhesion_annees_order(array $order): array
+{
+    $annees = [];
+    foreach (($order['participants'] ?? []) as $participant) {
+        if (is_array($participant)) {
+            $annee = (int) ($participant['annee'] ?? $order['year'] ?? 0);
+            if ($annee > 0) {
+                $annees[$annee] = $annee;
+            }
+        }
+    }
+    if (!$annees && !empty($order['year'])) {
+        $annees[(int) $order['year']] = (int) $order['year'];
+    }
+    sort($annees);
+    return array_values($annees);
+}
+
+function ycr_adhesion_libelle_annees_order(array $order): string
+{
+    $annees = ycr_adhesion_annees_order($order);
+    return $annees ? implode(' / ', array_map('strval', $annees)) : '';
+}
+
+function ycr_adhesion_mutuelle_champs(array $participant): array
+{
+    $nom = trim((string) ($participant['mutuelle_nom'] ?? ''));
+    $numero = trim((string) ($participant['mutuelle_numero'] ?? ''));
+    if ($nom === '' && $numero === '') {
+        $nom = trim((string) ($participant['mutuelle'] ?? ''));
+    }
+    return [$nom, $numero];
 }
 
 function ycr_adhesion_date_echeance(DateTimeImmutable $depart, int $mois): string
@@ -584,25 +956,65 @@ function ycr_adhesion_enregistrer_signature(string $orderDir, int $index, string
     return $relatif;
 }
 
-function ycr_adhesion_enregistrer_document(array $fichier, string $orderDir, int $index): array
+function ycr_adhesion_document_slots(): array
 {
+    return [
+        'document' => [
+            'label' => 'Certificat médical ou questionnaire santé',
+            'prefix' => 'document',
+        ],
+        'fiche_sanitaire' => [
+            'label' => 'Fiche sanitaire de liaison',
+            'prefix' => 'fiche-sanitaire',
+        ],
+        'cni_responsable' => [
+            'label' => 'Photocopie de la carte d\'identité du responsable légal',
+            'prefix' => 'cni-responsable',
+        ],
+    ];
+}
+
+function ycr_adhesion_document_du_participant(array $participant, string $slot): ?array
+{
+    $document = $slot === 'document'
+        ? ($participant['document'] ?? null)
+        : ($participant['regate_documents'][$slot] ?? null);
+    return is_array($document) && !empty($document['file']) ? $document : null;
+}
+
+function ycr_adhesion_enregistrer_document(array $fichier, string $orderDir, int $index, string $slot = 'document'): array
+{
+    $slots = ycr_adhesion_document_slots();
+    if (!isset($slots[$slot])) {
+        throw new YcrAdhesionErreur('Document invalide.');
+    }
+    $libelle = $slots[$slot]['label'];
+    $principal = $slot === 'document';
     $max = 5 * 1024 * 1024;
     if (!isset($fichier['error']) || is_array($fichier['error'])) {
-        throw new YcrAdhesionErreur('Document manquant pour le participant ' . ($index + 1) . '.');
+        throw new YcrAdhesionErreur($principal
+            ? 'Document manquant pour le participant ' . ($index + 1) . '.'
+            : $libelle . ' obligatoire pour le participant ' . ($index + 1) . '.');
     }
     if ((int) $fichier['error'] === UPLOAD_ERR_NO_FILE) {
-        throw new YcrAdhesionErreur('Certificat médical ou questionnaire santé obligatoire pour le participant ' . ($index + 1) . '.');
+        throw new YcrAdhesionErreur($libelle . ' obligatoire pour le participant ' . ($index + 1) . '.');
     }
     if ((int) $fichier['error'] !== UPLOAD_ERR_OK) {
-        throw new YcrAdhesionErreur('Le document du participant ' . ($index + 1) . ' n\'a pas pu être transféré (taille maximale : 5 Mo).');
+        throw new YcrAdhesionErreur($principal
+            ? 'Le document du participant ' . ($index + 1) . ' n\'a pas pu être transféré (taille maximale : 5 Mo).'
+            : 'Le fichier « ' . $libelle . ' » du participant ' . ($index + 1) . ' n\'a pas pu être transféré (taille maximale : 5 Mo).');
     }
     $tmp = (string) ($fichier['tmp_name'] ?? '');
     if ($tmp === '' || !is_uploaded_file($tmp)) {
-        throw new YcrAdhesionErreur('Document invalide pour le participant ' . ($index + 1) . '.');
+        throw new YcrAdhesionErreur($principal
+            ? 'Document invalide pour le participant ' . ($index + 1) . '.'
+            : 'Fichier « ' . $libelle . ' » invalide pour le participant ' . ($index + 1) . '.');
     }
     $taille = (int) ($fichier['size'] ?? 0);
     if ($taille <= 0 || $taille > $max) {
-        throw new YcrAdhesionErreur('Le document du participant ' . ($index + 1) . ' dépasse 5 Mo.');
+        throw new YcrAdhesionErreur($principal
+            ? 'Le document du participant ' . ($index + 1) . ' dépasse 5 Mo.'
+            : 'Le fichier « ' . $libelle . ' » du participant ' . ($index + 1) . ' dépasse 5 Mo.');
     }
     $entete = (string) @file_get_contents($tmp, false, null, 0, 8);
     $ext = '';
@@ -617,15 +1029,20 @@ function ycr_adhesion_enregistrer_document(array $fichier, string $orderDir, int
         $ext = 'png';
         $mime = 'image/png';
     } else {
-        throw new YcrAdhesionErreur('Format du document du participant ' . ($index + 1) . ' non accepté (PDF, JPG ou PNG uniquement).');
+        throw new YcrAdhesionErreur($principal
+            ? 'Format du document du participant ' . ($index + 1) . ' non accepté (PDF, JPG ou PNG uniquement).'
+            : 'Format du fichier « ' . $libelle . ' » du participant ' . ($index + 1) . ' non accepté (PDF, JPG ou PNG uniquement).');
     }
     $dossier = $orderDir . '/docs';
     if (!is_dir($dossier) && !@mkdir($dossier, 0700, true) && !is_dir($dossier)) {
         throw new YcrAdhesionErreur('Impossible d\'enregistrer le document.');
     }
-    $relatif = 'docs/' . $index . '.' . $ext;
+    $nomFichier = $principal ? (string) $index : $index . '-' . $slots[$slot]['prefix'];
+    $relatif = 'docs/' . $nomFichier . '.' . $ext;
     if (!move_uploaded_file($tmp, $orderDir . '/' . $relatif)) {
-        throw new YcrAdhesionErreur('Impossible d\'enregistrer le document du participant ' . ($index + 1) . '.');
+        throw new YcrAdhesionErreur($principal
+            ? 'Impossible d\'enregistrer le document du participant ' . ($index + 1) . '.'
+            : 'Impossible d\'enregistrer le fichier « ' . $libelle . ' » du participant ' . ($index + 1) . '.');
     }
     @chmod($orderDir . '/' . $relatif, 0600);
     $nomOriginal = ycr_adhesion_texte(basename((string) ($fichier['name'] ?? 'document.' . $ext)), 180);
@@ -659,13 +1076,21 @@ function ycr_adhesion_secret(): string
     return $nouveau;
 }
 
-function ycr_adhesion_signer_document(string $orderId, int $index, int $expiration): string
+function ycr_adhesion_signer_document(string $orderId, int $index, int $expiration, string $slot = 'document'): string
 {
-    return hash_hmac('sha256', $orderId . '|' . $index . '|' . $expiration, ycr_adhesion_secret());
+    $charge = $orderId . '|' . $index . '|' . $expiration;
+    if ($slot !== 'document') {
+        $charge .= '|' . $slot;
+    }
+    return hash_hmac('sha256', $charge, ycr_adhesion_secret());
 }
 
-function ycr_adhesion_doc_url(string $orderId, int $index, $ttlJours = null): string
+function ycr_adhesion_doc_url(string $orderId, int $index, $ttlJours = null, string $slot = 'document'): string
 {
+    $slots = ycr_adhesion_document_slots();
+    if (!isset($slots[$slot])) {
+        throw new YcrAdhesionErreur('Document invalide.');
+    }
     $config = ycr_adhesion_config();
     if ($ttlJours === null) {
         $ttlJours = (int) ($config['adhesion_doc_ttl_days'] ?? 90);
@@ -674,9 +1099,13 @@ function ycr_adhesion_doc_url(string $orderId, int $index, $ttlJours = null): st
         $ttlJours = 90;
     }
     $expiration = time() + $ttlJours * 86400;
-    $token = ycr_adhesion_signer_document($orderId, $index, $expiration);
-    return ycr_adhesion_site_url() . '/adhesion-doc.php?o=' . rawurlencode($orderId)
+    $token = ycr_adhesion_signer_document($orderId, $index, $expiration, $slot);
+    $url = ycr_adhesion_site_url() . '/adhesion-doc.php?o=' . rawurlencode($orderId)
         . '&i=' . $index . '&e=' . $expiration . '&t=' . $token;
+    if ($slot !== 'document') {
+        $url .= '&type=' . rawurlencode($slot);
+    }
+    return $url;
 }
 
 function ycr_adhesion_intent_chemin(string $intentId): string
@@ -819,7 +1248,7 @@ function ycr_adhesion_helloasso_creer_checkout(array $order, array $pricing): ar
     $don = (int) ($pricing['don_cents'] ?? 0);
     $plan = ycr_adhesion_plan_commande($order);
     $initial = (int) ($plan['initial_cents'] ?? $total);
-    $itemName = 'Adhésion YCRouen76 ' . (int) $order['year'] . ' - ' . (string) $order['ref'] . ($don > 0 ? ' + don' : '');
+    $itemName = 'Adhésion YCRouen76 ' . ycr_adhesion_libelle_annees_order($order) . ' - ' . (string) $order['ref'] . ($don > 0 ? ' + don' : '');
     if (function_exists('mb_substr')) {
         $itemName = mb_substr($itemName, 0, 250, 'UTF-8');
     } else {
@@ -966,17 +1395,17 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
     $orderDir = ycr_adhesion_order_dir((string) $order['id']);
     $participants = $order['participants'];
     $pricing = $order['pricing'];
-    $annee = (int) $order['year'];
     $nb = count($participants);
     $planPaiement = ycr_adhesion_plan_commande($order);
 
     $pdf = new FPDF('P', 'mm', 'A4');
     $pdf->SetMargins(15, 18, 15);
     $pdf->SetAutoPageBreak(true, 14);
-    $pdf->SetTitle(ycr_adhesion_pdf_texte('Adhésion YCRouen76 ' . $annee . ' - ' . $order['ref']));
+    $pdf->SetTitle(ycr_adhesion_pdf_texte('Adhésion YCRouen76 - ' . $order['ref']));
     $pdf->SetAuthor('YCRouen76');
 
     foreach ($participants as $i => $p) {
+        $annee = (int) ($p['annee'] ?? $order['year'] ?? 0);
         $pdf->AddPage();
         $pdf->SetFillColor(11, 58, 93);
         $pdf->Rect(0, 0, 210, 18, 'F');
@@ -1000,7 +1429,10 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
             $pdf->SetFont('Helvetica', 'B', 9);
             $pdf->Cell(52, 5, ycr_adhesion_pdf_texte($label), 0, 0);
             $pdf->SetFont('Helvetica', '', 9);
-            $pdf->Cell(0, 5, ycr_adhesion_pdf_texte($valeur), 0, 1);
+            $pdf->SetLeftMargin(67);
+            $pdf->MultiCell(128, 5, ycr_adhesion_pdf_texte($valeur), 0, 'L');
+            $pdf->SetLeftMargin(15);
+            $pdf->SetX(15);
         };
 
         $statutAge = !empty($p['mineur'])
@@ -1018,13 +1450,29 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
         $ligne('Téléphone', $telephone !== '' ? $telephone : 'Non renseigné');
         $email = trim((string) ($p['email'] ?? ''));
         $ligne('E-mail', $email !== '' ? $email : 'Non renseigné');
+        $ligne('Notice d\'assurance', !empty($p['assurance_notice']) ? 'Attestée - notice et intérêt des garanties complémentaires' : 'Non attestée');
+        if (!empty($p['navigue'])) {
+            $ligne('Règlement intérieur', !empty($p['accepte_reglement']) ? 'Accepté' : 'Non accepté');
+        }
         if (!empty($p['mineur'])) {
             $ligne('Responsable légal', trim((string) $p['responsable_prenom'] . ' ' . (string) $p['responsable_nom']));
+            $ligne('Adresse du responsable', (string) ($p['responsable_adresse'] ?? ''));
+            $ligne('CP / ville du responsable', trim((string) ($p['responsable_code_postal'] ?? '') . ' ' . (string) ($p['responsable_ville'] ?? '')));
+            $ligne('Téléphone du responsable', (string) ($p['responsable_telephone'] ?? ''));
+            $ligne('E-mail du responsable', (string) ($p['responsable_email'] ?? ''));
+            $ligne('Soins d\'urgence', !empty($p['mineur_autorise_soins_urgence']) ? 'Autorisés (transport hospitalier inclus)' : 'Non autorisés');
+            if (!empty($p['navigue'])) {
+                $ligne('Sortie seul(e)', !empty($p['mineur_autorise_sortie_seul']) ? 'Autorisée' : 'Non autorisée');
+            }
         }
         $urgenceNomComplet = trim((string) ($p['urgence_prenom'] ?? '') . ' ' . (string) ($p['urgence_nom'] ?? ''));
         $urgenceTel = trim((string) ($p['urgence_tel'] ?? ''));
         $urgenceValeur = trim($urgenceNomComplet . ($urgenceTel !== '' ? ' - ' . $urgenceTel : ''));
         $ligne('Contact d\'urgence', $urgenceValeur !== '' ? $urgenceValeur : 'Non renseigné');
+        $lienFamilial = trim((string) ($p['urgence_lien_familial'] ?? ''));
+        if ($urgenceValeur !== '' || $lienFamilial !== '') {
+            $ligne('Lien familial (contact d\'urgence)', $lienFamilial !== '' ? $lienFamilial : 'Non renseigné');
+        }
 
         if (!empty($p['navigue'])) {
             $options = [];
@@ -1041,18 +1489,54 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
             if ($semestres) {
                 $options[] = 'Voile sénior (' . implode(', ', $semestres) . ')';
             }
+            if (!empty($p['regate'])) {
+                $options[] = 'Régate';
+            }
             $ligne('Options', $options ? implode(' ; ', $options) : 'Aucune');
         }
 
-        $ligne('Droit à l\'image', !empty($p['droit_image']) ? 'Oui - autorisation accordée' : 'Non - refus');
-        if (!empty($p['droit_image'])) {
-            $pdf->SetFont('Helvetica', 'I', 7.5);
-            $pdf->MultiCell(0, 4, ycr_adhesion_pdf_texte('J\'autorise la prise et la diffusion de photographies sur le site internet et les réseaux sociaux de l\'association dans le cadre de son activité.'), 0, 1);
-            $pdf->SetFont('Helvetica', '', 9);
+        if (!empty($p['regate'])) {
+            $secu = trim((string) ($p['centre_secu'] ?? ''));
+            $numeroSecu = trim((string) ($p['numero_secu'] ?? ''));
+            $ligne('Sécurité sociale', trim($secu . ($numeroSecu !== '' ? ' - n° ' . $numeroSecu : '')));
+            $mutuelleChamps = ycr_adhesion_mutuelle_champs($p);
+            $ligne('Nom de la mutuelle', $mutuelleChamps[0]);
+            $ligne('Numéro de contrat', $mutuelleChamps[1]);
+
+            if (!empty($p['mineur'])) {
+            $autorisations = [];
+            if (!empty($p['regate_autorise_navigation'])) {
+                $autorisations[] = 'entraînement/régate';
+            }
+            if (!empty($p['regate_autorise_medical'])) {
+                $autorisations[] = 'intervention médicale';
+            }
+            if (!empty($p['regate_autorise_transport'])) {
+                $autorisations[] = 'transport';
+            }
+            if (!empty($p['regate_certifie_epi'])) {
+                $autorisations[] = 'conformité E.P.I';
+            }
+            $ligne('Autorisations régate', $autorisations ? 'Oui : ' . implode(', ', $autorisations) : 'Non');
+            }
         }
 
-        $nomDoc = (string) ($p['document']['name'] ?? 'Document fourni');
-        $ligne('Certificat / questionnaire', $nomDoc . ' (lien privé dans l\'e-mail)');
+        if (!empty($p['navigue'])) {
+            $ligne('Droit à l\'image', !empty($p['droit_image']) ? 'Oui - autorisation accordée' : 'Non - refus');
+            if (!empty($p['droit_image'])) {
+                $pdf->SetFont('Helvetica', 'I', 7.5);
+                $pdf->MultiCell(0, 4, ycr_adhesion_pdf_texte('J\'autorise l\'utilisation et/ou la diffusion par le club de photos ou vidéos représentant clairement l\'adhérent, notamment sur le site internet et les réseaux sociaux de l\'association.'), 0, 1);
+                $pdf->SetFont('Helvetica', '', 9);
+            }
+        }
+
+        if (!empty($p['regate'])) {
+            $piecesRegateTexte = 'Fiche sanitaire de liaison';
+            if (!empty($p['mineur'])) {
+                $piecesRegateTexte .= ' et CNI du responsable légal';
+            }
+            $ligne('Pièces régate', $piecesRegateTexte . ' (liens privés dans l\'e-mail)');
+        }
 
         $pdf->Ln(2);
         $pdf->SetFont('Helvetica', 'B', 10);
@@ -1067,8 +1551,20 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
             }
         }
         if ($i === 0) {
+            $donAffiche = false;
             foreach ($pricing['lignes'] as $lignePrix) {
                 if ($lignePrix['participant'] === null) {
+                    $typeLigne = (string) ($lignePrix['type'] ?? '');
+                    $anneeLigne = (int) ($lignePrix['annee'] ?? 0);
+                    if ($typeLigne !== 'don' && $anneeLigne > 0 && $anneeLigne !== $annee) {
+                        continue;
+                    }
+                    if ($typeLigne === 'don') {
+                        if ($donAffiche) {
+                            continue;
+                        }
+                        $donAffiche = true;
+                    }
                     $pdf->Cell(150, 5, ycr_adhesion_pdf_texte('- ' . $lignePrix['libelle']), 0, 0);
                     $pdf->Cell(30, 5, ycr_adhesion_pdf_texte(ycr_adhesion_eur((int) $lignePrix['montant_cents'])), 0, 1, 'R');
                 }
@@ -1079,6 +1575,16 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
         $pdf->Cell(30, 5, ycr_adhesion_pdf_texte(ycr_adhesion_eur($totalParticipant)), 0, 1, 'R');
         $pdf->Cell(150, 5, ycr_adhesion_pdf_texte('Total de la commande'), 0, 0);
         $pdf->Cell(30, 5, ycr_adhesion_pdf_texte(ycr_adhesion_eur((int) $pricing['total_cents'])), 0, 1, 'R');
+        if ($i === 0) {
+            foreach (($pricing['reductions'] ?? []) as $reduction) {
+                if (empty($reduction['libelle'])) {
+                    continue;
+                }
+                $pdf->SetFont('Helvetica', 'I', 8);
+                $pdf->MultiCell(0, 4, ycr_adhesion_pdf_texte((string) $reduction['libelle']), 0, 'L');
+                $pdf->SetFont('Helvetica', 'B', 9);
+            }
+        }
         if ($i === 0 && ($planPaiement['mode'] ?? 'full') === '3x') {
             $echeances = [];
             $echeances[] = '1er règlement de ' . ycr_adhesion_eur((int) ($planPaiement['initial_cents'] ?? 0))
@@ -1091,6 +1597,9 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
             $pdf->MultiCell(0, 4, ycr_adhesion_pdf_texte('Règlement en 3 fois : ' . implode(', puis ', $echeances) . ' (prélèvements automatiques HelloAsso).'), 0, 'L');
         }
 
+        if ($pdf->GetY() > 238) {
+            $pdf->AddPage();
+        }
         $pdf->Ln(4);
         $ySignature = max($pdf->GetY(), 225);
         $pdf->SetFont('Helvetica', 'B', 9);
@@ -1126,6 +1635,213 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
     @chmod($cheminPdf, 0600);
 }
 
+function ycr_adhesion_a_dossier_coureur(array $order): bool
+{
+    foreach (($order['participants'] ?? []) as $participant) {
+        if (is_array($participant) && !empty($participant['regate'])) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function ycr_adhesion_chemin_pdf_dossier_coureur(array $order): string
+{
+    $nom = 'dossier-coureur-' . (string) ($order['ref'] ?? '') . '.pdf';
+    $nom = preg_replace('/[^A-Za-z0-9._-]/', '-', $nom);
+    return ycr_adhesion_order_dir((string) $order['id']) . '/' . $nom;
+}
+
+function ycr_adhesion_generer_pdf_dossier_coureur(array $order, string $cheminPdf)
+{
+    $orderDir = ycr_adhesion_order_dir((string) $order['id']);
+    $participants = [];
+    foreach (($order['participants'] ?? []) as $participant) {
+        if (is_array($participant) && !empty($participant['regate'])) {
+            $participants[] = $participant;
+        }
+    }
+    if (!$participants) {
+        throw new YcrAdhesionErreur('Aucun dossier coureur à générer.');
+    }
+
+    $ref = (string) $order['ref'];
+    $nb = count($participants);
+    $slotsDocuments = ycr_adhesion_document_slots();
+
+    $pdf = new FPDF('P', 'mm', 'A4');
+    $pdf->SetMargins(15, 18, 15);
+    $pdf->SetAutoPageBreak(true, 14);
+    $pdf->SetTitle(ycr_adhesion_pdf_texte('Dossier coureur YCRouen76 - ' . $ref));
+    $pdf->SetAuthor('YCRouen76');
+
+    foreach ($participants as $i => $p) {
+        $annee = (int) ($p['annee'] ?? $order['year'] ?? 0);
+        $pdf->AddPage();
+        $pdf->SetFillColor(11, 58, 93);
+        $pdf->Rect(0, 0, 210, 18, 'F');
+        $pdf->SetTextColor(255, 255, 255);
+        $pdf->SetFont('Helvetica', 'B', 12);
+        $pdf->SetXY(15, 4);
+        $pdf->Cell(122, 9, ycr_adhesion_pdf_texte('YCRouen76 - Dossier coureur ' . $annee), 0, 0, 'L');
+        $pdf->SetFont('Helvetica', '', 9);
+        $pdf->SetXY(137, 4);
+        $pdf->Cell(58, 9, ycr_adhesion_pdf_texte('Réf. ' . $ref), 0, 0, 'R');
+
+        $pdf->SetTextColor(34, 49, 58);
+        $pdf->SetY(23);
+        $pdf->SetFont('Helvetica', 'B', 14);
+        $pdf->Cell(0, 7, ycr_adhesion_pdf_texte('Dossier coureur ' . ($i + 1) . ' / ' . $nb), 0, 1);
+        $pdf->SetFont('Helvetica', 'B', 12);
+        $pdf->Cell(0, 7, ycr_adhesion_pdf_texte($p['first_name'] . ' ' . strtoupper($p['last_name'])), 0, 1);
+
+        $ligne = function (string $label, string $valeur) use ($pdf) {
+            $pdf->SetFont('Helvetica', 'B', 8.5);
+            $pdf->Cell(58, 5, ycr_adhesion_pdf_texte($label), 0, 0);
+            $pdf->SetFont('Helvetica', '', 8.5);
+            $pdf->SetLeftMargin(73);
+            $pdf->MultiCell(122, 5, ycr_adhesion_pdf_texte($valeur !== '' ? $valeur : 'Non renseigné'), 0, 'L');
+            $pdf->SetLeftMargin(15);
+            $pdf->SetX(15);
+        };
+        $section = function (string $titre) use ($pdf) {
+            $pdf->Ln(1.5);
+            $pdf->SetFont('Helvetica', 'B', 9.5);
+            $pdf->SetTextColor(11, 58, 93);
+            $pdf->Cell(0, 5, ycr_adhesion_pdf_texte($titre), 0, 1);
+            $pdf->SetTextColor(34, 49, 58);
+        };
+
+        $section('Identité et coordonnées');
+        $statutAge = !empty($p['mineur'])
+            ? 'Mineur au 1er janvier ' . $annee . ' (tarif jeune)'
+            : 'Majeur au 1er janvier ' . $annee;
+        $ligne('Nom et prénom', $p['first_name'] . ' ' . $p['last_name']);
+        $ligne('Année d\'adhésion et de licence', (string) $annee);
+        $ligne('Date de naissance', ycr_adhesion_date_fr((string) $p['birthdate']) . ' - ' . $statutAge);
+        $ligne('Statut licence', ycr_adhesion_libelle_licencie((string) $p['licencie']));
+        $numeroLicence = trim((string) ($p['numero_licence'] ?? ''));
+        $ligne('N° de licence', $numeroLicence);
+        $ligne('Souhaite naviguer', !empty($p['navigue']) ? 'Oui' : 'Non');
+        $ligne('Adresse', (string) ($p['adresse'] ?? ''));
+        $ligne('Code postal / ville', trim((string) ($p['code_postal'] ?? '') . ' ' . (string) ($p['ville'] ?? '')));
+        $ligne('Téléphone', (string) ($p['telephone'] ?? ''));
+        $ligne('E-mail', (string) ($p['email'] ?? ''));
+
+        $section('Contact d\'urgence');
+        $urgenceNomComplet = trim((string) ($p['urgence_prenom'] ?? '') . ' ' . (string) ($p['urgence_nom'] ?? ''));
+        $ligne('Nom et prénom', $urgenceNomComplet);
+        $ligne('Téléphone', (string) ($p['urgence_tel'] ?? ''));
+        $ligne('Lien familial', (string) ($p['urgence_lien_familial'] ?? ''));
+
+        if (!empty($p['mineur'])) {
+            $section('Responsable légal');
+            $ligne('Nom et prénom', trim((string) ($p['responsable_prenom'] ?? '') . ' ' . (string) ($p['responsable_nom'] ?? '')));
+            $ligne('Adresse', (string) ($p['responsable_adresse'] ?? ''));
+            $ligne('Code postal / ville', trim((string) ($p['responsable_code_postal'] ?? '') . ' ' . (string) ($p['responsable_ville'] ?? '')));
+            $ligne('Téléphone', (string) ($p['responsable_telephone'] ?? ''));
+            $ligne('E-mail', (string) ($p['responsable_email'] ?? ''));
+            $ligne('Soins d\'urgence', !empty($p['mineur_autorise_soins_urgence']) ? 'Autorisés (transport hospitalier inclus)' : 'Non autorisés');
+            if (!empty($p['navigue'])) {
+                $ligne('Sortie seul(e)', !empty($p['mineur_autorise_sortie_seul']) ? 'Autorisée' : 'Non autorisée');
+            }
+        }
+
+        $section('Dossier coureur - sécurité sociale et mutuelle');
+        $ligne('Centre de sécurité sociale', (string) ($p['centre_secu'] ?? ''));
+        $ligne('Numéro de sécurité sociale', (string) ($p['numero_secu'] ?? ''));
+        $mutuelleChamps = ycr_adhesion_mutuelle_champs($p);
+        $ligne('Nom de la mutuelle', $mutuelleChamps[0]);
+        $ligne('Numéro de contrat', $mutuelleChamps[1]);
+
+        if (!empty($p['mineur'])) {
+            $section('Autorisations et attestations régate');
+            $ligne('Autorisation navigation', !empty($p['regate_autorise_navigation'])
+                ? 'Oui - période du 1er janvier au 31 décembre ' . $annee
+                : 'Non');
+            $ligne('Intervention médicale', !empty($p['regate_autorise_medical']) ? 'Oui' : 'Non');
+            $ligne('Transport', !empty($p['regate_autorise_transport']) ? 'Oui' : 'Non');
+            $ligne('Conformité E.P.I', !empty($p['regate_certifie_epi']) ? 'Oui' : 'Non');
+        }
+
+        $section('Options et attestations générales');
+        if (!empty($p['navigue'])) {
+            $options = [];
+            if (!empty($p['ecole_voile'])) {
+                $options[] = 'École de voile';
+            }
+            $semestres = [];
+            if (!empty($p['senior_semestre_1'])) {
+                $semestres[] = '1er semestre';
+            }
+            if (!empty($p['senior_semestre_2'])) {
+                $semestres[] = '2nd semestre';
+            }
+            if ($semestres) {
+                $options[] = 'Voile sénior (' . implode(', ', $semestres) . ')';
+            }
+            if (!empty($p['regate'])) {
+                $options[] = 'Régate';
+            }
+            $ligne('Options', $options ? implode(' ; ', $options) : 'Aucune');
+            $ligne('Règlement intérieur', !empty($p['accepte_reglement']) ? 'Accepté' : 'Non accepté');
+        }
+        $ligne('Notice d\'assurance', !empty($p['assurance_notice']) ? 'Attestée' : 'Non attestée');
+        if (!empty($p['navigue'])) {
+            $ligne('Droit à l\'image', !empty($p['droit_image']) ? 'Oui - autorisation accordée' : 'Non - refus');
+        }
+
+        $section('Pièces justificatives');
+        $pieces = [];
+        foreach ($slotsDocuments as $slot => $metaDocument) {
+            $document = ycr_adhesion_document_du_participant($p, $slot);
+            if ($document === null) {
+                continue;
+            }
+            $nomOriginal = trim((string) ($document['name'] ?? ''));
+            $pieces[] = $metaDocument['label'] . ' : ' . ($nomOriginal !== '' ? $nomOriginal : basename((string) $document['file']))
+                . ' (' . (string) $document['file'] . ')';
+        }
+        $ligne('Documents fournis', $pieces ? implode("\n", $pieces) : 'Aucun');
+        $ligne('Signataire', !empty($p['mineur']) ? 'Responsable légal' : 'Participant');
+        $ligne('Dossier établi le', date('d/m/Y'));
+
+        if ($pdf->GetY() > 236) {
+            $pdf->AddPage();
+        }
+        $pdf->Ln(2);
+        $ySignature = max($pdf->GetY(), 235);
+        $pdf->SetXY(15, $ySignature);
+        $pdf->SetFont('Helvetica', 'B', 8.5);
+        $labelSignature = !empty($p['mineur']) ? 'Signature du responsable légal' : 'Signature du participant';
+        $pdf->Cell(80, 5, ycr_adhesion_pdf_texte($labelSignature), 0, 1);
+        $cheminSignature = $orderDir . '/' . (string) ($p['signature_file'] ?? '');
+        $yImage = $pdf->GetY() + 1;
+        if (!empty($p['signature_file']) && is_file($cheminSignature)) {
+            $pdf->Image($cheminSignature, 15, $yImage, 70, 22, 'JPEG');
+        }
+        $pdf->SetDrawColor(200, 210, 216);
+        $pdf->Rect(15, $yImage, 70, 22);
+        $pdf->SetXY(95, $yImage + 4);
+        $pdf->SetFont('Helvetica', 'I', 8);
+        $pdf->MultiCell(95, 4, ycr_adhesion_pdf_texte('Dossier coureur généré automatiquement pour la commande ' . $ref . '. Les pièces originales sont conservées dans l\'espace privé du club.'), 0, 'L');
+
+        $pdf->SetAutoPageBreak(false);
+        $pdf->SetXY(15, 284);
+        $pdf->SetFont('Helvetica', 'I', 7.5);
+        $pdf->SetTextColor(110, 120, 128);
+        $pdf->Cell(0, 5, ycr_adhesion_pdf_texte('YCRouen76 - Dossier coureur ' . $annee . ' - ' . $ref . ' - page ' . $pdf->PageNo() . ' / ' . $nb), 0, 0, 'C');
+        $pdf->SetAutoPageBreak(true, 14);
+    }
+
+    $dossierPdf = dirname($cheminPdf);
+    if (!is_dir($dossierPdf) && !@mkdir($dossierPdf, 0700, true) && !is_dir($dossierPdf)) {
+        throw new YcrAdhesionErreur('Impossible de générer le dossier coureur PDF.');
+    }
+    $pdf->Output('F', $cheminPdf);
+    @chmod($cheminPdf, 0600);
+}
+
 function ycr_adhesion_chemin_pdf(array $order): string
 {
     $nom = 'attestation-' . $order['ref'] . '.pdf';
@@ -1133,16 +1849,123 @@ function ycr_adhesion_chemin_pdf(array $order): string
     return ycr_adhesion_order_dir((string) $order['id']) . '/' . $nom;
 }
 
-function ycr_adhesion_envoyer_email(array $order, string $cheminPdf): bool
+function ycr_adhesion_encoder_sujet_email(string $sujet): string
 {
+    $sujet = str_replace(["\r", "\n"], ' ', $sujet);
+    return '=?UTF-8?B?' . base64_encode($sujet) . '?=';
+}
+
+function ycr_adhesion_construire_mime_email(string $texte, string $html = '', string $cheminPdf = '', string $nomPdf = 'adhesion.pdf', array $piecesJointes = []): array
+{
+    $nomPdf = preg_replace('/[^A-Za-z0-9._-]/', '-', $nomPdf);
+    if ($nomPdf === '' || $nomPdf === '.' || $nomPdf === '..') {
+        $nomPdf = 'adhesion.pdf';
+    }
+    $aJoindre = [];
+    if ($cheminPdf !== '' && is_file($cheminPdf)) {
+        $aJoindre[] = ['chemin' => $cheminPdf, 'nom' => $nomPdf];
+    }
+    foreach ($piecesJointes as $piece) {
+        if (!is_array($piece)) {
+            continue;
+        }
+        $cheminPiece = (string) ($piece['chemin'] ?? '');
+        if ($cheminPiece === '' || !is_file($cheminPiece)) {
+            continue;
+        }
+        $nomPiece = preg_replace('/[^A-Za-z0-9._-]/', '-', (string) ($piece['nom'] ?? basename($cheminPiece)));
+        if ($nomPiece === '' || $nomPiece === '.' || $nomPiece === '..') {
+            $nomPiece = 'piece-jointe.pdf';
+        }
+        $aJoindre[] = ['chemin' => $cheminPiece, 'nom' => $nomPiece];
+    }
+    $boundary = '=_ycr_adhesion_' . bin2hex(random_bytes(8));
+    $partTexte = "Content-Type: text/plain; charset=UTF-8\r\n"
+        . "Content-Transfer-Encoding: base64\r\n\r\n"
+        . chunk_split(base64_encode($texte), 76, "\r\n");
+    $corps = '';
+
+    if ($html !== '') {
+        $boundaryAlt = '=_ycr_adhesion_alt_' . bin2hex(random_bytes(8));
+        $partHtml = "Content-Type: text/html; charset=UTF-8\r\n"
+            . "Content-Transfer-Encoding: base64\r\n\r\n"
+            . chunk_split(base64_encode($html), 76, "\r\n");
+        $corps .= '--' . $boundary . "\r\n"
+            . 'Content-Type: multipart/alternative; boundary="' . $boundaryAlt . "\"\r\n\r\n"
+            . '--' . $boundaryAlt . "\r\n"
+            . $partTexte
+            . '--' . $boundaryAlt . "\r\n"
+            . $partHtml
+            . '--' . $boundaryAlt . "--\r\n";
+    } else {
+        $corps .= '--' . $boundary . "\r\n" . $partTexte . "\r\n";
+    }
+
+    foreach ($aJoindre as $piece) {
+        $contenuPdf = (string) file_get_contents($piece['chemin']);
+        $corps .= '--' . $boundary . "\r\n"
+            . 'Content-Type: application/pdf; name="' . $piece['nom'] . "\"\r\n"
+            . "Content-Transfer-Encoding: base64\r\n"
+            . 'Content-Disposition: attachment; filename="' . $piece['nom'] . "\"\r\n\r\n"
+            . chunk_split(base64_encode($contenuPdf), 76, "\r\n") . "\r\n";
+    }
+    $corps .= '--' . $boundary . "--\r\n";
+
+    return [
+        'content_type' => 'multipart/mixed; boundary="' . $boundary . '"',
+        'corps' => $corps,
+    ];
+}
+
+function ycr_adhesion_expedier_email(
+    string $destinataire,
+    string $sujet,
+    string $texte,
+    string $replyTo,
+    string $cheminPdf,
+    string $nomPdf,
+    string $messageJournal,
+    array $contexteJournal = [],
+    string $html = '',
+    array $piecesJointes = []
+): bool {
+    if ($destinataire === '' || !filter_var($destinataire, FILTER_VALIDATE_EMAIL)) {
+        ycr_adhesion_log($messageJournal, $contexteJournal + ['motif' => 'destinataire invalide']);
+        return false;
+    }
     $config = ycr_adhesion_config();
-    $destinataire = ycr_adhesion_contact_email();
     $from = trim((string) ($config['contact_email'] ?? 'contact@ycr76.fr'));
     if ($from === '' || !filter_var($from, FILTER_VALIDATE_EMAIL)) {
         $from = 'contact@ycr76.fr';
     }
+
+    $mime = ycr_adhesion_construire_mime_email($texte, trim($html), $cheminPdf, $nomPdf, $piecesJointes);
+    $entetes = [
+        'MIME-Version: 1.0',
+        'From: YCRouen76 <' . $from . '>',
+    ];
+    if ($replyTo !== '' && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+        $entetes[] = 'Reply-To: ' . $replyTo;
+    }
+    $entetes[] = 'Content-Type: ' . $mime['content_type'];
+    $entetes[] = 'X-Mailer: PHP/' . PHP_VERSION;
+
+    if (!function_exists('mail')) {
+        return false;
+    }
+    $envoye = @mail($destinataire, ycr_adhesion_encoder_sujet_email($sujet), $mime['corps'], implode("\r\n", $entetes));
+    if (!$envoye) {
+        ycr_adhesion_log($messageJournal, $contexteJournal);
+    }
+    return (bool) $envoye;
+}
+
+function ycr_adhesion_envoyer_email(array $order, string $cheminPdf): bool
+{
+    $config = ycr_adhesion_config();
+    $destinataire = ycr_adhesion_contact_email();
     $payer = $order['payer'];
-    $annee = (int) $order['year'];
+    $anneesTexte = ycr_adhesion_libelle_annees_order($order);
     $ref = (string) $order['ref'];
     $total = ycr_adhesion_eur((int) $order['pricing']['total_cents']);
     $don = (int) ($order['pricing']['don_cents'] ?? 0);
@@ -1160,26 +1983,64 @@ function ycr_adhesion_envoyer_email(array $order, string $cheminPdf): bool
         $detailsPaiement = "Paiement comptant : " . $total . "\n";
     }
 
+    $aidesTexte = '';
+    $aidesPricing = is_array($order['pricing']['aides'] ?? null) ? $order['pricing']['aides'] : [];
+    $lignesAidesTexte = [];
+    if (!empty($aidesPricing['atouts_normandie']) && is_array($aidesPricing['atouts_normandie'])) {
+        $aide = $aidesPricing['atouts_normandie'];
+        $lignesAidesTexte[] = '- Atouts Normandie n° ' . (string) ($aide['numero'] ?? '')
+            . ' (code ' . (string) ($aide['code'] ?? '') . ') : '
+            . ycr_adhesion_eur(-(int) ($aide['montant_cents'] ?? 0));
+    }
+    if (!empty($aidesPricing['pass_sport']) && is_array($aidesPricing['pass_sport'])) {
+        $aide = $aidesPricing['pass_sport'];
+        $lignesAidesTexte[] = '- Pass Sport n° ' . (string) ($aide['numero'] ?? '') . ' : '
+            . ycr_adhesion_eur(-(int) ($aide['montant_cents'] ?? 0));
+    }
+    if ($lignesAidesTexte) {
+        $aidesTexte = "Aides appliquées :\n" . implode("\n", $lignesAidesTexte) . "\n";
+    }
+
     $lignesTexte = [];
     foreach ($order['participants'] as $i => $p) {
         $emailParticipant = trim((string) ($p['email'] ?? ''));
         $telParticipant = trim((string) ($p['telephone'] ?? ''));
         $numLicence = trim((string) ($p['numero_licence'] ?? ''));
         $lignesTexte[] = 'Participant ' . ($i + 1) . ' : ' . $p['first_name'] . ' ' . $p['last_name']
+            . ' - année : ' . (int) ($p['annee'] ?? $order['year'] ?? 0)
             . ' - né(e) le ' . ycr_adhesion_date_fr($p['birthdate'])
             . ' - ' . (!empty($p['mineur']) ? 'mineur' : 'majeur')
             . ' - statut licence : ' . ycr_adhesion_libelle_licencie((string) $p['licencie'])
             . ($numLicence !== '' ? ' (n° ' . $numLicence . ')' : '')
             . ' - navigue : ' . (!empty($p['navigue']) ? 'oui' : 'non')
+            . ' - régate : ' . (!empty($p['regate']) ? 'oui' : 'non')
             . ' - e-mail : ' . ($emailParticipant !== '' ? $emailParticipant : 'non renseigné')
             . ' - téléphone : ' . ($telParticipant !== '' ? $telParticipant : 'non renseigné');
     }
     $liensDocs = '';
+    $slotsDocuments = ycr_adhesion_document_slots();
     foreach ($order['participants'] as $i => $p) {
-        if (!empty($p['document']['file'])) {
-            $url = ycr_adhesion_doc_url((string) $order['id'], $i, $ttl);
-            $liensDocs .= '- ' . $p['first_name'] . ' ' . $p['last_name'] . ' ('
-                . ($p['document']['name'] ?? 'document') . ') : ' . $url . "\n";
+        foreach ($slotsDocuments as $slot => $metaDocument) {
+            $document = ycr_adhesion_document_du_participant($p, $slot);
+            if ($document === null) {
+                continue;
+            }
+            $url = ycr_adhesion_doc_url((string) $order['id'], $i, $ttl, $slot);
+            $liensDocs .= '- ' . $p['first_name'] . ' ' . $p['last_name'] . ' — ' . $metaDocument['label']
+                . ' (' . ($document['name'] ?? 'document') . ') : ' . $url . "\n";
+        }
+    }
+
+    $piecesJointes = [];
+    $mentionDossier = '';
+    if (ycr_adhesion_a_dossier_coureur($order)) {
+        $cheminDossier = ycr_adhesion_chemin_pdf_dossier_coureur($order);
+        if (is_file($cheminDossier)) {
+            $piecesJointes[] = [
+                'chemin' => $cheminDossier,
+                'nom' => 'dossier-coureur-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $ref) . '.pdf',
+            ];
+            $mentionDossier = "Le PDF dossier coureur (une page par participant à la régate, avec ses informations, autorisations et signature) est également joint.\n\n";
         }
     }
 
@@ -1189,57 +2050,235 @@ function ycr_adhesion_envoyer_email(array $order, string $cheminPdf): bool
     $texte = "Bonjour,\n\n"
         . $introduction . "\n\n"
         . "Référence : " . $ref . "\n"
-        . "Année : " . $annee . "\n"
+        . "Année(s) : " . $anneesTexte . "\n"
         . "Montant total : " . $total . "\n"
         . ($don > 0 ? "Dont don supplémentaire au club : " . ycr_adhesion_eur($don) . "\n" : '')
+        . $aidesTexte
         . $detailsPaiement
         . "Payeur : " . $payer['first_name'] . ' ' . $payer['last_name'] . ' <' . $payer['email'] . ">\n"
         . "Commande HelloAsso : " . (string) ($order['helloasso']['order_id'] ?? '-') . "\n"
         . "Paiement HelloAsso : " . (string) ($order['helloasso']['payment_id'] ?? '-') . "\n\n"
         . "Participants :\n" . implode("\n", $lignesTexte) . "\n\n"
         . "Le PDF récapitulatif (une page par participant, avec les signatures) est joint à cet e-mail.\n\n"
-        . "Certificats médicaux / questionnaires santé (liens privés valables " . $ttl . " jours) :\n"
+        . $mentionDossier
+        . "Documents (liens privés valables " . $ttl . " jours) :\n"
         . ($liensDocs !== '' ? $liensDocs : "Aucun document fourni.\n")
         . "\nCordialement,\nLe site du YCRouen76\n";
 
-    $boundary = '=_ycr_adhesion_' . bin2hex(random_bytes(8));
-    $sujet = '=?UTF-8?B?' . base64_encode('Adhésion YCRouen76 ' . $annee . ' réglée - ' . $ref) . '?=';
-    $entetes = [
-        'MIME-Version: 1.0',
-        'From: YCRouen76 <' . $from . '>',
-        'Reply-To: ' . $payer['email'],
-        'Content-Type: multipart/mixed; boundary="' . $boundary . '"',
-        'X-Mailer: PHP/' . PHP_VERSION,
-    ];
+    $nomPdf = 'adhesion-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $ref) . '.pdf';
+    return ycr_adhesion_expedier_email(
+        $destinataire,
+        'Adhésion YCRouen76 ' . $anneesTexte . ' réglée - ' . $ref,
+        $texte,
+        (string) $payer['email'],
+        $cheminPdf,
+        $nomPdf,
+        'Envoi e-mail adhésion en échec',
+        ['ref' => $ref],
+        '',
+        $piecesJointes
+    );
+}
 
-    $corps = '--' . $boundary . "\r\n"
-        . "Content-Type: text/plain; charset=UTF-8\r\n"
-        . "Content-Transfer-Encoding: base64\r\n\r\n"
-        . chunk_split(base64_encode($texte), 76, "\r\n") . "\r\n";
-
-    if (is_file($cheminPdf)) {
-        $nomPdf = 'adhesion-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $ref) . '.pdf';
-        $contenuPdf = (string) file_get_contents($cheminPdf);
-        $corps .= '--' . $boundary . "\r\n"
-            . 'Content-Type: application/pdf; name="' . $nomPdf . "\"\r\n"
-            . "Content-Transfer-Encoding: base64\r\n"
-            . 'Content-Disposition: attachment; filename="' . $nomPdf . "\"\r\n\r\n"
-            . chunk_split(base64_encode($contenuPdf), 76, "\r\n") . "\r\n";
+function ycr_adhesion_date_heure_fr(string $iso): string
+{
+    $iso = trim($iso);
+    if ($iso === '') {
+        return '';
     }
-    $corps .= '--' . $boundary . "--\r\n";
+    try {
+        $date = new DateTimeImmutable($iso);
+        return $date->setTimezone(new DateTimeZone('Europe/Paris'))->format('d/m/Y H:i');
+    } catch (Throwable $e) {
+        return $iso;
+    }
+}
 
-    if (!function_exists('mail')) {
+function ycr_adhesion_scenario_email_acheteur(array $order): string
+{
+    foreach (($order['pricing']['lignes'] ?? []) as $ligne) {
+        $type = is_array($ligne) ? (string) ($ligne['type'] ?? '') : '';
+        if ($type === 'cotisation' || $type === 'cotisation_familiale') {
+            return 'avec_cotisation';
+        }
+    }
+    return 'licence_seule';
+}
+
+function ycr_adhesion_charger_modele_email_acheteur(string $scenario): ?array
+{
+    $fichiers = [
+        'licence_seule' => 'adhesion-licence-seule.php',
+        'avec_cotisation' => 'adhesion-avec-cotisation.php',
+    ];
+    if (!isset($fichiers[$scenario])) {
+        return null;
+    }
+    $chemin = __DIR__ . '/emails/' . $fichiers[$scenario];
+    if (!is_file($chemin)) {
+        return null;
+    }
+    if (!defined('YCR_ADHESION_EMAIL_TEMPLATE')) {
+        define('YCR_ADHESION_EMAIL_TEMPLATE', true);
+    }
+    $modele = include $chemin;
+    if (!is_array($modele)) {
+        return null;
+    }
+    $sujet = trim((string) ($modele['subject'] ?? ''));
+    $corps = (string) ($modele['body'] ?? '');
+    if ($sujet === '' || trim($corps) === '') {
+        return null;
+    }
+    return ['subject' => $sujet, 'body' => $corps, 'html' => (string) ($modele['html'] ?? '')];
+}
+
+function ycr_adhesion_placeholders_email_acheteur(array $order): array
+{
+    $payer = is_array($order['payer'] ?? null) ? $order['payer'] : [];
+    $pricing = is_array($order['pricing'] ?? null) ? $order['pricing'] : [];
+    $prenomPayeur = trim((string) ($payer['first_name'] ?? ''));
+    $nomPayeur = trim((string) ($payer['last_name'] ?? ''));
+    $total = ycr_adhesion_eur((int) ($pricing['total_cents'] ?? 0));
+    $don = (int) ($pricing['don_cents'] ?? 0);
+    $planPaiement = ycr_adhesion_plan_commande($order);
+    $modePaiement = (string) ($planPaiement['mode'] ?? 'full');
+
+    if ($modePaiement === '3x') {
+        $lignesPaiement = [
+            'Paiement en 3 fois (premier règlement encaissé, prochaines échéances programmées) :',
+            '- 1er règlement le ' . ycr_adhesion_date_fr((string) ($planPaiement['initial_date'] ?? ''))
+                . ' : ' . ycr_adhesion_eur((int) ($planPaiement['initial_cents'] ?? 0)),
+        ];
+        foreach (($planPaiement['terms'] ?? []) as $echeance) {
+            $lignesPaiement[] = '- prélèvement prévu le ' . ycr_adhesion_date_fr((string) ($echeance['date'] ?? ''))
+                . ' : ' . ycr_adhesion_eur((int) ($echeance['amount_cents'] ?? 0));
+        }
+        $detailsPaiement = implode("\n", $lignesPaiement);
+        $modePaiementTexte = 'en 3 fois';
+    } else {
+        $detailsPaiement = 'Paiement comptant : ' . $total;
+        $modePaiementTexte = 'comptant';
+    }
+
+    $lignes = [];
+    foreach (($pricing['lignes'] ?? []) as $ligne) {
+        if (!is_array($ligne)) {
+            continue;
+        }
+        $libelle = trim((string) ($ligne['libelle'] ?? ''));
+        $lignes[] = '- ' . ($libelle !== '' ? $libelle : 'Ligne de commande')
+            . ' : ' . ycr_adhesion_eur((int) ($ligne['montant_cents'] ?? 0));
+    }
+
+    $participants = [];
+    foreach (($order['participants'] ?? []) as $i => $participant) {
+        if (!is_array($participant)) {
+            continue;
+        }
+        $nom = trim((string) ($participant['first_name'] ?? '') . ' ' . (string) ($participant['last_name'] ?? ''));
+        $infos = ['- ' . ((int) $i + 1) . '. ' . ($nom !== '' ? $nom : 'Participant')];
+        if (!empty($participant['birthdate'])) {
+            $infos[] = 'né(e) le ' . ycr_adhesion_date_fr((string) $participant['birthdate']);
+        }
+        $infos[] = 'année : ' . (int) ($participant['annee'] ?? $order['year'] ?? 0);
+        $infos[] = 'licence : ' . ycr_adhesion_libelle_licencie((string) ($participant['licencie'] ?? ''));
+        $infos[] = 'navigue : ' . (!empty($participant['navigue']) ? 'oui' : 'non');
+        $participants[] = implode(' - ', $infos);
+    }
+
+    $datePaiement = ycr_adhesion_date_heure_fr((string) ($order['paid_at'] ?? ''));
+
+    return [
+        '{{prenom_payeur}}' => $prenomPayeur,
+        '{{nom_payeur}}' => $nomPayeur,
+        '{{nom_complet_payeur}}' => trim($prenomPayeur . ' ' . $nomPayeur),
+        '{{email_payeur}}' => trim((string) ($payer['email'] ?? '')),
+        '{{reference}}' => (string) ($order['ref'] ?? ''),
+        '{{annee}}' => ycr_adhesion_libelle_annees_order($order),
+        '{{date_paiement}}' => $datePaiement,
+        '{{montant_total}}' => $total,
+        '{{montant_don}}' => ycr_adhesion_eur($don),
+        '{{ligne_don}}' => $don > 0 ? 'Dont don supplémentaire au club : ' . ycr_adhesion_eur($don) . "\n" : '',
+        '{{mode_paiement}}' => $modePaiementTexte,
+        '{{details_paiement}}' => $detailsPaiement,
+        '{{lignes_commande}}' => $lignes ? implode("\n", $lignes) : '- Aucune ligne de commande',
+        '{{participants}}' => $participants ? implode("\n", $participants) : '- Aucun participant',
+        '{{nombre_participants}}' => (string) count($participants),
+        '{{commande_helloasso}}' => (string) ($order['helloasso']['order_id'] ?? '-'),
+        '{{paiement_helloasso}}' => (string) ($order['helloasso']['payment_id'] ?? '-'),
+        '{{email_club}}' => ycr_adhesion_contact_email(),
+        '{{url_site}}' => ycr_adhesion_site_url(),
+    ];
+}
+
+function ycr_adhesion_echapper_html(string $texte): string
+{
+    return htmlspecialchars($texte, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function ycr_adhesion_placeholders_html_email_acheteur(array $placeholders): array
+{
+    $html = [];
+    foreach ($placeholders as $cle => $valeur) {
+        $html[$cle] = nl2br(ycr_adhesion_echapper_html((string) $valeur), false);
+    }
+    return $html;
+}
+
+function ycr_adhesion_construire_email_acheteur(array $order): ?array
+{
+    $destinataire = trim((string) ($order['payer']['email'] ?? ''));
+    if ($destinataire === '' || !filter_var($destinataire, FILTER_VALIDATE_EMAIL)) {
+        return null;
+    }
+    $scenario = ycr_adhesion_scenario_email_acheteur($order);
+    $modele = ycr_adhesion_charger_modele_email_acheteur($scenario);
+    if ($modele === null) {
+        return null;
+    }
+    $placeholders = ycr_adhesion_placeholders_email_acheteur($order);
+    $sujet = trim(strtr($modele['subject'], $placeholders));
+    $texte = strtr($modele['body'], $placeholders);
+    $html = '';
+    if (trim($modele['html']) !== '') {
+        $html = trim(strtr($modele['html'], ycr_adhesion_placeholders_html_email_acheteur($placeholders)));
+    }
+    if ($sujet === '' || trim($texte) === '') {
+        return null;
+    }
+    return [
+        'scenario' => $scenario,
+        'destinataire' => $destinataire,
+        'sujet' => $sujet,
+        'texte' => $texte,
+        'html' => $html,
+    ];
+}
+
+function ycr_adhesion_envoyer_email_acheteur(array $order): bool
+{
+    $ref = (string) ($order['ref'] ?? '');
+    $email = ycr_adhesion_construire_email_acheteur($order);
+    if ($email === null) {
+        ycr_adhesion_log('Préparation e-mail acheteur adhésion en échec', ['ref' => $ref]);
         return false;
     }
-    $envoye = @mail($destinataire, $sujet, $corps, implode("\r\n", $entetes));
-    if (!$envoye) {
-        ycr_adhesion_log('Envoi e-mail adhésion en échec', ['ref' => $ref]);
-    }
-    return (bool) $envoye;
+    return ycr_adhesion_expedier_email(
+        $email['destinataire'],
+        $email['sujet'],
+        $email['texte'],
+        ycr_adhesion_contact_email(),
+        '',
+        '',
+        'Envoi e-mail acheteur adhésion en échec',
+        ['ref' => $ref, 'scenario' => $email['scenario']],
+        $email['html']
+    );
 }
 
 /**
- * Vérifie le paiement HelloAsso puis génère le PDF et envoie l'e-mail (idempotent).
+ * Vérifie le paiement HelloAsso puis génère le PDF et envoie les e-mails (idempotent).
  */
 function ycr_adhesion_finaliser(string $orderId, $intent = null): array
 {
@@ -1298,6 +2337,15 @@ function ycr_adhesion_finaliser(string $orderId, $intent = null): array
             ycr_adhesion_order_sauver($order);
         }
 
+        if (ycr_adhesion_a_dossier_coureur($order)) {
+            $cheminDossier = ycr_adhesion_chemin_pdf_dossier_coureur($order);
+            if (!is_file($cheminDossier)) {
+                ycr_adhesion_generer_pdf_dossier_coureur($order, $cheminDossier);
+                $order['dossier_coureur_pdf_file'] = basename($cheminDossier);
+                ycr_adhesion_order_sauver($order);
+            }
+        }
+
         if (empty($order['email_sent_at'])) {
             if (ycr_adhesion_envoyer_email($order, $cheminPdf)) {
                 $order['email_sent_at'] = date('c');
@@ -1308,12 +2356,31 @@ function ycr_adhesion_finaliser(string $orderId, $intent = null): array
             }
             ycr_adhesion_order_sauver($order);
         }
+
+        if (empty($order['buyer_email_sent_at'])) {
+            if (ycr_adhesion_envoyer_email_acheteur($order)) {
+                $order['buyer_email_sent_at'] = date('c');
+                unset($order['buyer_email_error']);
+            } else {
+                $order['buyer_email_error'] = 'Envoi e-mail acheteur en échec le ' . date('c');
+                ycr_adhesion_log('E-mail acheteur adhésion non envoyé', ['ref' => $order['ref']]);
+            }
+            ycr_adhesion_order_sauver($order);
+        }
     } finally {
         flock($verrou, LOCK_UN);
         fclose($verrou);
     }
 
-    return ['paye' => true, 'email_sent' => !empty($order['email_sent_at']), 'order' => $order];
+    $clubSent = !empty($order['email_sent_at']);
+    $buyerSent = !empty($order['buyer_email_sent_at']);
+    return [
+        'paye' => true,
+        'email_sent' => $clubSent && $buyerSent,
+        'club_email_sent' => $clubSent,
+        'buyer_email_sent' => $buyerSent,
+        'order' => $order,
+    ];
 }
 
 function ycr_adhesion_recaptcha_valide(string $secret): bool

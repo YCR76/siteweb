@@ -39,7 +39,7 @@ Depuis 2017, la FFVoile propose plusieurs niveaux de licence selon votre pratiqu
 | Avec un certificat médical d'aptitude à la voile hors compétition, ou pour un majeur qui pratique uniquement en loisir ou en épreuve de grade 5 sans certificat | Licence Club **Pratiquant** |
 | Avec un certificat médical d'aptitude à la voile en compétition (obligatoire pour les mineurs et pour les grades 4 et supérieurs) | Licence Club **Compétition** |
 
-Cette information figure sur la licence. Nous recommandons aux adhérents qui pratiquent la compétition de transmettre leur certificat au moment de la commande. À défaut, une licence Club Adhésion est délivrée et un certificat médical doit être présenté à chaque inscription en régate ou enregistré par le licencié dans son [espace FFVoile](https://www.ffvoile.fr/ffv/Identification/Login.aspx?ReturnUrl=%2fffv%2fWeb%2fEspaceLicencie).
+Cette information figure sur la licence. Nous recommandons aux adhérents qui pratiquent la compétition de déposer leur certificat dans leur [espace FFVoile](https://www.ffvoile.fr/ffv/Identification/Login.aspx?ReturnUrl=%2fffv%2fWeb%2fEspaceLicencie) ou de le transmettre au secrétariat. À défaut, une licence Club Adhésion est délivrée et un certificat médical doit être présenté à chaque inscription en régate ou enregistré par le licencié dans son espace FFVoile.
 
 - [Modèle de certificat médical FFVoile](https://www.ffvoile.fr/ffv/web/services/medical/documents/Certificat_Medical.pdf)
 - [Questionnaire santé FFVoile adulte](https://www.ffvoile.fr/ffv/web/services/medical/documents/Questionnaire_Sante_FFVoile.pdf)

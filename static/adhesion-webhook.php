@@ -97,7 +97,7 @@ if ($order === null) {
 }
 
 try {
-    if (($order['status'] ?? '') === 'paid' && !empty($order['email_sent_at'])) {
+    if (($order['status'] ?? '') === 'paid' && !empty($order['email_sent_at']) && !empty($order['buyer_email_sent_at'])) {
         ycr_adhesion_webhook_reponse(200, ['ok' => true]);
     }
     $intentId = (string) ($order['helloasso']['checkout_intent_id'] ?? '');
@@ -110,7 +110,7 @@ try {
     }
     $resultat = ycr_adhesion_finaliser($orderId, $intent);
     if (!empty($resultat['paye']) && empty($resultat['email_sent'])) {
-        ycr_adhesion_log('Paiement HelloAsso confirmé mais e-mail non envoyé', ['order' => $orderId]);
+        ycr_adhesion_log('Paiement HelloAsso confirmé mais e-mails non envoyés', ['order' => $orderId]);
         ycr_adhesion_webhook_reponse(500, ['ok' => false]);
     }
     ycr_adhesion_webhook_reponse(200, ['ok' => true]);

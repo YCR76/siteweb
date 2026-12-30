@@ -1,4 +1,5 @@
 {{- $annee := now.Year -}}
+{{- $anneeSuivante := add $annee 1 -}}
 {{- $data := hugo.Data.tarifs -}}
 {{- $adulte := index $data "licence-annuelle-adulte" -}}
 {{- $jeune := index $data "licence-annuelle-jeune" -}}
@@ -21,7 +22,7 @@
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 <script type="application/json" id="adh-tarifs">{{ $tarifs | jsonify | safeJS }}</script>
 
-<div id="adh-app" class="adh-app" data-annee="{{ $annee }}" data-endpoint="/adhesion.php" data-recaptcha-key="{{ site.Params.recaptchaSiteKey }}" data-doc-mineur-url="https://www.ffvoile.fr/ffv/web/services/medical/documents/Questionnaire_Sante_FFVoile_mineur.pdf" data-doc-majeur-url="https://www.ffvoile.fr/ffv/web/services/medical/documents/Questionnaire_Sante_FFVoile.pdf">
+<div id="adh-app" class="adh-app" data-annee="{{ $annee }}" data-endpoint="/adhesion.php" data-recaptcha-key="{{ site.Params.recaptchaSiteKey }}">
   <form id="adh-form" novalidate>
     <p class="sr-only"><label>Ne pas remplir si vous êtes humain : <input type="text" name="bot-champ" tabindex="-1" autocomplete="off"></label></p>
 
@@ -41,7 +42,8 @@
         <ol class="adh-steps">
           <li data-step-label="0">1. L'équipage</li>
           <li data-step-label="1">2. Le payeur</li>
-          <li data-step-label="2">3. Récapitulatif</li>
+          <li data-step-label="2">3. Les aides</li>
+          <li data-step-label="3">4. Récapitulatif</li>
         </ol>
       </div>
     </header>
@@ -81,13 +83,61 @@
       </div>
       <div class="adh-actions">
         <button type="button" class="btn btn-outline" data-prev="0">Précédent</button>
-        <button type="button" class="btn" data-next="2">Voir le récapitulatif</button>
+        <button type="button" class="btn" data-next="2">Continuer vers les aides</button>
       </div>
     </section>
 
     <section class="adh-step" data-step="2" hidden aria-labelledby="adh-titre-etape-2">
-      <h3 id="adh-titre-etape-2"><span class="adh-step-num">3</span> Récapitulatif &amp; règlement</h3>
-      <p class="adh-intro">Vérifiez votre commande. Le détail des tarifs est calculé automatiquement selon l'âge au 1er janvier {{ $annee }}, les options choisies et les tarifs famille (3 personnes ou plus).</p>
+      <h3 id="adh-titre-etape-2"><span class="adh-step-num">3</span> Les aides</h3>
+      <p class="adh-intro">Vous bénéficiez d'une aide ? Cochez-la pour afficher les champs correspondants et déduire automatiquement son montant du panier. Laissez décoché si vous n'avez pas d'aide.</p>
+
+      <fieldset class="adh-fieldset">
+        <legend>Aide Atouts Normandie (30 €)</legend>
+        <label class="adh-check adh-aide-toggle">
+          <input type="checkbox" id="adh-atouts-active" name="atouts_active" aria-controls="adh-atouts-champs">
+          <span><strong>J'utilise l'aide Atouts Normandie</strong></span>
+        </label>
+        <div class="adh-aide-champs" id="adh-atouts-champs" data-aide-champs="atouts_normandie" hidden>
+          <p class="adh-note">Renseignez le numéro et le code à 4 chiffres associés à votre aide Atouts Normandie. <a href="https://atouts.normandie.fr/a-propos" target="_blank" rel="noopener">En savoir plus sur Atouts Normandie</a></p>
+          <div class="adh-grid adh-grid-2">
+            <label>Numéro Atouts Normandie
+              <input type="text" id="adh-atouts-numero" name="atouts_numero" maxlength="10" autocomplete="off" spellcheck="false" placeholder="AB12345CDE">
+              <span class="adh-hint">2 lettres, 5 chiffres, 3 lettres</span>
+            </label>
+            <label>Code Atouts Normandie (4 chiffres)
+              <input type="text" id="adh-atouts-code" name="atouts_code" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="1234">
+              <span class="adh-hint">Code à 4 chiffres</span>
+            </label>
+          </div>
+          <p class="adh-note" id="adh-atouts-error" role="alert" hidden></p>
+        </div>
+      </fieldset>
+
+      <fieldset class="adh-fieldset">
+        <legend>Pass Sport (50 €)</legend>
+        <label class="adh-check adh-aide-toggle">
+          <input type="checkbox" id="adh-pass-sport-active" name="pass_sport_active" aria-controls="adh-pass-sport-champs">
+          <span><strong>J'utilise le Pass Sport</strong></span>
+        </label>
+        <div class="adh-aide-champs" id="adh-pass-sport-champs" data-aide-champs="pass_sport" hidden>
+          <p class="adh-note">Renseignez votre numéro Pass Sport. <a href="https://www.pass.sports.gouv.fr/" target="_blank" rel="noopener">En savoir plus sur le Pass Sport</a></p>
+          <label>Numéro Pass Sport
+            <input type="text" id="adh-pass-sport-numero" name="pass_sport_numero" maxlength="12" autocomplete="off" spellcheck="false" placeholder="26-ABCD-EFGH">
+            <span class="adh-hint">Format : 2 chiffres, 4 lettres, 4 lettres (ex. 26-ABCD-EFGH)</span>
+          </label>
+          <p class="adh-note" id="adh-pass-sport-error" role="alert" hidden></p>
+        </div>
+      </fieldset>
+
+      <div class="adh-actions">
+        <button type="button" class="btn btn-outline" data-prev="1">Précédent</button>
+        <button type="button" class="btn" data-next="3">Voir le récapitulatif</button>
+      </div>
+    </section>
+
+    <section class="adh-step" data-step="3" hidden aria-labelledby="adh-titre-etape-3">
+      <h3 id="adh-titre-etape-3"><span class="adh-step-num">4</span> Récapitulatif &amp; règlement</h3>
+      <p class="adh-intro">Vérifiez votre commande. Le détail des tarifs est calculé automatiquement selon l'année et l'âge au 1er janvier de chaque participant, les options choisies, les tarifs famille (3 personnes ou plus la même année) et les aides éventuelles.</p>
       <div id="adh-recap" class="adh-recap"></div>
 
       <fieldset class="adh-fieldset adh-donation">
@@ -116,11 +166,24 @@
         </div>
         <p class="adh-note" data-payment-note="full">En validant, vous serez redirigé(e) vers HelloAsso pour régler <strong>la totalité de la commande</strong> (don éventuel inclus) par carte bancaire. Aucune donnée bancaire ne transite par le site du club.</p>
         <p class="adh-note" data-payment-note="3x" hidden>Le montant total (adhésion et don éventuel) est divisé en 3 : un premier tiers est réglé aujourd'hui sur HelloAsso, puis deux prélèvements automatiques sont programmés à 1 mois d'intervalle. Les dates exactes sont confirmées par HelloAsso. Aucune donnée bancaire ne transite par le site du club.</p>
+        <div class="adh-payment-schedule" data-payment-schedule hidden>
+          <table class="adh-payment-table">
+            <caption>Échéancier prévisionnel</caption>
+            <thead>
+              <tr><th scope="col">Échéance</th><th scope="col">Date</th><th scope="col">Montant</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1er règlement</th><td data-echeance-date="0"></td><td data-echeance-montant="0"></td></tr>
+              <tr><th scope="row">2e prélèvement</th><td data-echeance-date="1"></td><td data-echeance-montant="1"></td></tr>
+              <tr><th scope="row">3e prélèvement</th><td data-echeance-date="2"></td><td data-echeance-montant="2"></td></tr>
+            </tbody>
+          </table>
+        </div>
       </fieldset>
 
-      <label class="adh-check adh-rgpd">
+      <label class="adh-check adh-rgpd" data-rgpd-wrap hidden>
         <input type="checkbox" id="adh-rgpd" required>
-        <span>J'accepte que les informations et documents transmis soient utilisés pour la gestion de mon adhésion et des licences FFVoile, conformément à la <a href="/politique-confidentialite/" target="_blank" rel="noopener">politique de confidentialité</a>. Les certificats et questionnaires sont conservés dans un espace privé.</span>
+        <span>J'autorise le traitement informatique de ces données pour la gestion de mon adhésion et des licences FFVoile, conformément à la <a href="/politique-confidentialite/" target="_blank" rel="noopener">politique de confidentialité</a>. Les pièces transmises sont conservées dans un espace privé.</span>
       </label>
 
       <div class="adh-captcha">
@@ -129,7 +192,7 @@
       </div>
 
       <div class="adh-actions">
-        <button type="button" class="btn btn-outline" data-prev="1">Précédent</button>
+        <button type="button" class="btn btn-outline" data-prev="2">Précédent</button>
         <button type="submit" id="adh-submit" class="btn adh-pay-btn">Régler sur HelloAsso</button>
       </div>
 
@@ -153,6 +216,15 @@
         </div>
       </header>
 
+      <fieldset class="adh-fieldset adh-year-choice" data-year-choice hidden>
+        <legend>Année de l'adhésion</legend>
+        <p class="adh-note">À partir du 1er novembre, choisissez l'année en cours ou l'année suivante pour cette personne.</p>
+        <div class="adh-radio-row">
+          <label><input type="radio" data-field="annee" name="__YEAR__" value="{{ $annee }}" data-year-option="current" checked> <span data-year-label="current">Année en cours ({{ $annee }})</span></label>
+          <label><input type="radio" data-field="annee" name="__YEAR__" value="{{ $anneeSuivante }}" data-year-option="next"> <span data-year-label="next">Année suivante ({{ $anneeSuivante }})</span></label>
+        </div>
+      </fieldset>
+
       <fieldset class="adh-fieldset">
         <legend>Identité</legend>
         <div class="adh-grid adh-grid-2">
@@ -162,45 +234,25 @@
           <label>Nom *
             <input type="text" data-field="last_name" autocomplete="family-name" required>
           </label>
-          <label>Date de naissance *
-            <input type="date" data-field="birthdate" min="1900-01-01" autocomplete="bday" required>
-          </label>
+          <div class="adh-date-champ" data-datepicker>
+            <label>Date de naissance *
+              <input type="text" data-field="birthdate" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA" autocomplete="bday" aria-label="Date de naissance au format jour/mois/année" required>
+            </label>
+            <button type="button" class="adh-date-toggle" data-datepicker-toggle aria-label="Ouvrir le calendrier" aria-haspopup="dialog" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zM4 9v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9H4zm3 3h2v2H7v-2zm4 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-8 3h2v2H7v-2zm4 0h2v2h-2v-2z"/></svg>
+            </button>
+            <div class="adh-date-panel" data-datepicker-panel hidden role="dialog" aria-label="Choisir une date">
+              <div class="adh-date-nav">
+                <button type="button" class="adh-date-nav-btn" data-datepicker-prev aria-label="Mois précédent">‹</button>
+                <select data-datepicker-month aria-label="Mois"></select>
+                <select data-datepicker-year aria-label="Année"></select>
+                <button type="button" class="adh-date-nav-btn" data-datepicker-next aria-label="Mois suivant">›</button>
+              </div>
+              <div class="adh-date-weekdays" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+              <div class="adh-date-grid" data-datepicker-grid></div>
+            </div>
+          </div>
           <div class="adh-badge-slot" data-age-badge></div>
-        </div>
-      </fieldset>
-
-      <fieldset class="adh-fieldset">
-        <legend>Licence</legend>
-        <p class="adh-q">Êtes-vous déjà licencié(e) au club ? *</p>
-        <div class="adh-radio-row">
-          <label><input type="radio" data-field="licencie" name="__LIC__" value="oui"> Oui, déjà licencié(e)</label>
-          <label><input type="radio" data-field="licencie" name="__LIC__" value="non"> Non</label>
-          <label><input type="radio" data-field="licencie" name="__LIC__" value="primo"> Primo (première licence)</label>
-        </div>
-        <p class="adh-note" data-licence-note></p>
-        <label>Numéro de licence (facultatif)
-          <input type="text" data-field="numero_licence" maxlength="30" autocomplete="off">
-        </label>
-      </fieldset>
-
-      <fieldset class="adh-fieldset">
-        <legend>Activité</legend>
-        <p class="adh-q">Je souhaite naviguer au club ? *</p>
-        <div class="adh-radio-row">
-          <label><input type="radio" data-field="navigue" name="__NAV__" value="1"> Oui</label>
-          <label><input type="radio" data-field="navigue" name="__NAV__" value="0"> Non</label>
-        </div>
-        <p class="adh-note">Si vous naviguez, la cotisation annuelle est obligatoire et ajoutée automatiquement au panier. Sinon, vous pouvez ajouter d'autres personnes ou régler.</p>
-        <div class="adh-nav-options" data-nav-options hidden>
-          <label class="adh-check">
-            <input type="checkbox" data-field="ecole_voile">
-            <span>École de voile — prestation annuelle</span>
-          </label>
-          <fieldset class="adh-senior">
-            <legend>Voile sénior — forfait semestriel par semestre</legend>
-            <label class="adh-check"><input type="checkbox" data-field="senior_semestre_1"> 1er semestre</label>
-            <label class="adh-check"><input type="checkbox" data-field="senior_semestre_2"> 2nd semestre</label>
-          </fieldset>
         </div>
       </fieldset>
 
@@ -225,21 +277,9 @@
         </div>
       </fieldset>
 
-      <fieldset class="adh-fieldset adh-guardian" data-guardian hidden>
-        <legend>Responsable légal (participant mineur)</legend>
-        <div class="adh-grid adh-grid-2">
-          <label>Prénom du responsable légal *
-            <input type="text" data-field="responsable_prenom">
-          </label>
-          <label>Nom du responsable légal *
-            <input type="text" data-field="responsable_nom">
-          </label>
-        </div>
-      </fieldset>
-
       <fieldset class="adh-fieldset">
         <legend>Personne à contacter en cas d'urgence</legend>
-        <p class="adh-note">Obligatoire pour un participant mineur, facultatif pour un participant majeur.</p>
+        <p class="adh-note">Obligatoire pour un participant mineur ou inscrit à la régate, facultatif pour un autre participant majeur.</p>
         <div class="adh-grid adh-grid-3">
           <label>Nom
             <input type="text" data-field="urgence_nom">
@@ -251,25 +291,171 @@
             <input type="tel" data-field="urgence_tel">
           </label>
         </div>
+        <label>Lien familial (facultatif)
+          <input type="text" data-field="urgence_lien_familial" maxlength="100" placeholder="Ex. : conjoint, parent, enfant…" autocomplete="off">
+          <span class="adh-hint">Lien familial — cette personne est un membre de la famille du participant.</span>
+        </label>
       </fieldset>
 
       <fieldset class="adh-fieldset">
-        <legend>Document et signature</legend>
-        <label class="adh-upload">
-          <span>Certificat médical ou questionnaire santé *</span>
-          <span class="adh-hint">PDF, JPG ou PNG — 5 Mo maximum. Ce document ne sera pas envoyé en pièce jointe par e-mail : un lien privé sera transmis au secrétariat.</span>
-          <input type="file" data-field="document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required>
-          <span class="adh-file-name" data-file-name></span>
+        <legend>Adhésion</legend>
+        <p class="adh-note">C’est le « droit d’entrée » dans l’association, elle marque votre appartenance au Y.C.Rouen 76. Elle vous ouvre la possibilité de profiter des diverses prestations de notre association. L’adhésion est annuelle et valable jusqu’à la fin de l’année civile. L’adhésion comprend également la licence annuelle à la Fédération Française de Voile. Vous bénéficiez donc des garanties initiales de l’assurance fédérale pour les activités sportives pratiquées au sein de notre Fédération. Conformément aux statuts de notre association, la participation aux décisions en réunions et Assemblées Générales nécessite une adhésion associée à une cotisation (individuelle ou famille).</p>
+        <p class="adh-q">Êtes-vous déjà licencié(e) au club ? *</p>
+        <div class="adh-radio-row">
+          <label><input type="radio" data-field="licencie" name="__LIC__" value="oui"> Oui, déjà licencié(e) pour l'année choisie</label>
+          <label><input type="radio" data-field="licencie" name="__LIC__" value="non"> Non</label>
+          <label><input type="radio" data-field="licencie" name="__LIC__" value="primo"> Primo (première licence)</label>
+        </div>
+        <p class="adh-note" data-licence-note></p>
+        <label>Numéro de licence (facultatif)
+          <input type="text" data-field="numero_licence" maxlength="30" autocomplete="off">
         </label>
-        <p class="adh-doc-modele">
-          <a data-doc-modele href="https://www.ffvoile.fr/ffv/web/services/medical/documents/Questionnaire_Sante_FFVoile.pdf" target="_blank" rel="noopener">Télécharger le questionnaire de santé — modèle majeur (PDF)</a>
-        </p>
+      </fieldset>
 
-        <label class="adh-check adh-image-rights">
-          <input type="checkbox" data-field="droit_image">
-          <span><strong>Droit à l'image</strong> — J'autorise la prise et la diffusion de photographies sur le site internet et les réseaux sociaux de l'association dans le cadre de son activité. (Laissez décoché pour refuser.)</span>
+      <fieldset class="adh-fieldset">
+        <legend>Cotisation</legend>
+        <p class="adh-note">C’est la participation à l’activité sportive et/ou dirigeante du club de voile.</p>
+        <p class="adh-q">Je souhaite naviguer et/ou profiter des services du club ? *</p>
+        <div class="adh-radio-row">
+          <label><input type="radio" data-field="navigue" name="__NAV__" value="1"> Oui</label>
+          <label><input type="radio" data-field="navigue" name="__NAV__" value="0"> Non</label>
+        </div>
+        <p class="adh-note">Si vous naviguez, la cotisation annuelle est obligatoire et ajoutée automatiquement au panier. Sinon, vous pouvez ajouter d'autres personnes ou régler.</p>
+        <div class="adh-nav-options" data-nav-options hidden>
+          <label class="adh-check">
+            <input type="checkbox" data-field="ecole_voile">
+            <span>École de voile (samedi ou mercredi) — prestation annuelle</span>
+          </label>
+          <fieldset class="adh-senior">
+            <legend>Voile sénior (vrendredi) — forfait semestriel par semestre</legend>
+            <label class="adh-check"><input type="checkbox" data-field="senior_semestre_1"> 1er semestre</label>
+            <label class="adh-check"><input type="checkbox" data-field="senior_semestre_2"> 2nd semestre</label>
+          </fieldset>
+          <label class="adh-check adh-regate-toggle" data-regate-toggle hidden>
+            <input type="checkbox" data-field="regate">
+            <span><strong>Je souhaite faire de la régate</strong> (dossier réservé aux mineurs)</span>
+          </label>
+          <fieldset class="adh-fieldset adh-regate-options" data-regate-options hidden>
+            <legend>Dossier régate (mineur)</legend>
+            <p class="adh-note">Ces informations et pièces justificatives sont obligatoires pour qu'un participant mineur participe aux régates encadrées par le club. Le contact d'urgence renseigné dans la fiche participant est repris pour la régate.</p>
+            <div class="adh-grid adh-grid-2 adh-regate-secu">
+              <label>Centre de sécurité sociale *
+                <input type="text" data-field="centre_secu" maxlength="150">
+              </label>
+              <label>Numéro de sécurité sociale *
+                <input type="text" data-field="numero_secu" maxlength="30" autocomplete="off">
+              </label>
+              <label>Nom de la mutuelle *
+                <input type="text" data-field="mutuelle_nom" maxlength="150">
+              </label>
+              <label>Numéro de contrat *
+                <input type="text" data-field="mutuelle_numero" maxlength="100" autocomplete="off">
+              </label>
+            </div>
+
+            <p class="adh-doc-modele">
+              </a>
+            </p>
+            <label class="adh-upload adh-regate-upload">
+              <span>Fiche sanitaire de liaison *</span>
+              <span class="adh-hint">PDF, JPG ou PNG — 5 Mo maximum. <a href="/fichiers/fiche-sanitaire-liaison.pdf" target="_blank" rel="noopener">Télécharger la fiche sanitaire de liaison (PDF)</a></span>
+              <input type="file" data-field="fiche_sanitaire" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+              <span class="adh-file-name" data-fiche-sanitaire-name></span>
+            </label>
+
+            <div class="adh-regate-checks" data-regate-mineur>
+              <p class="adh-q">Autorisations et attestations *</p>
+              <label class="adh-check">
+                <input type="checkbox" data-field="regate_autorise_navigation">
+                <span>Autorise la personne désignée ci-dessus à s'entraîner et à régater lors des navigations prévues et encadrées par le Y.C.Rouen 76 sur la période du 1er janvier au 31 décembre <span data-annee-carte>{{ $annee }}</span></span>
+              </label>
+              <label class="adh-check">
+                <input type="checkbox" data-field="regate_autorise_medical">
+                <span>Autorise tous les membres de l'équipe encadrante du YCRouen76 à faire effectuer toute intervention médicale susceptible d'être nécessaire.</span>
+              </label>
+              <label class="adh-check">
+                <input type="checkbox" data-field="regate_autorise_transport">
+                <span>Autorise les encadrants de l'association et les parents accompagnateurs définis sur chacun des déplacements, à transporter la personne désignée ci-dessus sur les différents évènements (Stages, entrainements, régates, etc…) prévus dans le programme.</span>
+              </label>
+              <label class="adh-check">
+                <input type="checkbox" data-field="regate_certifie_epi">
+                <span>Certifie que l'E.P.I de la personne désignée ci-dessus (gilet de sauvetage) est conforme à la réglementation en vigueur et au poids de celui-ci (dans le cas de l'utilisation d'un gilet personnel)</span>
+              </label>
+            </div>
+
+            <label class="adh-upload adh-regate-upload" data-regate-mineur>
+              <span>Photocopie de la carte d'identité du responsable légal *</span>
+              <span class="adh-hint">PDF, JPG ou PNG — 5 Mo maximum. Merci d'ajouter un <a href="https://filigrane.beta.gouv.fr/" target="_new">filigrane</a> sur la copie (par exemple « YCRouen76 - adhésion »).</span>
+              <input type="file" data-field="cni_responsable" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+              <span class="adh-file-name" data-cni-name></span>
+            </label>
+          </fieldset>
+        </div>
+      </fieldset>
+
+      <fieldset class="adh-fieldset adh-guardian" data-guardian hidden>
+        <legend>Responsable légal (participant mineur)</legend>
+        <div class="adh-grid adh-grid-2">
+          <label>Prénom du responsable légal *
+            <input type="text" data-field="responsable_prenom" autocomplete="given-name">
+          </label>
+          <label>Nom du responsable légal *
+            <input type="text" data-field="responsable_nom" autocomplete="family-name">
+          </label>
+          <label class="adh-span-2">Adresse du responsable légal *
+            <input type="text" data-field="responsable_adresse" autocomplete="street-address">
+          </label>
+          <label>Code postal du responsable légal *
+            <input type="text" data-field="responsable_code_postal" inputmode="numeric" autocomplete="postal-code">
+          </label>
+          <label>Ville du responsable légal *
+            <input type="text" data-field="responsable_ville" autocomplete="address-level2">
+          </label>
+          <label>Téléphone du responsable légal *
+            <input type="tel" data-field="responsable_telephone" autocomplete="tel">
+          </label>
+          <label>E-mail du responsable légal *
+            <input type="email" data-field="responsable_email" autocomplete="email">
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="adh-fieldset">
+        <legend>Attestations et autorisations</legend>
+        <p class="adh-note">Les champs marqués d'une étoile sont obligatoires.</p>
+        <label class="adh-check">
+          <input type="checkbox" data-field="assurance_notice" required>
+          <span><strong>Assurance *</strong> — J'atteste avoir pris connaissance de la notice d'information relative au contrat d'assurance, et reconnais avoir été informé(e) de mon intérêt à souscrire des garanties complémentaires à celles fournies initialement par la licence de la Fédération Française de Voile (<a href="https://www.ffvoile.fr/ffv/web/services/assurances.asp" target="_blank" rel="noopener">consulter la notice</a>).</span>
         </label>
+        <div data-nav-attestations hidden>
+          <label class="adh-check">
+            <input type="checkbox" data-field="accepte_reglement" required>
+            <span><strong>Règlement intérieur *</strong> — Je déclare avoir pris connaissance du règlement intérieur de l'association et l'accepter dans son intégralité.</span>
+          </label>
+          <label class="adh-check adh-image-rights">
+            <input type="checkbox" data-field="droit_image" checked>
+            <span><strong>Droit à l'image</strong> — J'autorise l'utilisation et/ou la diffusion par le club de photos ou vidéos représentant clairement l'adhérent, notamment sur le site internet et les réseaux sociaux de l'association. Pour un mineur, cette autorisation est donnée par le responsable légal. (Laissez décoché pour refuser.)</span>
+          </label>
+        </div>
+      </fieldset>
 
+      <fieldset class="adh-fieldset adh-guardian adh-mineur-consentements" data-mineur-consentements hidden>
+        <legend>Autorisations (participant mineur)</legend>
+        <p class="adh-note">À cocher par le responsable légal du participant mineur.</p>
+        <label class="adh-check">
+          <input type="checkbox" data-field="mineur_autorise_soins_urgence" data-mineur-requis>
+          <span><strong>Soins médicaux d'urgence *</strong> — J'autorise à faire pratiquer sur la personne désignée ci-dessus toutes interventions et soins médicaux qui s'avéreraient nécessaires en cas d'urgence, y compris son transport dans un établissement hospitalier.</span>
+        </label>
+        <div data-nav-attestations hidden>
+          <label class="adh-check">
+            <input type="checkbox" data-field="mineur_autorise_sortie_seul">
+            <span><strong>Sortie seul(e)</strong> — J'autorise la personne désignée ci-dessus à quitter seul(e) la structure après les séances organisées par le Y.C.Rouen 76 ou en cas d'annulation de celles-ci. (Facultatif : laissez décoché pour refuser.)</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="adh-fieldset">
+        <legend>Signature</legend>
         <div class="adh-signature">
           <div class="adh-signature-head">
             <span data-signature-label>Signature du participant *</span>

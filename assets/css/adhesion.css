@@ -44,7 +44,7 @@
   height: 8px;
   border-radius: 999px;
   background: rgba(255, 255, 255, .22);
-  margin: 0 8%;
+  margin: 0 12.5%;
 }
 .adh-progress-fill {
   position: absolute;
@@ -72,15 +72,15 @@
 .adh-steps {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: .4rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .25rem;
   margin: .65rem 0 0;
   padding: 0;
   font-size: .82rem;
   text-align: center;
   color: rgba(255, 255, 255, .72);
 }
-.adh-steps li { font-weight: 600; }
+.adh-steps li { font-weight: 600; white-space: nowrap; }
 .adh-steps li.is-active { color: #fff; }
 .adh-steps li.is-done { color: rgba(255, 255, 255, .9); }
 
@@ -257,6 +257,90 @@
 }
 .adh-check.is-invalid { color: #a23527; }
 
+.adh-date-champ { position: relative; min-width: 0; }
+.adh-date-champ input[type="text"] { padding-right: 2.45rem; }
+.adh-date-toggle {
+  position: absolute;
+  right: .28rem;
+  bottom: .26rem;
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bleu);
+  cursor: pointer;
+}
+.adh-date-toggle:hover,
+.adh-date-toggle:focus-visible { background: #eaf5fc; color: var(--bleu-marine); outline: none; }
+.adh-date-panel {
+  position: absolute;
+  top: calc(100% + .25rem);
+  right: 0;
+  z-index: 30;
+  width: 18.5rem;
+  max-width: calc(100vw - 2.4rem);
+  padding: .6rem;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--texte);
+  box-shadow: 0 10px 28px rgba(11, 58, 93, .2);
+}
+.adh-date-panel[hidden] { display: none; }
+.adh-date-nav { display: flex; align-items: center; gap: .3rem; margin-bottom: .45rem; }
+.adh-date-nav select {
+  min-width: 0;
+  padding: .25rem .3rem;
+  border: 1px solid #c8d4dc;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--texte);
+  font: inherit;
+  font-size: .82rem;
+}
+.adh-date-nav select[data-datepicker-month] { flex: 1 1 auto; }
+.adh-date-nav select[data-datepicker-year] { flex: 0 0 4.7rem; }
+.adh-date-nav-btn {
+  flex: 0 0 1.8rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  padding: 0;
+  border: 1px solid #c8d4dc;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--bleu-marine);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.adh-date-nav-btn:hover:not(:disabled) { background: #eaf5fc; }
+.adh-date-nav-btn:disabled { opacity: .35; cursor: default; }
+.adh-date-weekdays,
+.adh-date-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .12rem; }
+.adh-date-weekdays { margin-bottom: .15rem; color: #64747f; font-size: .7rem; font-weight: 700; text-align: center; }
+.adh-date-grid { text-align: center; }
+.adh-date-jour,
+.adh-date-vide { min-height: 1.85rem; }
+.adh-date-jour {
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  font-size: .82rem;
+  cursor: pointer;
+}
+.adh-date-jour:hover:not(:disabled) { background: #eaf5fc; color: var(--bleu-marine); }
+.adh-date-jour.est-aujourdhui { box-shadow: inset 0 0 0 1px var(--bleu-clair); }
+.adh-date-jour.est-selectionne { background: var(--bleu-marine); color: #fff; font-weight: 700; box-shadow: none; }
+.adh-date-jour:disabled { color: #b8c4cc; cursor: default; }
+
 .adh-radio-row { display: flex; flex-wrap: wrap; gap: .45rem .8rem; padding: .15rem 0 .2rem; }
 .adh-radio-row label {
   display: inline-flex;
@@ -291,6 +375,21 @@
 .adh-nav-options { margin-top: .6rem; padding: .75rem .9rem; border-radius: 10px; background: var(--gris); border: 1px solid var(--bord); }
 .adh-senior { border: 0; margin: .4rem 0 0; padding: 0; }
 .adh-senior legend { font-weight: 700; font-size: .88rem; color: var(--bleu-marine); padding: 0; }
+.adh-regate-toggle { margin-top: .7rem; padding-top: .55rem; border-top: 1px dashed var(--bord); }
+.adh-regate-options { margin-top: .5rem; padding: .8rem .9rem .6rem; border: 1px solid #b7daee; border-radius: 10px; background: #fff; }
+.adh-regate-options legend { padding: 0 .35rem; color: var(--bleu-marine); }
+.adh-regate-secu { margin-top: .7rem; }
+.adh-regate-upload { margin-top: .75rem; }
+.adh-regate-checks { margin-top: .75rem; padding-top: .55rem; border-top: 1px dashed var(--bord); }
+.adh-aide-toggle { margin-top: .35rem; }
+.adh-aide-champs { margin-top: .55rem; padding-top: .55rem; border-top: 1px dashed var(--bord); }
+.adh-payment-schedule { margin-top: .65rem; overflow-x: auto; }
+.adh-payment-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.adh-payment-table caption { text-align: left; font-weight: 700; color: var(--bleu-marine); padding: .2rem 0 .45rem; }
+.adh-payment-table th, .adh-payment-table td { padding: .45rem .6rem; border-bottom: 1px solid var(--bord); text-align: left; }
+.adh-payment-table thead th { background: var(--gris); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: #526470; }
+.adh-payment-table tbody th { font-weight: 600; }
+.adh-payment-table td:last-child, .adh-payment-table th:last-child { text-align: right; white-space: nowrap; }
 .adh-badge-slot { display: flex; align-items: flex-end; padding-bottom: .2rem; }
 .adh-badge { display: inline-block; padding: .3rem .6rem; border-radius: 8px; font-size: .8rem; font-weight: 700; line-height: 1.3; }
 .adh-badge-jeune { background: #fff3df; color: #8a4b08; border: 1px solid #f4d09d; }
@@ -310,7 +409,7 @@
 .adh-upload input[type="file"] { margin-top: .35rem; font-weight: 400; width: 100%; }
 .adh-upload.is-invalid { border-color: #c0392b; background: #fff8f7; }
 .adh-file-name { font-size: .8rem; color: var(--bleu); font-weight: 600; min-height: 1em; overflow-wrap: anywhere; }
-.adh-doc-modele { margin: -.2rem 0 .8rem; font-size: .86rem; }
+.adh-doc-modele { margin: .3rem 0 .65rem; font-size: .86rem; }
 .adh-doc-modele a { color: var(--bleu); font-weight: 600; }
 .adh-image-rights { margin: .8rem 0; }
 
@@ -384,7 +483,7 @@
   .adh-step { padding: 1rem .85rem; }
   .adh-grid-2, .adh-grid-3 { grid-template-columns: 1fr; }
   .adh-span-2 { grid-column: auto; }
-  .adh-steps { font-size: .72rem; }
+  .adh-steps { font-size: clamp(.58rem, 2.3vw, .72rem); gap: .15rem; }
   .adh-actions { justify-content: stretch; }
   .adh-actions .btn { flex: 1 1 auto; text-align: center; }
   .adh-recap-line { flex-direction: column; gap: .15rem; }

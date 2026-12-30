@@ -17,7 +17,7 @@ return [
     'helloasso_client_id' => 'REMPLACER_PAR_LE_CLIENT_ID_HELLOASSO',
     'helloasso_client_secret' => 'REMPLACER_PAR_LE_CLIENT_SECRET_HELLOASSO',
     'helloasso_org_slug' => 'ycr76-yacht-club-rouen-76',
-    // Dossier privé hors racine web (PDF, signatures, certificats, commandes).
+    // Dossier privé hors racine web (PDF, signatures, pièces, commandes).
     'adhesion_storage_dir' => '/home/ycrjvlgq/ycr76-adhesions',
     // Durée de validité des liens privés de téléchargement envoyés au secrétariat.
     'adhesion_doc_ttl_days' => 90,

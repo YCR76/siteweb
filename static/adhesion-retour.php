@@ -33,7 +33,7 @@ if ($order === null) {
 }
 $ref = (string) ($order['ref'] ?? '');
 
-if (($order['status'] ?? '') === 'paid' && !empty($order['email_sent_at'])) {
+if (($order['status'] ?? '') === 'paid' && !empty($order['email_sent_at']) && !empty($order['buyer_email_sent_at'])) {
     ycr_adhesion_rediriger('/le-club/adhesion-confirmee/', ['ref' => $ref]);
 }
 

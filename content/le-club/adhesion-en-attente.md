@@ -7,6 +7,6 @@ noSidebar: true
 
 ## Votre paiement est en cours de vérification
 
-Nous n'avons pas encore reçu la confirmation définitive de HelloAsso. Si vous venez de régler, inutile de recommencer : la validation peut prendre quelques instants. Dès que le paiement est confirmé, le secrétariat reçoit automatiquement le récapitulatif PDF et les documents.
+Nous n'avons pas encore reçu la confirmation définitive de HelloAsso. Si vous venez de régler, inutile de recommencer : la validation peut prendre quelques instants. Dès que le paiement est confirmé, le secrétariat reçoit automatiquement le récapitulatif PDF et les éventuelles pièces régate.
 
 En cas de doute, [contactez le secrétariat](/contactez-nous/) en indiquant l'adresse e-mail du payeur et la date du paiement. Vous pouvez aussi [revenir à la page d'adhésion](/le-club/renouvellement-adhesion/).
