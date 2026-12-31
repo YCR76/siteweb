@@ -297,6 +297,32 @@ function ycr_adhesion_date_naissance_iso(string $date): string
     return ycr_adhesion_date_valide($date) ? $date : '';
 }
 
+function ycr_adhesion_activites_principales(): array
+{
+    return [
+        'Habitable',
+        'Dériveur',
+        'Planche',
+        'Kiteboard',
+        'Wing',
+        'Multicoque',
+        'Quillard de sport',
+        'Voile Radio-Commandée',
+        'Vitesse',
+        'Voile Tradition',
+    ];
+}
+
+function ycr_adhesion_types_pratique(): array
+{
+    return [
+        'Loisir',
+        'Compétition',
+        'Enseignement',
+        'Organisation',
+    ];
+}
+
 function ycr_adhesion_libelle_licencie(string $valeur): string
 {
     if ($valeur === 'oui') {
@@ -312,8 +338,22 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
 {
     $nom = ycr_adhesion_texte($brut['last_name'] ?? '', 100);
     $prenom = ycr_adhesion_texte($brut['first_name'] ?? '', 100);
+    $nomNaissance = ycr_adhesion_texte($brut['nom_naissance'] ?? '', 100);
+    $communeNaissance = ycr_adhesion_texte_ligne($brut['commune_naissance'] ?? '', 100);
     $naissance = ycr_adhesion_date_naissance_iso(ycr_adhesion_texte($brut['birthdate'] ?? '', 10));
     $licencie = strtolower(ycr_adhesion_texte($brut['licencie'] ?? '', 10));
+    $nonLicencie = $licencie === 'non';
+    $activitePrincipale = $nonLicencie ? ycr_adhesion_texte_ligne($brut['activite_principale'] ?? '', 50) : '';
+    if ($activitePrincipale === '') {
+        $activitePrincipale = 'Dériveur';
+    }
+    $typePratique = $nonLicencie ? ycr_adhesion_texte_ligne($brut['type_pratique'] ?? '', 50) : '';
+    if ($typePratique === '') {
+        $typePratique = 'Loisir';
+    }
+    $pratiqueCorporative = $nonLicencie && ycr_adhesion_bool($brut['pratique_corporative'] ?? false) ? 'oui' : 'non';
+    $situationHandicap = $nonLicencie && ycr_adhesion_bool($brut['situation_handicap'] ?? false) ? 'oui' : 'non';
+    $utilisationAdresse = $nonLicencie && ycr_adhesion_bool($brut['utilisation_adresse'] ?? false) ? 'oui' : 'non';
     $numeroLicence = ycr_adhesion_texte($brut['numero_licence'] ?? '', 30);
     $navigue = ycr_adhesion_bool($brut['navigue'] ?? false);
     $ecole = $navigue && ycr_adhesion_bool($brut['ecole_voile'] ?? false);
@@ -372,6 +412,20 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
     }
     if ($prenom === '') {
         $erreurs[] = $prefixe . 'prénom obligatoire.';
+    }
+    if ($nomNaissance === '') {
+        $erreurs[] = $prefixe . 'nom de naissance obligatoire.';
+    }
+    if ($communeNaissance === '') {
+        $erreurs[] = $prefixe . 'commune de naissance obligatoire.';
+    }
+    if ($nonLicencie && !in_array($activitePrincipale, ycr_adhesion_activites_principales(), true)) {
+        $erreurs[] = $prefixe . 'activité principale invalide.';
+        $activitePrincipale = 'Dériveur';
+    }
+    if ($nonLicencie && !in_array($typePratique, ycr_adhesion_types_pratique(), true)) {
+        $erreurs[] = $prefixe . 'type de pratique invalide.';
+        $typePratique = 'Loisir';
     }
     $dateValide = $naissance !== '';
     if (!$dateValide) {
@@ -489,7 +543,14 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
         'annee' => $annee,
         'first_name' => $prenom,
         'last_name' => $nom,
+        'nom_naissance' => $nomNaissance,
+        'commune_naissance' => $communeNaissance,
         'birthdate' => $naissance,
+        'activite_principale' => $activitePrincipale,
+        'type_pratique' => $typePratique,
+        'pratique_corporative' => $pratiqueCorporative,
+        'situation_handicap' => $situationHandicap,
+        'utilisation_adresse' => $utilisationAdresse,
         'licencie' => $licencie,
         'numero_licence' => $numeroLicence,
         'navigue' => $navigue,
@@ -1551,7 +1612,14 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
             ? 'Mineur au 1er janvier ' . $annee . ' (tarif jeune)'
             : 'Majeur au 1er janvier ' . $annee;
         $ligne('Nom et prénom', $p['first_name'] . ' ' . $p['last_name']);
+        $ligne('Nom de naissance', trim((string) ($p['nom_naissance'] ?? '')) !== '' ? (string) $p['nom_naissance'] : 'Non renseigné');
         $ligne('Date de naissance', ycr_adhesion_date_fr($p['birthdate']) . ' - ' . $statutAge);
+        $ligne('Commune de naissance', trim((string) ($p['commune_naissance'] ?? '')) !== '' ? (string) $p['commune_naissance'] : 'Non renseigné');
+        $ligne('Activité principale', (string) ($p['activite_principale'] ?? 'Dériveur'));
+        $ligne('Type de pratique', (string) ($p['type_pratique'] ?? 'Loisir'));
+        $ligne('Pratique corporative', !empty($p['pratique_corporative']) && $p['pratique_corporative'] !== 'non' ? 'Oui' : 'Non');
+        $ligne('En situation de handicap', (string) ($p['situation_handicap'] ?? 'non') === 'oui' ? 'Oui' : 'Non');
+        $ligne('Utilisation de l\'adresse', (string) ($p['utilisation_adresse'] ?? 'non') === 'oui' ? 'Oui' : 'Non');
         $ligne('Statut licence', ycr_adhesion_libelle_licencie((string) $p['licencie']));
         $numeroLicence = trim((string) ($p['numero_licence'] ?? ''));
         $ligne('N° de licence', $numeroLicence !== '' ? $numeroLicence : 'Non renseigné');
@@ -1841,8 +1909,15 @@ function ycr_adhesion_generer_pdf_dossier_coureur(array $order, string $cheminPd
             ? 'Mineur au 1er janvier ' . $annee . ' (tarif jeune)'
             : 'Majeur au 1er janvier ' . $annee;
         $ligne('Nom et prénom', $p['first_name'] . ' ' . $p['last_name']);
+        $ligne('Nom de naissance', (string) ($p['nom_naissance'] ?? ''));
         $ligne('Année d\'adhésion et de licence', (string) $annee);
         $ligne('Date de naissance', ycr_adhesion_date_fr((string) $p['birthdate']) . ' - ' . $statutAge);
+        $ligne('Commune de naissance', (string) ($p['commune_naissance'] ?? ''));
+        $ligne('Activité principale', (string) ($p['activite_principale'] ?? 'Dériveur'));
+        $ligne('Type de pratique', (string) ($p['type_pratique'] ?? 'Loisir'));
+        $ligne('Pratique corporative', (string) ($p['pratique_corporative'] ?? 'non') === 'oui' ? 'Oui' : 'Non');
+        $ligne('En situation de handicap', (string) ($p['situation_handicap'] ?? 'non') === 'oui' ? 'Oui' : 'Non');
+        $ligne('Utilisation de l\'adresse', (string) ($p['utilisation_adresse'] ?? 'non') === 'oui' ? 'Oui' : 'Non');
         $ligne('Statut licence', ycr_adhesion_libelle_licencie((string) $p['licencie']));
         $numeroLicence = trim((string) ($p['numero_licence'] ?? ''));
         $ligne('N° de licence', $numeroLicence);
@@ -2138,7 +2213,14 @@ function ycr_adhesion_envoyer_email(array $order, string $cheminPdf): bool
         $numLicence = trim((string) ($p['numero_licence'] ?? ''));
         $lignesTexte[] = 'Participant ' . ($i + 1) . ' : ' . $p['first_name'] . ' ' . $p['last_name']
             . ' - année : ' . (int) ($p['annee'] ?? $order['year'] ?? 0)
+            . ' - nom de naissance : ' . (trim((string) ($p['nom_naissance'] ?? '')) !== '' ? (string) $p['nom_naissance'] : 'non renseigné')
             . ' - né(e) le ' . ycr_adhesion_date_fr($p['birthdate'])
+            . ' - commune de naissance : ' . (trim((string) ($p['commune_naissance'] ?? '')) !== '' ? (string) $p['commune_naissance'] : 'non renseignée')
+            . ' - activité principale : ' . (string) ($p['activite_principale'] ?? 'Dériveur')
+            . ' - type de pratique : ' . (string) ($p['type_pratique'] ?? 'Loisir')
+            . ' - pratique corporative : ' . ((string) ($p['pratique_corporative'] ?? 'non') === 'oui' ? 'oui' : 'non')
+            . ' - en situation de handicap : ' . ((string) ($p['situation_handicap'] ?? 'non') === 'oui' ? 'oui' : 'non')
+            . ' - utilisation de l\'adresse : ' . ((string) ($p['utilisation_adresse'] ?? 'non') === 'oui' ? 'oui' : 'non')
             . ' - ' . (!empty($p['mineur']) ? 'mineur' : 'majeur')
             . ' - statut licence : ' . ycr_adhesion_libelle_licencie((string) $p['licencie'])
             . ($numLicence !== '' ? ' (n° ' . $numLicence . ')' : '')
@@ -2308,9 +2390,20 @@ function ycr_adhesion_placeholders_email_acheteur(array $order): array
         }
         $nom = trim((string) ($participant['first_name'] ?? '') . ' ' . (string) ($participant['last_name'] ?? ''));
         $infos = ['- ' . ((int) $i + 1) . '. ' . ($nom !== '' ? $nom : 'Participant')];
+        if (!empty($participant['nom_naissance'])) {
+            $infos[] = 'nom de naissance : ' . (string) $participant['nom_naissance'];
+        }
         if (!empty($participant['birthdate'])) {
             $infos[] = 'né(e) le ' . ycr_adhesion_date_fr((string) $participant['birthdate']);
         }
+        if (!empty($participant['commune_naissance'])) {
+            $infos[] = 'commune de naissance : ' . (string) $participant['commune_naissance'];
+        }
+        $infos[] = 'activité principale : ' . (string) ($participant['activite_principale'] ?? 'Dériveur');
+        $infos[] = 'type de pratique : ' . (string) ($participant['type_pratique'] ?? 'Loisir');
+        $infos[] = 'pratique corporative : ' . ((string) ($participant['pratique_corporative'] ?? 'non') === 'oui' ? 'oui' : 'non');
+        $infos[] = 'en situation de handicap : ' . ((string) ($participant['situation_handicap'] ?? 'non') === 'oui' ? 'oui' : 'non');
+        $infos[] = 'utilisation de l\'adresse : ' . ((string) ($participant['utilisation_adresse'] ?? 'non') === 'oui' ? 'oui' : 'non');
         $infos[] = 'année : ' . (int) ($participant['annee'] ?? $order['year'] ?? 0);
         $infos[] = 'licence : ' . ycr_adhesion_libelle_licencie((string) ($participant['licencie'] ?? ''));
         $infos[] = 'navigue : ' . (!empty($participant['navigue']) ? 'oui' : 'non');

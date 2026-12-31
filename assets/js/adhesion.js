@@ -463,12 +463,21 @@
     var naissanceIso = dateEnIso(naissance);
     var estMineur = !!naissanceIso && !dateFuture(naissanceIso) && estJeune(naissanceIso, anneeTarif);
     var navigue = valeurRadio(card, 'navigue') === '1';
+    var licencie = valeurRadio(card, 'licencie');
+    var nonLicencie = licencie === 'non';
     return {
       annee: anneeTarif,
       first_name: valeurTexte(card, 'first_name'),
       last_name: valeurTexte(card, 'last_name'),
+      nom_naissance: valeurTexte(card, 'nom_naissance'),
+      commune_naissance: valeurTexte(card, 'commune_naissance'),
       birthdate: naissance,
-      licencie: valeurRadio(card, 'licencie'),
+      activite_principale: nonLicencie ? (valeurTexte(card, 'activite_principale') || 'Dériveur') : '',
+      type_pratique: nonLicencie ? (valeurTexte(card, 'type_pratique') || 'Loisir') : '',
+      pratique_corporative: nonLicencie && valeurCase(card, 'pratique_corporative'),
+      situation_handicap: nonLicencie && valeurCase(card, 'situation_handicap'),
+      utilisation_adresse: nonLicencie && valeurCase(card, 'utilisation_adresse'),
+      licencie: licencie,
       navigue: navigue,
       ecole_voile: valeurCase(card, 'ecole_voile'),
       senior_semestre_1: valeurCase(card, 'senior_semestre_1'),
@@ -1083,6 +1092,11 @@
       guardianNote.hidden = !(mineur && p.navigue === true);
     }
 
+    var blocNonLicencie = card.querySelector('[data-licence-non-only]');
+    if (blocNonLicencie) {
+      blocNonLicencie.hidden = p.licencie !== 'non';
+    }
+
     var licenceNote = card.querySelector('[data-licence-note]');
     if (licenceNote) {
       if (p.licencie === 'oui') {
@@ -1405,6 +1419,8 @@
       var champsObligatoires = [
         ['first_name', 'Prénom'],
         ['last_name', 'Nom'],
+        ['nom_naissance', 'Nom de naissance'],
+        ['commune_naissance', 'Commune de naissance'],
         ['code_postal', 'Code postal'],
         ['ville', 'Localité'],
         ['pays', 'Pays']

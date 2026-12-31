@@ -235,6 +235,9 @@
           <label>Nom *
             <input type="text" data-field="last_name" autocomplete="family-name" required>
           </label>
+          <label>Nom de naissance *
+            <input type="text" data-field="nom_naissance" autocomplete="family-name" required>
+          </label>
           <div class="adh-date-champ" data-datepicker>
             <label>Date de naissance *
               <input type="text" data-field="birthdate" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA" autocomplete="bday" aria-label="Date de naissance au format jour/mois/année" required>
@@ -253,6 +256,9 @@
               <div class="adh-date-grid" data-datepicker-grid></div>
             </div>
           </div>
+          <label>Commune de naissance *
+            <input type="text" data-field="commune_naissance" maxlength="100" autocomplete="off" required>
+          </label>
           <div class="adh-badge-slot" data-age-badge></div>
         </div>
       </fieldset>
@@ -311,6 +317,45 @@
         <label>Numéro de licence (facultatif)
           <input type="text" data-field="numero_licence" maxlength="30" autocomplete="off">
         </label>
+        <div data-licence-non-only hidden>
+        <div class="adh-grid adh-grid-2">
+          <label>Activité principale
+            <select data-field="activite_principale">
+              <option value="Habitable">Habitable</option>
+              <option value="Dériveur" selected>Dériveur</option>
+              <option value="Planche">Planche</option>
+              <option value="Kiteboard">Kiteboard</option>
+              <option value="Wing">Wing</option>
+              <option value="Multicoque">Multicoque</option>
+              <option value="Quillard de sport">Quillard de sport</option>
+              <option value="Voile Radio-Commandée">Voile Radio-Commandée</option>
+              <option value="Vitesse">Vitesse</option>
+              <option value="Voile Tradition">Voile Tradition</option>
+            </select>
+          </label>
+          <label>Type de pratique
+            <select data-field="type_pratique">
+              <option value="Loisir" selected>Loisir</option>
+              <option value="Compétition">Compétition</option>
+              <option value="Enseignement">Enseignement</option>
+              <option value="Organisation">Organisation</option>
+            </select>
+          </label>
+        </div>
+        <label class="adh-check">
+          <input type="checkbox" data-field="pratique_corporative">
+          <span><strong>Pratique corporative</strong></span>
+        </label>
+        <label class="adh-check">
+          <input type="checkbox" data-field="situation_handicap">
+          <span><strong>En situation de handicap</strong></span>
+        </label>
+        <p class="adh-note">Cette information est facultative et déclarative. Elle permettra à la FFVoile de vous adresser des informations relatives à la voile Handivalide et restera strictement confidentielle. En cochant cette case, vous acceptez que le club et la FFVoile utilise ce renseignement à des fins exclusives de mise en valeur de la pratique handivoile, notamment par l'intermédiaire d'outils statistiques.</p>
+        <label class="adh-check">
+          <input type="checkbox" data-field="utilisation_adresse">
+          <span><strong>Accord permettant à la FFV d'utiliser cette adresse</strong></span>
+        </label>
+        </div>
       </fieldset>
 
       <fieldset class="adh-fieldset">
