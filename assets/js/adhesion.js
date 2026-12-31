@@ -1049,7 +1049,7 @@
         input.required = responsableRequis;
       });
     }
-    Array.prototype.slice.call(card.querySelectorAll('[data-field="telephone"], [data-field="email"]')).forEach(function (input) {
+    Array.prototype.slice.call(card.querySelectorAll('[data-field="email"]')).forEach(function (input) {
       input.required = majeur;
     });
     var telRequis = card.querySelector('[data-tel-requis]');
@@ -1376,7 +1376,7 @@
       'responsable_adresse_complement_1', 'responsable_adresse_complement_2',
       'responsable_adresse_voie', 'responsable_adresse_bp_lieu_dit',
       'responsable_code_postal', 'responsable_ville', 'responsable_pays',
-      'responsable_email', 'responsable_telephone',
+      'responsable_email', 'responsable_telephone_mobile', 'responsable_telephone_fixe', 'responsable_telephone_pro',
       'urgence_nom', 'urgence_prenom', 'urgence_tel'
     ].forEach(function (nom) {
       var source = champ(premier, nom);
@@ -1473,10 +1473,15 @@
         erreurs.push('E-mail invalide.');
         marquerInvalide(emailEl);
       }
-      var telEl = champ(card, 'telephone');
-      if (majeur && !valeurTexte(card, 'telephone')) {
-        erreurs.push('Téléphone obligatoire.');
-        marquerInvalide(telEl);
+      var telChamps = ['telephone_mobile', 'telephone_fixe', 'telephone_pro'];
+      var telRenseigne = telChamps.some(function (nom) {
+        return !!valeurTexte(card, nom);
+      });
+      if (majeur && !telRenseigne) {
+        erreurs.push('Téléphone obligatoire (mobile, fixe ou professionnel).');
+        telChamps.forEach(function (nom) {
+          marquerInvalide(champ(card, nom));
+        });
       }
 
       var assuranceEl = champ(card, 'assurance_notice');
@@ -1512,8 +1517,7 @@
         [
           ['responsable_code_postal', 'Code postal du responsable légal'],
           ['responsable_ville', 'Localité du responsable légal'],
-          ['responsable_pays', 'Pays du responsable légal'],
-          ['responsable_telephone', 'Téléphone du responsable légal']
+          ['responsable_pays', 'Pays du responsable légal']
         ].forEach(function (paire) {
           var el = champ(card, paire[0]);
           if (!el || !String(el.value || '').trim()) {
@@ -1521,6 +1525,16 @@
             marquerInvalide(el);
           }
         });
+        var respTelChamps = ['responsable_telephone_mobile', 'responsable_telephone_fixe', 'responsable_telephone_pro'];
+        var respTelRenseigne = respTelChamps.some(function (nom) {
+          return !!valeurTexte(card, nom);
+        });
+        if (!respTelRenseigne) {
+          erreurs.push('Téléphone du responsable légal obligatoire pour un mineur (mobile, fixe ou professionnel).');
+          respTelChamps.forEach(function (nom) {
+            marquerInvalide(champ(card, nom));
+          });
+        }
         var respEmailEl = champ(card, 'responsable_email');
         var respEmail = valeurTexte(card, 'responsable_email');
         if (!respEmail) {
@@ -1678,7 +1692,9 @@
       p.code_postal = adresse.code_postal;
       p.ville = adresse.ville;
       p.pays = adresse.pays;
-      p.telephone = valeurTexte(card, 'telephone');
+      p.telephone_mobile = valeurTexte(card, 'telephone_mobile');
+      p.telephone_fixe = valeurTexte(card, 'telephone_fixe');
+      p.telephone_pro = valeurTexte(card, 'telephone_pro');
       p.email = valeurTexte(card, 'email');
       p.numero_licence = valeurTexte(card, 'numero_licence');
       p.birthdate = dateEnIso(p.birthdate) || p.birthdate;
@@ -1704,7 +1720,9 @@
         p.responsable_ville = responsableAdresse.ville;
         p.responsable_pays = responsableAdresse.pays;
         p.responsable_email = valeurTexte(card, 'responsable_email');
-        p.responsable_telephone = valeurTexte(card, 'responsable_telephone');
+        p.responsable_telephone_mobile = valeurTexte(card, 'responsable_telephone_mobile');
+        p.responsable_telephone_fixe = valeurTexte(card, 'responsable_telephone_fixe');
+        p.responsable_telephone_pro = valeurTexte(card, 'responsable_telephone_pro');
       } else {
         p.responsable_adresse_complement_1 = '';
         p.responsable_adresse_complement_2 = '';
@@ -1715,7 +1733,9 @@
         p.responsable_ville = '';
         p.responsable_pays = '';
         p.responsable_email = '';
-        p.responsable_telephone = '';
+        p.responsable_telephone_mobile = '';
+        p.responsable_telephone_fixe = '';
+        p.responsable_telephone_pro = '';
       }
       if (p.navigue && p.regate) {
         p.centre_secu = valeurTexte(card, 'centre_secu');

@@ -295,9 +295,20 @@
               </select>
             </label>
           </div>
-          <label>Téléphone <span data-tel-requis> *</span>
-            <input type="tel" data-field="telephone" autocomplete="tel">
-          </label>
+          <div class="adh-span-2">
+            <p class="adh-address-title">Téléphone <span data-tel-requis> *</span></p>
+            <div class="adh-grid adh-grid-3">
+              <label>Tel mobile
+                <input type="tel" data-field="telephone_mobile" autocomplete="tel">
+              </label>
+              <label>Tel fixe
+                <input type="tel" data-field="telephone_fixe" autocomplete="tel">
+              </label>
+              <label>Tel Pro
+                <input type="tel" data-field="telephone_pro" autocomplete="tel">
+              </label>
+            </div>
+          </div>
           <label>E-mail <span data-email-requis> *</span>
             <input type="email" data-field="email" autocomplete="email">
           </label>
@@ -460,9 +471,20 @@
               </select>
             </label>
           </div>
-          <label>Téléphone du responsable légal *
-            <input type="tel" data-field="responsable_telephone" autocomplete="tel">
-          </label>
+          <div class="adh-span-2">
+            <p class="adh-address-title">Téléphone du responsable légal *</p>
+            <div class="adh-grid adh-grid-3">
+              <label>Tel mobile
+                <input type="tel" data-field="responsable_telephone_mobile" autocomplete="tel" data-guardian-optionnel>
+              </label>
+              <label>Tel fixe
+                <input type="tel" data-field="responsable_telephone_fixe" autocomplete="tel" data-guardian-optionnel>
+              </label>
+              <label>Tel Pro
+                <input type="tel" data-field="responsable_telephone_pro" autocomplete="tel" data-guardian-optionnel>
+              </label>
+            </div>
+          </div>
           <label>E-mail du responsable légal *
             <input type="email" data-field="responsable_email" autocomplete="email">
           </label>
