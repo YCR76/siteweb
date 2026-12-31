@@ -1060,17 +1060,27 @@
       regateEl.checked = false;
     }
     var regateActif = mineur && p.navigue === true && p.regate === true;
-    Array.prototype.slice.call(card.querySelectorAll('[data-field="urgence_nom"], [data-field="urgence_prenom"], [data-field="urgence_tel"]')).forEach(function (input) {
-      input.required = mineur || regateActif;
+    var urgenceAffichee = majeur && p.navigue === true;
+    var urgenceFieldset = card.querySelector('[data-urgence-fieldset]');
+    if (urgenceFieldset) {
+      urgenceFieldset.hidden = !urgenceAffichee;
+    }
+    Array.prototype.slice.call(card.querySelectorAll('[data-field="urgence_nom"], [data-field="urgence_prenom"], [data-field="urgence_tel"], [data-field="urgence_lien_familial"]')).forEach(function (input) {
+      input.required = false;
     });
 
+    var signatureRequise = !mineur || p.navigue === true;
+    var signatureFieldset = card.querySelector('[data-signature-fieldset]');
+    if (signatureFieldset) {
+      signatureFieldset.hidden = !signatureRequise;
+    }
     var signatureLabel = card.querySelector('[data-signature-label]');
     if (signatureLabel) {
-      signatureLabel.textContent = mineur ? 'Signature du responsable légal *' : 'Signature du participant *';
+      signatureLabel.textContent = (mineur && p.navigue === true) ? 'Signature du responsable légal *' : 'Signature du participant *';
     }
     var guardianNote = card.querySelector('[data-guardian-note]');
     if (guardianNote) {
-      guardianNote.hidden = !mineur;
+      guardianNote.hidden = !(mineur && p.navigue === true);
     }
 
     var licenceNote = card.querySelector('[data-licence-note]');
@@ -1467,21 +1477,6 @@
       }
 
       var regateActif = navigue === '1' && mineur && valeurCase(card, 'regate');
-      if (mineur || regateActif) {
-        var champsUrgence = [
-          ['urgence_nom', 'Nom du contact d\'urgence'],
-          ['urgence_prenom', 'Prénom du contact d\'urgence'],
-          ['urgence_tel', 'Téléphone du contact d\'urgence']
-        ];
-        var suffixeUrgence = mineur ? ' pour un mineur.' : ' pour la régate.';
-        champsUrgence.forEach(function (paire) {
-          var el = champ(card, paire[0]);
-          if (!el || !String(el.value || '').trim()) {
-            erreurs.push(paire[1] + ' obligatoire' + suffixeUrgence);
-            marquerInvalide(el);
-          }
-        });
-      }
 
       if (mineur && navigue === '1') {
         var respNomEl = champ(card, 'responsable_nom');
@@ -1579,11 +1574,17 @@
         });
       }
 
-      if (!card._sig || !card._sig.dirty) {
+      var signatureRequise = !mineur || navigue === '1';
+      if (signatureRequise && (!card._sig || !card._sig.dirty)) {
         erreurs.push('Signature manuscrite obligatoire.');
         var zoneSignature = card.querySelector('.adh-signature');
         if (zoneSignature) {
           zoneSignature.classList.add('is-invalid');
+        }
+      } else if (!signatureRequise) {
+        var zoneSignatureSansObjet = card.querySelector('.adh-signature');
+        if (zoneSignatureSansObjet) {
+          zoneSignatureSansObjet.classList.remove('is-invalid');
         }
       }
 
@@ -1665,12 +1666,14 @@
       p.email = valeurTexte(card, 'email');
       p.numero_licence = valeurTexte(card, 'numero_licence');
       p.birthdate = dateEnIso(p.birthdate) || p.birthdate;
-      p.urgence_nom = valeurTexte(card, 'urgence_nom');
-      p.urgence_prenom = valeurTexte(card, 'urgence_prenom');
-      p.urgence_tel = valeurTexte(card, 'urgence_tel');
-      p.urgence_lien_familial = valeurTexte(card, 'urgence_lien_familial');
       var naissanceIsoPartie = dateEnIso(p.birthdate);
       var mineurPartie = !!naissanceIsoPartie && !dateFuture(naissanceIsoPartie) && estJeune(naissanceIsoPartie, p.annee);
+      var majeurPartie = !!naissanceIsoPartie && !dateFuture(naissanceIsoPartie) && !mineurPartie;
+      var urgenceApplicable = majeurPartie && p.navigue === true;
+      p.urgence_nom = urgenceApplicable ? valeurTexte(card, 'urgence_nom') : '';
+      p.urgence_prenom = urgenceApplicable ? valeurTexte(card, 'urgence_prenom') : '';
+      p.urgence_tel = urgenceApplicable ? valeurTexte(card, 'urgence_tel') : '';
+      p.urgence_lien_familial = urgenceApplicable ? valeurTexte(card, 'urgence_lien_familial') : '';
       var responsableRequis = mineurPartie && p.navigue === true;
       p.responsable_nom = responsableRequis ? valeurTexte(card, 'responsable_nom') : '';
       p.responsable_prenom = responsableRequis ? valeurTexte(card, 'responsable_prenom') : '';
@@ -1710,7 +1713,7 @@
           p.regate_certifie_epi = valeurCase(card, 'regate_certifie_epi');
         }
       }
-      p.signature = exporterSignature(card);
+      p.signature = (mineurPartie && p.navigue !== true) ? '' : exporterSignature(card);
       return p;
     });
     return donnees;

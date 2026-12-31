@@ -56,7 +56,12 @@ foreach (array_values($participantsBruts) as $i => $brut) {
         $erreurs[] = 'Participant ' . ($i + 1) . ' : données invalides.';
         continue;
     }
-    $participants[$i] = ycr_adhesion_normaliser_participant($brut, $i, $annee, $erreurs);
+    $participant = ycr_adhesion_normaliser_participant($brut, $i, $annee, $erreurs);
+    $participants[$i] = $participant;
+    if (!ycr_adhesion_signature_requise($participant)) {
+        $signatures[$i] = '';
+        continue;
+    }
     $signatures[$i] = (string) ($brut['signature'] ?? '');
     try {
         ycr_adhesion_decoder_signature($signatures[$i]);
@@ -103,7 +108,10 @@ try {
     $dossierCree = true;
 
     foreach ($participants as $i => &$participant) {
-        $participant['signature_file'] = ycr_adhesion_enregistrer_signature($orderDir, $i, $signatures[$i]);
+        $participant['signature_file'] = '';
+        if (ycr_adhesion_signature_requise($participant)) {
+            $participant['signature_file'] = ycr_adhesion_enregistrer_signature($orderDir, $i, $signatures[$i]);
+        }
         if (!empty($participant['regate'])) {
             $participant['regate_documents'] = [];
             $slotsRegate = ['fiche_sanitaire'];

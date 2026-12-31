@@ -10,6 +10,6 @@ noSidebar: true
 
 Vous pouvez adhérer ou renouveler votre adhésion au YCRouen76 directement en ligne. Le formulaire gère un ou plusieurs participants, calcule automatiquement les tarifs (licence jeune ou adulte, cotisation, tarif famille à partir de 3 personnes, école de voile, voile sénior) et vous redirige vers HelloAsso pour régler la totalité de la commande en une seule fois en toute sécurité.
 
-Chaque participant dispose de sa propre fiche et de sa propre signature. Pour les participants aux compétitions, les informations nécessaires sont collectés afin de simplifier le traitement.
+Chaque participant dispose de sa propre fiche et, lorsque sa signature est requise, de sa propre signature (aucune signature n’est demandée pour un mineur non-navigateur). Pour les participants aux compétitions, les informations nécessaires sont collectés afin de simplifier le traitement.
 
 {{< adhesion >}}

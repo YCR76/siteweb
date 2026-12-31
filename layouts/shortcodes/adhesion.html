@@ -53,7 +53,7 @@
 
     <section class="adh-step" data-step="0" aria-labelledby="adh-titre-etape-0">
       <h3 id="adh-titre-etape-0"><span class="adh-step-num">1</span> Qui embarque ?</h3>
-      <p class="adh-intro">Remplissez une fiche par participant. Chaque participant signe sa propre fiche ; pour un mineur, c'est le responsable légal qui signe. Vous pouvez ajouter plusieurs personnes et régler l'ensemble en une seule fois ou en 3 fois.</p>
+      <p class="adh-intro">Remplissez une fiche par participant. Chaque participant signe sa propre fiche ; pour un mineur qui navigue, c'est le responsable légal qui signe, et aucune signature n'est demandée pour un mineur non-navigateur. Vous pouvez ajouter plusieurs personnes et régler l'ensemble en une seule fois ou en 3 fois.</p>
 
       <div id="adh-participants" class="adh-participants"></div>
 
@@ -299,26 +299,6 @@
       </fieldset>
 
       <fieldset class="adh-fieldset">
-        <legend>Personne à contacter en cas d'urgence</legend>
-        <p class="adh-note">Obligatoire pour un participant mineur ou inscrit à la régate, facultatif pour un autre participant majeur.</p>
-        <div class="adh-grid adh-grid-3">
-          <label>Nom
-            <input type="text" data-field="urgence_nom">
-          </label>
-          <label>Prénom
-            <input type="text" data-field="urgence_prenom">
-          </label>
-          <label>Téléphone
-            <input type="tel" data-field="urgence_tel">
-          </label>
-        </div>
-        <label>Lien familial (facultatif)
-          <input type="text" data-field="urgence_lien_familial" maxlength="100" placeholder="Ex. : conjoint, parent, enfant…" autocomplete="off">
-          <span class="adh-hint">Lien familial — cette personne est un membre de la famille du participant.</span>
-        </label>
-      </fieldset>
-
-      <fieldset class="adh-fieldset">
         <legend>Adhésion</legend>
         <p class="adh-note">C’est le « droit d’entrée » dans l’association, elle marque votre appartenance au Y.C.Rouen 76. Elle vous ouvre la possibilité de profiter des diverses prestations de notre association. L’adhésion est annuelle et valable jusqu’à la fin de l’année civile. L’adhésion comprend également la licence annuelle à la Fédération Française de Voile. Vous bénéficiez donc des garanties initiales de l’assurance fédérale pour les activités sportives pratiquées au sein de notre Fédération. Conformément aux statuts de notre association, la participation aux décisions en réunions et Assemblées Générales nécessite une adhésion associée à une cotisation (individuelle ou famille).</p>
         <p class="adh-q">Êtes-vous déjà licencié(e) au club ? *</p>
@@ -358,7 +338,7 @@
           </label>
           <fieldset class="adh-fieldset adh-regate-options" data-regate-options hidden>
             <legend>Dossier régate (mineur)</legend>
-            <p class="adh-note">Ces informations et pièces justificatives sont obligatoires pour qu'un participant mineur participe aux régates encadrées par le club. Le contact d'urgence renseigné dans la fiche participant est repris pour la régate.</p>
+            <p class="adh-note">Ces informations et pièces justificatives sont obligatoires pour qu'un participant mineur participe aux régates encadrées par le club.</p>
             <div class="adh-grid adh-grid-2 adh-regate-secu">
               <label>Centre de sécurité sociale *
                 <input type="text" data-field="centre_secu" maxlength="150">
@@ -383,26 +363,6 @@
               <input type="file" data-field="fiche_sanitaire" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
               <span class="adh-file-name" data-fiche-sanitaire-name></span>
             </label>
-
-            <div class="adh-regate-checks" data-regate-mineur>
-              <p class="adh-q">Autorisations et attestations *</p>
-              <label class="adh-check">
-                <input type="checkbox" data-field="regate_autorise_navigation">
-                <span>Autorise la personne désignée ci-dessus à s'entraîner et à régater lors des navigations prévues et encadrées par le Y.C.Rouen 76 sur la période du 1er janvier au 31 décembre <span data-annee-carte>{{ $annee }}</span></span>
-              </label>
-              <label class="adh-check">
-                <input type="checkbox" data-field="regate_autorise_medical">
-                <span>Autorise tous les membres de l'équipe encadrante du YCRouen76 à faire effectuer toute intervention médicale susceptible d'être nécessaire.</span>
-              </label>
-              <label class="adh-check">
-                <input type="checkbox" data-field="regate_autorise_transport">
-                <span>Autorise les encadrants de l'association et les parents accompagnateurs définis sur chacun des déplacements, à transporter la personne désignée ci-dessus sur les différents évènements (Stages, entrainements, régates, etc…) prévus dans le programme.</span>
-              </label>
-              <label class="adh-check">
-                <input type="checkbox" data-field="regate_certifie_epi">
-                <span>Certifie que l'E.P.I de la personne désignée ci-dessus (gilet de sauvetage) est conforme à la réglementation en vigueur et au poids de celui-ci (dans le cas de l'utilisation d'un gilet personnel)</span>
-              </label>
-            </div>
 
             <label class="adh-upload adh-regate-upload" data-regate-mineur>
               <span>Photocopie de la carte d'identité du responsable légal *</span>
@@ -464,6 +424,26 @@
         </div>
       </fieldset>
 
+      <fieldset class="adh-fieldset" data-urgence-fieldset hidden>
+        <legend>Personne à contacter en cas d'urgence</legend>
+        <p class="adh-note">Proposé uniquement pour un participant majeur qui déclare souhaiter naviguer (facultatif).</p>
+        <div class="adh-grid adh-grid-3">
+          <label>Nom
+            <input type="text" data-field="urgence_nom">
+          </label>
+          <label>Prénom
+            <input type="text" data-field="urgence_prenom">
+          </label>
+          <label>Téléphone
+            <input type="tel" data-field="urgence_tel">
+          </label>
+        </div>
+        <label>Lien familial (facultatif)
+          <input type="text" data-field="urgence_lien_familial" maxlength="100" placeholder="Ex. : conjoint, parent, enfant…" autocomplete="off">
+          <span class="adh-hint">Lien familial — cette personne est un membre de la famille du participant.</span>
+        </label>
+      </fieldset>
+
       <fieldset class="adh-fieldset">
         <legend>Attestations et autorisations</legend>
         <p class="adh-note">Les champs marqués d'une étoile sont obligatoires.</p>
@@ -481,24 +461,39 @@
             <span><strong>Droit à l'image</strong> — J'autorise l'utilisation et/ou la diffusion par le club de photos ou vidéos représentant clairement l'adhérent, notamment sur le site internet et les réseaux sociaux de l'association. Pour un mineur, cette autorisation est donnée par le responsable légal. (Laissez décoché pour refuser.)</span>
           </label>
         </div>
-      </fieldset>
-
-      <fieldset class="adh-fieldset adh-guardian adh-mineur-consentements" data-mineur-consentements hidden>
-        <legend>Autorisations (participant mineur)</legend>
-        <p class="adh-note">À cocher par le responsable légal du participant mineur.</p>
-        <label class="adh-check">
-          <input type="checkbox" data-field="mineur_autorise_soins_urgence" data-mineur-requis>
-          <span><strong>Soins médicaux d'urgence *</strong> — J'autorise à faire pratiquer sur la personne désignée ci-dessus toutes interventions et soins médicaux qui s'avéreraient nécessaires en cas d'urgence, y compris son transport dans un établissement hospitalier.</span>
-        </label>
-        <div data-nav-attestations hidden>
+        <div class="adh-regate-checks" data-mineur-consentements hidden>
           <label class="adh-check">
-            <input type="checkbox" data-field="mineur_autorise_sortie_seul">
-            <span><strong>Sortie seul(e)</strong> — J'autorise la personne désignée ci-dessus à quitter seul(e) la structure après les séances organisées par le Y.C.Rouen 76 ou en cas d'annulation de celles-ci. (Facultatif : laissez décoché pour refuser.)</span>
+            <input type="checkbox" data-field="mineur_autorise_soins_urgence" data-mineur-requis>
+            <span><strong>Soins médicaux d'urgence *</strong> — J'autorise à faire pratiquer sur la personne désignée ci-dessus toutes interventions et soins médicaux qui s'avéreraient nécessaires en cas d'urgence, y compris son transport dans un établissement hospitalier.</span>
+          </label>
+          <div data-nav-attestations hidden>
+            <label class="adh-check">
+              <input type="checkbox" data-field="mineur_autorise_sortie_seul">
+              <span><strong>Sortie seul(e)</strong> — J'autorise la personne désignée ci-dessus à quitter seul(e) la structure après les séances organisées par le Y.C.Rouen 76 ou en cas d'annulation de celles-ci. (Facultatif : laissez décoché pour refuser.)</span>
+            </label>
+          </div>
+        </div>
+        <div class="adh-regate-checks" data-regate-mineur hidden>
+          <label class="adh-check">
+            <input type="checkbox" data-field="regate_autorise_navigation">
+            <span><strong>Entrainements et régates *</strong> — Autorise la personne désignée ci-dessus à s'entraîner et à régater lors des navigations prévues et encadrées par le Y.C.Rouen 76 sur la période du 1er janvier au 31 décembre <span data-annee-carte>{{ $annee }}</span></span>
+          </label>
+          <label class="adh-check">
+            <input type="checkbox" data-field="regate_autorise_medical">
+            <span><strong>Intervention médicale *</strong> — Autorise tous les membres de l'équipe encadrante du YCRouen76 à faire effectuer toute intervention médicale susceptible d'être nécessaire.</span>
+          </label>
+          <label class="adh-check">
+            <input type="checkbox" data-field="regate_autorise_transport">
+            <span><strong>Transport *</strong> — Autorise les encadrants de l'association et les parents accompagnateurs définis sur chacun des déplacements, à transporter la personne désignée ci-dessus sur les différents évènements (Stages, entrainements, régates, etc…) prévus dans le programme.</span>
+          </label>
+          <label class="adh-check">
+            <input type="checkbox" data-field="regate_certifie_epi">
+            <span><strong>E.P.I *</strong> — Certifie que l'E.P.I de la personne désignée ci-dessus (gilet de sauvetage) est conforme à la réglementation en vigueur et au poids de celui-ci (dans le cas de l'utilisation d'un gilet personnel)</span>
           </label>
         </div>
       </fieldset>
 
-      <fieldset class="adh-fieldset">
+      <fieldset class="adh-fieldset" data-signature-fieldset>
         <legend>Signature</legend>
         <div class="adh-signature">
           <div class="adh-signature-head">

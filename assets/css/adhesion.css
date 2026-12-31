@@ -388,7 +388,6 @@
 .adh-regate-options legend { padding: 0 .35rem; color: var(--bleu-marine); }
 .adh-regate-secu { margin-top: .7rem; }
 .adh-regate-upload { margin-top: .75rem; }
-.adh-regate-checks { margin-top: .75rem; padding-top: .55rem; border-top: 1px dashed var(--bord); }
 .adh-aide-toggle { margin-top: .35rem; }
 .adh-aide-champs { margin-top: .55rem; padding-top: .55rem; border-top: 1px dashed var(--bord); }
 .adh-payment-schedule { margin-top: .65rem; overflow-x: auto; }
@@ -404,7 +403,7 @@
 .adh-badge-adulte { background: #e8f4fb; color: #0b4d76; border: 1px solid #b7daee; }
 
 .adh-guardian { background: #fff8ec; border-radius: 10px; padding: .7rem .9rem .5rem; margin-top: .6rem; border: 1px solid #f0d9b1; }
-.adh-guardian legend { color: #7a4a06; }
+.adh-guardian legend { color: #7a4a06; padding: 0 .4rem 0 0; font-weight: 700; font-size: .92rem; }
 
 .adh-upload {
   padding: .8rem .9rem;

@@ -412,6 +412,7 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
     $mineur = $dateValide && ycr_adhesion_est_jeune($naissance, $annee);
     $majeur = $dateValide && !$mineur;
     $responsableRequis = $mineur && $navigue;
+    $urgenceApplicable = $majeur && $navigue;
     $regate = $mineur && $navigue && ycr_adhesion_bool($brut['regate'] ?? false);
     $centreSecu = $regate ? ycr_adhesion_texte($brut['centre_secu'] ?? '', 150) : '';
     $numeroSecu = $regate ? ycr_adhesion_texte($brut['numero_secu'] ?? '', 30) : '';
@@ -426,15 +427,6 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
     }
     if ($majeur && $email === '') {
         $erreurs[] = $prefixe . 'adresse e-mail obligatoire.';
-    }
-    if ($mineur || $regate) {
-        $suffixeUrgence = $mineur ? ' pour un mineur.' : ' pour la régate.';
-        if ($urgenceNom === '' || $urgencePrenom === '') {
-            $erreurs[] = $prefixe . 'personne à contacter en cas d\'urgence obligatoire' . $suffixeUrgence;
-        }
-        if ($urgenceTel === '') {
-            $erreurs[] = $prefixe . 'téléphone de la personne à contacter en cas d\'urgence obligatoire' . $suffixeUrgence;
-        }
     }
     if ($responsableRequis) {
         if ($respNom === '' || $respPrenom === '') {
@@ -523,10 +515,10 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
         'pays' => $pays,
         'telephone' => $telephone,
         'email' => $email,
-        'urgence_nom' => $urgenceNom,
-        'urgence_prenom' => $urgencePrenom,
-        'urgence_tel' => $urgenceTel,
-        'urgence_lien_familial' => $urgenceLienFamilial,
+        'urgence_nom' => $urgenceApplicable ? $urgenceNom : '',
+        'urgence_prenom' => $urgenceApplicable ? $urgencePrenom : '',
+        'urgence_tel' => $urgenceApplicable ? $urgenceTel : '',
+        'urgence_lien_familial' => $urgenceApplicable ? $urgenceLienFamilial : '',
         'responsable_nom' => $responsableRequis ? $respNom : '',
         'responsable_prenom' => $responsableRequis ? $respPrenom : '',
         'responsable_adresse_complement_1' => $responsableRequis ? $respAdresseNorm['complement_1'] : '',
@@ -546,6 +538,21 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
         'mineur_autorise_sortie_seul' => $mineur && $mineurAutoriseSortieSeul,
         'droit_image' => $droitImage,
     ];
+}
+
+function ycr_adhesion_signature_requise(array $participant): bool
+{
+    return empty($participant['mineur']) || !empty($participant['navigue']);
+}
+
+function ycr_adhesion_signature_libelle(array $participant): string
+{
+    return !empty($participant['mineur']) ? 'Signature du responsable légal' : 'Signature du participant';
+}
+
+function ycr_adhesion_urgence_applicable(array $participant): bool
+{
+    return empty($participant['mineur']) && !empty($participant['navigue']);
 }
 
 function ycr_adhesion_normaliser_payeur(array $brut, array &$erreurs): array
@@ -1575,10 +1582,12 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
         $urgenceNomComplet = trim((string) ($p['urgence_prenom'] ?? '') . ' ' . (string) ($p['urgence_nom'] ?? ''));
         $urgenceTel = trim((string) ($p['urgence_tel'] ?? ''));
         $urgenceValeur = trim($urgenceNomComplet . ($urgenceTel !== '' ? ' - ' . $urgenceTel : ''));
-        $ligne('Contact d\'urgence', $urgenceValeur !== '' ? $urgenceValeur : 'Non renseigné');
         $lienFamilial = trim((string) ($p['urgence_lien_familial'] ?? ''));
-        if ($urgenceValeur !== '' || $lienFamilial !== '') {
-            $ligne('Lien familial (contact d\'urgence)', $lienFamilial !== '' ? $lienFamilial : 'Non renseigné');
+        if (ycr_adhesion_urgence_applicable($p) || $urgenceValeur !== '' || $lienFamilial !== '') {
+            $ligne('Contact d\'urgence', $urgenceValeur !== '' ? $urgenceValeur : 'Non renseigné');
+            if ($urgenceValeur !== '' || $lienFamilial !== '') {
+                $ligne('Lien familial (contact d\'urgence)', $lienFamilial !== '' ? $lienFamilial : 'Non renseigné');
+            }
         }
 
         if (!empty($p['navigue'])) {
@@ -1704,27 +1713,35 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
             $pdf->MultiCell(0, 4, ycr_adhesion_pdf_texte('Règlement en 3 fois : ' . implode(', puis ', $echeances) . ' (prélèvements automatiques HelloAsso).'), 0, 'L');
         }
 
-        if ($pdf->GetY() > 238) {
-            $pdf->AddPage();
+        if (ycr_adhesion_signature_requise($p)) {
+            if ($pdf->GetY() > 238) {
+                $pdf->AddPage();
+            }
+            $pdf->Ln(4);
+            $ySignature = max($pdf->GetY(), 225);
+            $pdf->SetFont('Helvetica', 'B', 9);
+            $pdf->SetXY(15, $ySignature);
+            $pdf->Cell(80, 5, ycr_adhesion_pdf_texte(ycr_adhesion_signature_libelle($p)), 0, 1);
+            $pdf->SetFont('Helvetica', '', 8);
+            $pdf->Cell(80, 4, ycr_adhesion_pdf_texte('Fait le ' . date('d/m/Y') . ' - ' . $p['first_name'] . ' ' . strtoupper($p['last_name'])), 0, 1);
+            $cheminSignature = $orderDir . '/' . (string) ($p['signature_file'] ?? '');
+            $yImage = $pdf->GetY() + 1;
+            if (!empty($p['signature_file']) && is_file($cheminSignature)) {
+                $pdf->Image($cheminSignature, 15, $yImage, 70, 22, 'JPEG');
+            }
+            $pdf->SetDrawColor(200, 210, 216);
+            $pdf->Rect(15, $yImage, 70, 22);
+            $pdf->SetXY(95, $yImage + 4);
+            $pdf->SetFont('Helvetica', 'I', 8);
+            $pdf->MultiCell(95, 4, ycr_adhesion_pdf_texte('Document généré automatiquement après validation du paiement HelloAsso. Référence de commande : ' . $order['ref']), 0, 'L');
+        } else {
+            if ($pdf->GetY() > 262) {
+                $pdf->AddPage();
+            }
+            $pdf->Ln(4);
+            $pdf->SetFont('Helvetica', 'I', 8);
+            $pdf->MultiCell(0, 4, ycr_adhesion_pdf_texte('Aucune signature requise pour ce participant.'), 0, 'L');
         }
-        $pdf->Ln(4);
-        $ySignature = max($pdf->GetY(), 225);
-        $pdf->SetFont('Helvetica', 'B', 9);
-        $labelSignature = !empty($p['mineur']) ? 'Signature du responsable légal' : 'Signature du participant';
-        $pdf->SetXY(15, $ySignature);
-        $pdf->Cell(80, 5, ycr_adhesion_pdf_texte($labelSignature), 0, 1);
-        $pdf->SetFont('Helvetica', '', 8);
-        $pdf->Cell(80, 4, ycr_adhesion_pdf_texte('Fait le ' . date('d/m/Y') . ' - ' . $p['first_name'] . ' ' . strtoupper($p['last_name'])), 0, 1);
-        $cheminSignature = $orderDir . '/' . (string) ($p['signature_file'] ?? '');
-        $yImage = $pdf->GetY() + 1;
-        if (!empty($p['signature_file']) && is_file($cheminSignature)) {
-            $pdf->Image($cheminSignature, 15, $yImage, 70, 22, 'JPEG');
-        }
-        $pdf->SetDrawColor(200, 210, 216);
-        $pdf->Rect(15, $yImage, 70, 22);
-        $pdf->SetXY(95, $yImage + 4);
-        $pdf->SetFont('Helvetica', 'I', 8);
-        $pdf->MultiCell(95, 4, ycr_adhesion_pdf_texte('Document généré automatiquement après validation du paiement HelloAsso. Référence de commande : ' . $order['ref']), 0, 'L');
 
         $pdf->SetAutoPageBreak(false);
         $pdf->SetXY(15, 284);
@@ -1836,11 +1853,15 @@ function ycr_adhesion_generer_pdf_dossier_coureur(array $order, string $cheminPd
         $ligne('Téléphone', (string) ($p['telephone'] ?? ''));
         $ligne('E-mail', (string) ($p['email'] ?? ''));
 
-        $section('Contact d\'urgence');
         $urgenceNomComplet = trim((string) ($p['urgence_prenom'] ?? '') . ' ' . (string) ($p['urgence_nom'] ?? ''));
-        $ligne('Nom et prénom', $urgenceNomComplet);
-        $ligne('Téléphone', (string) ($p['urgence_tel'] ?? ''));
-        $ligne('Lien familial', (string) ($p['urgence_lien_familial'] ?? ''));
+        $urgenceTel = trim((string) ($p['urgence_tel'] ?? ''));
+        $urgenceLien = trim((string) ($p['urgence_lien_familial'] ?? ''));
+        if ($urgenceNomComplet !== '' || $urgenceTel !== '' || $urgenceLien !== '') {
+            $section('Contact d\'urgence');
+            $ligne('Nom et prénom', $urgenceNomComplet);
+            $ligne('Téléphone', $urgenceTel);
+            $ligne('Lien familial', $urgenceLien);
+        }
 
         if (!empty($p['mineur']) && !empty($p['navigue'])) {
             $section('Responsable légal');
@@ -1922,7 +1943,7 @@ function ycr_adhesion_generer_pdf_dossier_coureur(array $order, string $cheminPd
         $ySignature = max($pdf->GetY(), 235);
         $pdf->SetXY(15, $ySignature);
         $pdf->SetFont('Helvetica', 'B', 8.5);
-        $labelSignature = !empty($p['mineur']) ? 'Signature du responsable légal' : 'Signature du participant';
+        $labelSignature = ycr_adhesion_signature_libelle($p);
         $pdf->Cell(80, 5, ycr_adhesion_pdf_texte($labelSignature), 0, 1);
         $cheminSignature = $orderDir . '/' . (string) ($p['signature_file'] ?? '');
         $yImage = $pdf->GetY() + 1;
