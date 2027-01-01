@@ -469,6 +469,7 @@
       annee: anneeTarif,
       first_name: valeurTexte(card, 'first_name'),
       last_name: valeurTexte(card, 'last_name'),
+      sexe: valeurTexte(card, 'sexe'),
       nom_naissance: valeurTexte(card, 'nom_naissance'),
       commune_naissance: valeurTexte(card, 'commune_naissance'),
       birthdate: naissance,
@@ -1419,6 +1420,7 @@
       var champsObligatoires = [
         ['first_name', 'Prénom'],
         ['last_name', 'Nom'],
+        ['sexe', 'Sexe'],
         ['nom_naissance', 'Nom de naissance'],
         ['commune_naissance', 'Commune de naissance'],
         ['code_postal', 'Code postal'],

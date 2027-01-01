@@ -297,6 +297,14 @@ function ycr_adhesion_date_naissance_iso(string $date): string
     return ycr_adhesion_date_valide($date) ? $date : '';
 }
 
+function ycr_adhesion_sexes(): array
+{
+    return [
+        'Féminin',
+        'Masculin',
+    ];
+}
+
 function ycr_adhesion_activites_principales(): array
 {
     return [
@@ -364,6 +372,7 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
 {
     $nom = ycr_adhesion_texte($brut['last_name'] ?? '', 100);
     $prenom = ycr_adhesion_texte($brut['first_name'] ?? '', 100);
+    $sexe = ycr_adhesion_texte($brut['sexe'] ?? '', 20);
     $nomNaissance = ycr_adhesion_texte($brut['nom_naissance'] ?? '', 100);
     $communeNaissance = ycr_adhesion_texte_ligne($brut['commune_naissance'] ?? '', 100);
     $naissance = ycr_adhesion_date_naissance_iso(ycr_adhesion_texte($brut['birthdate'] ?? '', 10));
@@ -448,6 +457,12 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
     }
     if ($communeNaissance === '') {
         $erreurs[] = $prefixe . 'commune de naissance obligatoire.';
+    }
+    if ($sexe === '') {
+        $erreurs[] = $prefixe . 'sexe obligatoire.';
+    } elseif (!in_array($sexe, ycr_adhesion_sexes(), true)) {
+        $erreurs[] = $prefixe . 'sexe invalide.';
+        $sexe = '';
     }
     if ($nonLicencie && !in_array($activitePrincipale, ycr_adhesion_activites_principales(), true)) {
         $erreurs[] = $prefixe . 'activité principale invalide.';
@@ -573,6 +588,7 @@ function ycr_adhesion_normaliser_participant(array $brut, int $index, int $annee
         'annee' => $annee,
         'first_name' => $prenom,
         'last_name' => $nom,
+        'sexe' => $sexe,
         'nom_naissance' => $nomNaissance,
         'commune_naissance' => $communeNaissance,
         'birthdate' => $naissance,
@@ -1646,6 +1662,7 @@ function ycr_adhesion_generer_pdf(array $order, string $cheminPdf)
             ? 'Mineur au 1er janvier ' . $annee . ' (tarif jeune)'
             : 'Majeur au 1er janvier ' . $annee;
         $ligne('Nom et prénom', $p['first_name'] . ' ' . $p['last_name']);
+        $ligne('Sexe', trim((string) ($p['sexe'] ?? '')) !== '' ? (string) $p['sexe'] : 'Non renseigné');
         $ligne('Nom de naissance', trim((string) ($p['nom_naissance'] ?? '')) !== '' ? (string) $p['nom_naissance'] : 'Non renseigné');
         $ligne('Date de naissance', ycr_adhesion_date_fr($p['birthdate']) . ' - ' . $statutAge);
         $ligne('Commune de naissance', trim((string) ($p['commune_naissance'] ?? '')) !== '' ? (string) $p['commune_naissance'] : 'Non renseigné');
@@ -1957,6 +1974,7 @@ function ycr_adhesion_generer_pdf_dossier_coureur(array $order, string $cheminPd
             ? 'Mineur au 1er janvier ' . $annee . ' (tarif jeune)'
             : 'Majeur au 1er janvier ' . $annee;
         $ligne('Nom et prénom', $p['first_name'] . ' ' . $p['last_name']);
+        $ligne('Sexe', (string) ($p['sexe'] ?? ''));
         $ligne('Nom de naissance', (string) ($p['nom_naissance'] ?? ''));
         $ligne('Année d\'adhésion et de licence', (string) $annee);
         $ligne('Date de naissance', ycr_adhesion_date_fr((string) $p['birthdate']) . ' - ' . $statutAge);
@@ -2278,7 +2296,9 @@ function ycr_adhesion_envoyer_email(array $order, string $cheminPdf): bool
             }, array_keys($telephonesParticipant), $telephonesParticipant))
             : '';
         $numLicence = trim((string) ($p['numero_licence'] ?? ''));
+        $sexeParticipant = trim((string) ($p['sexe'] ?? ''));
         $lignesTexte[] = 'Participant ' . ($i + 1) . ' : ' . $p['first_name'] . ' ' . $p['last_name']
+            . ' - sexe : ' . ($sexeParticipant !== '' ? $sexeParticipant : 'non renseigné')
             . ' - année : ' . (int) ($p['annee'] ?? $order['year'] ?? 0)
             . ' - nom de naissance : ' . (trim((string) ($p['nom_naissance'] ?? '')) !== '' ? (string) $p['nom_naissance'] : 'non renseigné')
             . ' - né(e) le ' . ycr_adhesion_date_fr($p['birthdate'])
@@ -2457,6 +2477,10 @@ function ycr_adhesion_placeholders_email_acheteur(array $order): array
         }
         $nom = trim((string) ($participant['first_name'] ?? '') . ' ' . (string) ($participant['last_name'] ?? ''));
         $infos = ['- ' . ((int) $i + 1) . '. ' . ($nom !== '' ? $nom : 'Participant')];
+        $sexeParticipant = trim((string) ($participant['sexe'] ?? ''));
+        if ($sexeParticipant !== '') {
+            $infos[] = 'sexe : ' . $sexeParticipant;
+        }
         if (!empty($participant['nom_naissance'])) {
             $infos[] = 'nom de naissance : ' . (string) $participant['nom_naissance'];
         }
